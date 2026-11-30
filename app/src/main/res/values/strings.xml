@@ -92,6 +92,8 @@
     <string name="times_local">Times are in the phone\'s time zone (%1$s). Sunrise and sunset assume a flat horizon at sea level; mountains around you will shift them.</string>
 
     <!-- Settings -->
+    <string name="language">Language</string>
+    <string name="language_system">Phone language</string>
     <string name="units">Units</string>
     <string name="units_metric">Metric</string>
     <string name="units_metric_desc">Metres, kilometres</string>

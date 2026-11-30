@@ -93,6 +93,8 @@
     <string name="times_local">Heures affichées dans le fuseau horaire du téléphone (%1$s). Les heures de lever et de coucher supposent un horizon plat au niveau de la mer ; les montagnes alentour les décaleront.</string>
 
     <!-- Settings -->
+    <string name="language">Langue</string>
+    <string name="language_system">Langue du téléphone</string>
     <string name="units">Unités</string>
     <string name="units_metric">Métrique</string>
     <string name="units_metric_desc">Mètres, kilomètres</string>

@@ -22,8 +22,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -33,6 +35,7 @@ import app.montjoie.format.CoordinateFormat
 import app.montjoie.format.Format
 import app.montjoie.format.SpeedUnit
 import app.montjoie.format.UnitSystem
+import app.montjoie.settings.AppLanguage
 import app.montjoie.settings.AppSettings
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,6 +66,9 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
+            SectionTitle(stringResource(R.string.language))
+            LanguageOptions()
+
             SectionTitle(stringResource(R.string.units))
             Column(Modifier.selectableGroup()) {
                 RadioOption(
@@ -125,6 +131,28 @@ fun SettingsScreen(
                 stringResource(R.string.about_name_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LanguageOptions() {
+    val context = LocalContext.current
+    val current = remember { AppLanguage.current() }
+    Column(Modifier.selectableGroup()) {
+        RadioOption(
+            selected = current == null,
+            label = stringResource(R.string.language_system),
+            supporting = AppLanguage.nativeName(AppLanguage.systemLocale(context)),
+            onClick = { if (current != null) AppLanguage.set(null) },
+        )
+        AppLanguage.SUPPORTED.forEach { tag ->
+            RadioOption(
+                selected = current == tag,
+                label = AppLanguage.nativeName(tag),
+                supporting = null,
+                onClick = { if (current != tag) AppLanguage.set(tag) },
             )
         }
     }
