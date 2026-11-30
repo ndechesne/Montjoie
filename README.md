@@ -22,6 +22,18 @@ Everything works offline: sun and moon data is computed on the phone.
 No Google Play Services: it uses the platform `LocationManager`, so it also runs on
 de-Googled phones and could go on F-Droid as well as the Play Store.
 
+## Screenshots
+
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="200" alt="Position and altitude">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="200" alt="Compass and speed">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="200" alt="Sun and moon">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="200" alt="Settings">
+</p>
+
+Position and altitude, compass and speed, sun and moon, settings. Shown in demo mode on the
+Mont Blanc summit; see [Screenshots and demo mode](#screenshots-and-demo-mode).
+
 ## Stack
 
 Kotlin, Jetpack Compose (Material 3, dynamic colour), DataStore for settings,
@@ -77,6 +89,22 @@ into `~/Android/toolchain/aapt2-x86_64/`.
 
 On an x86_64 machine or in Android Studio none of this is needed; just open the
 project (remove the two lines from `~/.gradle/gradle.properties` if copied over).
+
+## Screenshots and demo mode
+
+Debug builds (`app.montjoie.debug`, shown as "Montjoie Dev") install alongside the release app.
+Launched with the `demo` extra, they replace the GPS position with a fixed one on the Mont Blanc
+summit (walking south-east) and show a matching compass heading, so screenshots never reveal
+where you are. Sun and moon data are still computed for real. Release builds ignore the extra.
+
+```sh
+./gradlew installDebug
+~/Android/toolchain/bin/adb shell am start -n app.montjoie.debug/app.montjoie.MainActivity --ez demo true
+```
+
+`tools/screenshots.sh` does the whole capture: it installs the debug build, takes four
+screenshots in English and French, crops off the status and navigation bars, and writes them to
+`fastlane/metadata/android/<locale>/images/phoneScreenshots/`.
 
 ## Publishing later
 
