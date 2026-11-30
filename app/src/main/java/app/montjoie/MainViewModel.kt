@@ -62,8 +62,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Emits now, then at the top of every minute. */
     private val minuteTicker: Flow<ZonedDateTime> = flow {
         while (true) {
-            emit(ZonedDateTime.now())
-            delay(60_000 - System.currentTimeMillis() % 60_000)
+            emit(AppClock.zoned())
+            delay(60_000 - AppClock.millis() % 60_000)
         }
     }
 

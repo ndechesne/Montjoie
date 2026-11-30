@@ -48,6 +48,7 @@ import app.montjoie.format.Format
 import app.montjoie.format.SpeedUnit
 import app.montjoie.format.UnitSystem
 import app.montjoie.settings.AppLanguage
+import app.montjoie.location.DemoMode
 import app.montjoie.settings.AppSettings
 import app.montjoie.support.DeviceInfo
 
@@ -129,7 +130,11 @@ fun SettingsScreen(
             }
 
             SectionTitle(stringResource(R.string.about))
-            Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(
+                    R.string.about_version,
+                    // Store screenshots are taken from a debug build in demo mode: hide the suffix.
+                    if (DemoMode.enabled) BuildConfig.VERSION_NAME.removeSuffix("-debug") else BuildConfig.VERSION_NAME,
+                ), style = MaterialTheme.typography.bodyLarge)
             Text(
                 stringResource(R.string.about_body),
                 style = MaterialTheme.typography.bodyMedium,

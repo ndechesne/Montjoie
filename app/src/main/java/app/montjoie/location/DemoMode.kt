@@ -2,11 +2,14 @@ package app.montjoie.location
 
 import android.location.LocationManager
 import android.os.SystemClock
+import app.montjoie.AppClock
 import app.montjoie.BuildConfig
 import app.montjoie.nav.SavedSpot
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * Debug-only fake position, for store screenshots that don't reveal where the developer is.
@@ -18,7 +21,21 @@ object DemoMode {
     var enabled = false
         set(value) {
             field = value && BuildConfig.DEBUG
+            clockOffsetMillis = if (field) demoClockOffset() else 0
         }
+
+    /**
+     * In demo mode the clock starts at 14:30 today, local time, so screenshots always show the
+     * sun up and look the same whenever they're taken. See [app.montjoie.AppClock].
+     */
+    @Volatile
+    var clockOffsetMillis = 0L
+        private set
+
+    private fun demoClockOffset(): Long {
+        val start = LocalDate.now().atTime(14, 30).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        return start - System.currentTimeMillis()
+    }
 
     // Mont Blanc summit, a hiker walking south-east.
     private const val LATITUDE = 45.832622
@@ -30,7 +47,7 @@ object DemoMode {
 
     /** Saved spot shown in demo mode instead of the user's own: the Goûter hut, below the summit. */
     val savedSpot: SavedSpot
-        get() = SavedSpot(45.8507, 6.8329, 3835.0, System.currentTimeMillis() - 3 * 3600_000L)
+        get() = SavedSpot(45.8507, 6.8329, 3835.0, AppClock.millis() - 3 * 3600_000L)
 
     fun updates(): Flow<LocationState> = flow {
         while (true) {

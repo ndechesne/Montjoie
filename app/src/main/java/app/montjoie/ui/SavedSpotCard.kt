@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.montjoie.AppClock
 import app.montjoie.R
 import app.montjoie.format.Format
 import app.montjoie.location.GpsFix
@@ -37,7 +38,6 @@ import app.montjoie.nav.Geo
 import app.montjoie.nav.SavedSpot
 import app.montjoie.settings.AppSettings
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 import kotlin.math.max
@@ -140,7 +140,7 @@ private fun savedAtText(millis: Long): String {
     val time = rememberTimeFormatter()
     val date = rememberDateFormatter()
     val at = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault())
-    return if (at.toLocalDate() == LocalDate.now()) at.format(time) else "${at.format(date)} ${at.format(time)}"
+    return if (at.toLocalDate() == AppClock.zoned().toLocalDate()) at.format(time) else "${at.format(date)} ${at.format(time)}"
 }
 
 /** An arrow pointing [degrees] clockwise from the top of the phone. */

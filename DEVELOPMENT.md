@@ -92,8 +92,10 @@ The app is in English (`res/values/`) and French (`res/values-fr/`). To add a la
 ## Screenshots and demo mode
 
 Launched with the `demo` extra, debug builds replace the GPS position with a fixed one on the
-Mont Blanc summit (walking south-east) and show a swaying compass heading, so screenshots never
-reveal where you are. Sun and moon data are still computed for real. Release builds ignore it.
+Mont Blanc summit (walking south-east), show a swaying compass heading and a fixed saved spot (the
+Goûter hut), so screenshots never reveal where you are. The clock starts at 14:30 today, so the
+sun is up and screenshots look the same whenever they're taken; sun and moon data are computed for
+real for that place and time. Release builds ignore the extra.
 
 ```sh
 ./gradlew installDebug

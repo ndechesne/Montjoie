@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.montjoie.AppClock
 import app.montjoie.R
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -37,7 +38,7 @@ val TabularNumbers = TextStyle(fontFeatureSettings = "tnum")
 
 data class Tick(val now: Instant, val elapsedRealtimeNanos: Long) {
     companion object {
-        fun current() = Tick(Instant.now(), SystemClock.elapsedRealtimeNanos())
+        fun current() = Tick(AppClock.instant(), SystemClock.elapsedRealtimeNanos())
     }
 }
 
