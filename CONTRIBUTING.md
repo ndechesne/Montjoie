@@ -4,10 +4,15 @@ Thanks for your interest! Bug reports, ideas, translations and code are all welc
 
 ## Reporting bugs and suggesting features
 
-Open an [issue](https://github.com/ndechesne/Montjoie/issues). For bugs, please include your
-phone model, Android version, the app version (*Settings → About*), what you expected and what
-happened. Please don't post screenshots that show your real coordinates if you'd rather keep your
-location private.
+Open an [issue](https://github.com/ndechesne/Montjoie/issues). For bugs, the easiest way is from
+the app itself: open *Settings → About → Device information* and tap **Report an issue**. It opens
+a new GitHub issue in your browser, pre-filled with a short template and your device details (app
+version, Android version, phone model, language, permissions, sensors and settings). You can also
+tap **Copy** and paste the details into an issue yourself. The device information never includes
+your location.
+
+Then describe what happened, what you expected, and how to reproduce it. Please don't post
+screenshots that show your real coordinates if you'd rather keep your location private.
 
 ## What fits Montjoie
 
