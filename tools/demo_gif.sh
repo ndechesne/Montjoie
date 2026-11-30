@@ -1,6 +1,7 @@
 #!/bin/sh
 # Record an animated GIF of the app in demo mode (fake Mont Blanc position, see DemoMode.kt)
 # from a connected phone: scroll through the cards, then switch the language to French.
+# The demo clock starts at 14:30, so the sun is up on the compass.
 #
 # Usage: tools/demo_gif.sh   (phone unlocked, USB debugging on; needs ffmpeg and gifsicle)
 # Writes docs/demo.gif
@@ -37,14 +38,15 @@ $ADB shell screenrecord --bit-rate 12000000 --time-limit 40 /sdcard/montjoie-dem
 REC=$!
 sleep 1.5
 sleep 2.5                               # position, altitude
-scroll 1700 470;  sleep 3               # compass (swaying), speed
-scroll 1900 500;  sleep 1
-scroll 1900 900;  sleep 3               # sun, moon
+scroll 1550 400;  sleep 3               # compass (swaying) with sun and moon
+scroll 1760 400;  sleep 3               # saved spot, speed
+$ADB shell input swipe 540 1900 540 300 100; $ADB shell input swipe 540 1900 540 300 100
+sleep 3                                 # sun, moon (flung to the bottom)
 $ADB shell input tap 1005 187; sleep 2  # settings
 $ADB shell input tap 220 723;  sleep 2.5  # Français
 $ADB shell input keyevent KEYCODE_BACK; sleep 1
 $ADB shell input swipe 540 400 540 2000 100; $ADB shell input swipe 540 400 540 2000 100; sleep 2.5
-scroll 1700 470;  sleep 2.5             # boussole, vitesse
+scroll 1550 400;  sleep 2.5             # boussole
 $ADB shell pkill -INT screenrecord || true
 wait $REC || true
 sleep 1

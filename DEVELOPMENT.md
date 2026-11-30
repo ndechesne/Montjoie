@@ -104,9 +104,10 @@ adb shell am start -n app.montjoie.debug/app.montjoie.MainActivity --ez demo tru
 
 With the phone unlocked and connected:
 
-- `tools/screenshots.sh` captures four screenshots per language into
+- `tools/screenshots.sh` captures five screenshots per language into
   `fastlane/metadata/android/<locale>/images/phoneScreenshots/`, cropping off the status and
   navigation bars (they show the real clock and notifications, and would break Play's 2:1 limit).
+  It finds each card by its title on screen, so it keeps working when cards change size.
 - `tools/demo_gif.sh` records the animated demo `docs/demo.gif` (needs `ffmpeg` and `gifsicle`).
 - `tools/store_graphics.py` renders the store icon and feature graphics (needs pycairo).
 
