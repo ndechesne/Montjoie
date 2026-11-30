@@ -18,8 +18,24 @@ android {
         versionName = "0.1.0"
     }
 
+    // Release signing is configured outside the repo, in ~/.gradle/gradle.properties:
+    //   montjoie.release.storeFile / storePassword / keyAlias / keyPassword
+    // Without them, release builds are produced unsigned.
+    val releaseStoreFile = providers.gradleProperty("montjoie.release.storeFile").orNull
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = providers.gradleProperty("montjoie.release.storePassword").get()
+                keyAlias = providers.gradleProperty("montjoie.release.keyAlias").get()
+                keyPassword = providers.gradleProperty("montjoie.release.keyPassword").get()
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
