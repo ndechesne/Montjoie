@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.montjoie.location.DemoMode
 
 data class CompassReading(
     /** Degrees clockwise from magnetic north. */
@@ -80,6 +81,9 @@ fun rememberCompassState(): CompassState {
                 sm.unregisterListener(magListener)
             }
         }
+    }
+    if (DemoMode.enabled) {
+        return CompassState(true, CompassReading(DemoMode.COMPASS_MAGNETIC_HEADING, null), needsCalibration = false)
     }
     return CompassState(available = rotationSensor != null, reading = reading, needsCalibration = needsCalibration)
 }

@@ -67,8 +67,10 @@ class LocationTracker(context: Context) {
     private fun granted(p: String) =
         ContextCompat.checkSelfPermission(appContext, p) == PackageManager.PERMISSION_GRANTED
 
+    fun updates(): Flow<LocationState> = if (DemoMode.enabled) DemoMode.updates() else gpsUpdates()
+
     @SuppressLint("MissingPermission") // callers only collect once permission is granted
-    fun updates(): Flow<LocationState> = callbackFlow {
+    private fun gpsUpdates(): Flow<LocationState> = callbackFlow {
         val executor = ContextCompat.getMainExecutor(appContext)
         var best: Location? = null
         var nmeaAltitude: Double? = null
