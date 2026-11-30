@@ -1,0 +1,1 @@
+New: keep the screen on while Montjoie is open (Settings → Display), handy when following the arrow to your saved spot or with the phone on a car or boat mount.
