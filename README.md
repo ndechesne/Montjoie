@@ -1,5 +1,7 @@
 # Montjoie
 
+![Montjoie: GPS, altitude, compass, speed, sun & moon times. Offline. No ads. No tracking.](fastlane/metadata/android/en-US/images/featureGraphic.png)
+
 An ad-free, tracker-free Android app that puts the data I use outdoors on one screen.
 Everything works offline: sun and moon data is computed on the phone.
 
