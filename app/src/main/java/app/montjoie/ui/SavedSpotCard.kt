@@ -98,8 +98,7 @@ fun SavedSpotCard(
         }
         LabeledRow(
             stringResource(R.string.spot_position),
-            Format.latitude(spot.latitude, settings.coordinateFormat) + "  " +
-                Format.longitude(spot.longitude, settings.coordinateFormat),
+            Format.coordinates(spot.latitude, spot.longitude, settings.coordinateFormat).toList().joinToString("  "),
         )
         LabeledRow(stringResource(R.string.spot_saved_at), savedAtText(spot.savedAtMillis))
 

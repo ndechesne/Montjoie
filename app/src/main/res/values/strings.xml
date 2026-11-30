@@ -109,6 +109,8 @@
     <string name="coord_decimal">Decimal degrees</string>
     <string name="coord_ddm">Degrees, decimal minutes</string>
     <string name="coord_dms">Degrees, minutes, seconds</string>
+    <string name="coord_utm">UTM (hiking maps)</string>
+    <string name="coord_mgrs">MGRS (military, search and rescue)</string>
     <string name="about">About</string>
     <string name="about_version">Montjoie %1$s</string>
     <string name="about_name_title">Why “Montjoie”?</string>

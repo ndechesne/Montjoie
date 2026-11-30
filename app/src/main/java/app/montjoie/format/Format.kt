@@ -7,7 +7,8 @@ import kotlin.math.roundToLong
 
 enum class UnitSystem { METRIC, IMPERIAL }
 
-enum class CoordinateFormat { DECIMAL, DDM, DMS }
+/** Latitude/longitude formats, plus the UTM and MGRS grids printed on hiking and military maps. */
+enum class CoordinateFormat { DECIMAL, DDM, DMS, UTM, MGRS }
 
 /** AUTO follows [UnitSystem]: km/h for metric, mph for imperial. */
 enum class SpeedUnit { AUTO, KNOTS }
@@ -98,6 +99,23 @@ object Format {
         return String.format(locale, "%.1f %s", metersPerSecond * factor, symbol)
     }
 
+    /**
+     * A position as two lines: latitude and longitude, or for the grids
+     * ("32T 334199 mE", "5077667 mN") and ("32T LR", "34198 77667"). Grids fall back to decimal
+     * degrees near the poles, where UTM doesn't apply.
+     */
+    fun coordinates(lat: Double, lon: Double, format: CoordinateFormat, locale: Locale = Locale.getDefault()): Pair<String, String> {
+        when (format) {
+            CoordinateFormat.UTM -> Utm.fromLatLon(lat, lon)?.let {
+                return "${it.zone}${it.band} ${it.easting.roundToLong()} mE" to "${it.northing.roundToLong()} mN"
+            }
+            CoordinateFormat.MGRS -> Utm.mgrs(lat, lon)?.let { return it }
+            else -> {}
+        }
+        val degrees = if (format == CoordinateFormat.UTM || format == CoordinateFormat.MGRS) CoordinateFormat.DECIMAL else format
+        return latitude(lat, degrees, locale) to longitude(lon, degrees, locale)
+    }
+
     fun latitude(lat: Double, format: CoordinateFormat, locale: Locale = Locale.getDefault()): String =
         coordinate(lat, if (lat >= 0) "N" else "S", format, locale)
 
@@ -107,7 +125,8 @@ object Format {
     private fun coordinate(value: Double, hemisphere: String, format: CoordinateFormat, locale: Locale): String {
         val a = abs(value)
         return when (format) {
-            CoordinateFormat.DECIMAL -> String.format(locale, "%.5f° %s", a, hemisphere)
+            CoordinateFormat.DECIMAL, CoordinateFormat.UTM, CoordinateFormat.MGRS ->
+                String.format(locale, "%.5f° %s", a, hemisphere)
             CoordinateFormat.DDM -> {
                 // Round once on an integer grid so 59.9996′ never shows up as 60.000′.
                 val thousandthsOfMinute = (a * 60_000).roundToLong()

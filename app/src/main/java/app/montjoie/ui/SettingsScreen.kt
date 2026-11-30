@@ -122,7 +122,7 @@ fun SettingsScreen(
                     RadioOption(
                         selected = settings.coordinateFormat == format,
                         label = stringResource(format.label()),
-                        supporting = "${Format.latitude(EXAMPLE_LAT, format)}  ${Format.longitude(EXAMPLE_LON, format)}",
+                        supporting = Format.coordinates(EXAMPLE_LAT, EXAMPLE_LON, format).toList().joinToString("  "),
                         onClick = { onCoordinateFormatChange(format) },
                     )
                 }
@@ -218,6 +218,8 @@ private fun CoordinateFormat.label(): Int = when (this) {
     CoordinateFormat.DECIMAL -> R.string.coord_decimal
     CoordinateFormat.DDM -> R.string.coord_ddm
     CoordinateFormat.DMS -> R.string.coord_dms
+    CoordinateFormat.UTM -> R.string.coord_utm
+    CoordinateFormat.MGRS -> R.string.coord_mgrs
 }
 
 @Composable

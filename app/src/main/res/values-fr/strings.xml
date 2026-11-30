@@ -110,6 +110,8 @@
     <string name="coord_decimal">Degrés décimaux</string>
     <string name="coord_ddm">Degrés, minutes décimales</string>
     <string name="coord_dms">Degrés, minutes, secondes</string>
+    <string name="coord_utm">UTM (cartes de randonnée)</string>
+    <string name="coord_mgrs">MGRS (militaire, secours)</string>
     <string name="about">À propos</string>
     <string name="about_version">Montjoie %1$s</string>
     <string name="about_name_title">Pourquoi « Montjoie » ?</string>

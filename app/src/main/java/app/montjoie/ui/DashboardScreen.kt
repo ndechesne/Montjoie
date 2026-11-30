@@ -178,8 +178,9 @@ private fun PositionCard(
         }
 
         val big = MaterialTheme.typography.headlineSmall.merge(TabularNumbers)
-        Text(Format.latitude(fix.latitude, settings.coordinateFormat), style = big)
-        Text(Format.longitude(fix.longitude, settings.coordinateFormat), style = big)
+        val (line1, line2) = Format.coordinates(fix.latitude, fix.longitude, settings.coordinateFormat)
+        Text(line1, style = big)
+        Text(line2, style = big)
 
         fix.accuracyM?.let {
             LabeledRow(stringResource(R.string.accuracy), Format.accuracy(it.toDouble(), settings.units))

@@ -9,6 +9,17 @@ class FormatTest {
     private val us = Locale.US
 
     @Test
+    fun gridCoordinates() {
+        assertEquals("32T 334199 mE" to "5077667 mN", Format.coordinates(45.832622, 6.865175, CoordinateFormat.UTM, us))
+        assertEquals("32T LR" to "34198 77667", Format.coordinates(45.832622, 6.865175, CoordinateFormat.MGRS, us))
+        // No digit grouping or locale separators in grid references.
+        assertEquals("32T 334199 mE" to "5077667 mN", Format.coordinates(45.832622, 6.865175, CoordinateFormat.UTM, Locale.FRANCE))
+        // Beyond 84° N, UTM doesn't apply: fall back to degrees.
+        assertEquals("85.00000° N" to "10.00000° E", Format.coordinates(85.0, 10.0, CoordinateFormat.UTM, us))
+        assertEquals("45.83262° N" to "6.86518° E", Format.coordinates(45.832622, 6.865175, CoordinateFormat.DECIMAL, us))
+    }
+
+    @Test
     fun distances() {
         assertEquals("350 m", Format.distance(350.4, UnitSystem.METRIC, SpeedUnit.AUTO, us))
         assertEquals("1.3 km", Format.distance(1_250.0, UnitSystem.METRIC, SpeedUnit.AUTO, us))
