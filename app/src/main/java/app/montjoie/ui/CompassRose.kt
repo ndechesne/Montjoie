@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.montjoie.format.Format
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -63,7 +64,8 @@ fun CompassRose(heading: Float, modifier: Modifier = Modifier) {
             )
         }
 
-        for ((deg, label) in listOf(0 to "N", 90 to "E", 180 to "S", 270 to "W")) {
+        for (deg in 0 until 360 step 90) {
+            val label = Format.compass(deg.toDouble()) // localized: W is "O" in French
             centeredText(
                 measurer, label, polar(c, r - 32.dp.toPx(), deg - heading),
                 cardinalStyle.copy(color = if (deg == 0) NorthRed else ink),

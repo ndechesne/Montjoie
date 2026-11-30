@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French typography: non-breaking space ( ) before : ; ? ! and inside « ». -->
+<resources>
+    <string name="app_name">Montjoie</string>
+    <string name="settings">Paramètres</string>
+    <string name="back">Retour</string>
+
+    <!-- Permission -->
+    <string name="permission_title">Accès à la position nécessaire</string>
+    <string name="permission_body">Montjoie utilise votre position pour afficher vos coordonnées et votre altitude, et pour calculer les heures du soleil et de la lune là où vous êtes. Tout est calculé sur votre téléphone ; rien n\'est envoyé nulle part.</string>
+    <string name="permission_grant">Autoriser l\'accès à la position</string>
+    <string name="permission_approximate">Seule la position approximative est autorisée. Autorisez la position exacte pour les coordonnées GPS et l\'altitude.</string>
+
+    <!-- Position -->
+    <string name="position">Position</string>
+    <string name="waiting_for_fix">Recherche du signal GPS…</string>
+    <string name="gps_disabled">La localisation est désactivée sur ce téléphone.</string>
+    <string name="open_location_settings">Ouvrir les paramètres de localisation</string>
+    <string name="accuracy">Précision</string>
+    <string name="satellites">Satellites</string>
+    <string name="satellites_value">%1$d utilisés / %2$d visibles</string>
+    <string name="last_update">Dernière mise à jour</string>
+    <string name="just_now">à l\'instant</string>
+    <string name="seconds_ago">il y a %1$d s</string>
+    <string name="minutes_ago">il y a %1$d min</string>
+    <string name="hours_ago">il y a %1$d h</string>
+    <string name="copy">Copier</string>
+    <string name="share">Partager</string>
+    <string name="map">Carte</string>
+    <string name="copied">Coordonnées copiées</string>
+    <string name="no_app_found">Aucune application trouvée pour cette action</string>
+
+    <!-- Altitude -->
+    <string name="altitude">Altitude</string>
+    <string name="altitude_unavailable">Pas encore d\'altitude. L\'altitude nécessite un signal GPS avec plusieurs satellites.</string>
+    <string name="altitude_msl">Au-dessus du niveau moyen de la mer (GPS)</string>
+    <string name="altitude_ellipsoid">Hauteur ellipsoïdale GPS. Peut différer de l\'altitude par rapport au niveau de la mer de plusieurs dizaines de mètres.</string>
+
+    <!-- Compass -->
+    <string name="compass">Boussole</string>
+    <string name="compass_unavailable">Ce téléphone n\'a pas de capteur de boussole.</string>
+    <string name="compass_starting">Démarrage de la boussole…</string>
+    <string name="north_reference">Référence du nord</string>
+    <string name="true_north">Nord géographique</string>
+    <string name="magnetic_north">Nord magnétique (pas encore de position)</string>
+    <string name="declination">Déclinaison magnétique</string>
+    <string name="compass_calibrate">La boussole doit être étalonnée : décrivez plusieurs fois un 8 avec le téléphone, loin des objets métalliques et des aimants.</string>
+
+    <!-- Speed -->
+    <string name="speed">Vitesse</string>
+    <string name="speed_unavailable">Pas encore de vitesse. La vitesse nécessite un signal GPS récent.</string>
+    <string name="course">Cap</string>
+
+    <!-- Sun -->
+    <string name="sun">Soleil</string>
+    <string name="sunrise">Lever</string>
+    <string name="sunset">Coucher</string>
+    <string name="civil_dawn">Premières lueurs (aube civile)</string>
+    <string name="civil_dusk">Dernières lueurs (crépuscule civil)</string>
+    <string name="solar_noon">Midi solaire</string>
+    <string name="day_length">Durée du jour</string>
+    <string name="sun_always_up">Soleil levé toute la journée (soleil de minuit)</string>
+    <string name="sun_always_down">Le soleil reste sous l\'horizon aujourd\'hui (nuit polaire)</string>
+    <string name="sunrise_in">Lever du soleil dans %1$s</string>
+    <string name="sunset_in">Coucher du soleil dans %1$s</string>
+    <string name="position_now">Position actuelle</string>
+    <string name="sky_position">%1$s %2$s, hauteur %3$s</string>
+    <string name="below_horizon">sous l\'horizon</string>
+
+    <!-- Moon -->
+    <string name="moon">Lune</string>
+    <string name="moonrise">Lever de la lune</string>
+    <string name="moonset">Coucher de la lune</string>
+    <string name="none_today">aucun aujourd\'hui</string>
+    <string name="moon_always_up">Lune levée toute la journée</string>
+    <string name="moon_always_down">Lune sous l\'horizon toute la journée</string>
+    <string name="illumination">Illumination</string>
+    <string name="moon_age">Âge</string>
+    <string name="moon_age_value">%1$.1f jours</string>
+    <string name="next_full_moon">Prochaine pleine lune</string>
+    <string name="next_new_moon">Prochaine nouvelle lune</string>
+    <string name="date_in">%1$s (dans %2$s)</string>
+
+    <string name="phase_new">Nouvelle lune</string>
+    <string name="phase_waxing_crescent">Premier croissant</string>
+    <string name="phase_first_quarter">Premier quartier</string>
+    <string name="phase_waxing_gibbous">Gibbeuse croissante</string>
+    <string name="phase_full">Pleine lune</string>
+    <string name="phase_waning_gibbous">Gibbeuse décroissante</string>
+    <string name="phase_last_quarter">Dernier quartier</string>
+    <string name="phase_waning_crescent">Dernier croissant</string>
+
+    <string name="times_local">Heures affichées dans le fuseau horaire du téléphone (%1$s). Les heures de lever et de coucher supposent un horizon plat au niveau de la mer ; les montagnes alentour les décaleront.</string>
+
+    <!-- Settings -->
+    <string name="units">Unités</string>
+    <string name="units_metric">Métrique</string>
+    <string name="units_metric_desc">Mètres, kilomètres</string>
+    <string name="units_imperial">Impérial</string>
+    <string name="units_imperial_desc">Pieds, miles</string>
+    <string name="speed_unit">Unité de vitesse</string>
+    <string name="speed_unit_auto">Selon les unités</string>
+    <string name="speed_unit_auto_kmh">Kilomètres par heure (km/h)</string>
+    <string name="speed_unit_auto_mph">Miles par heure (mph)</string>
+    <string name="speed_unit_knots">Nœuds</string>
+    <string name="speed_unit_knots_desc">Milles marins par heure (nd), pour la mer et l\'aviation</string>
+    <string name="coordinate_format">Format des coordonnées</string>
+    <string name="coord_decimal">Degrés décimaux</string>
+    <string name="coord_ddm">Degrés, minutes décimales</string>
+    <string name="coord_dms">Degrés, minutes, secondes</string>
+    <string name="about">À propos</string>
+    <string name="about_version">Montjoie %1$s</string>
+    <string name="about_name_title">Pourquoi « Montjoie » ?</string>
+    <string name="about_name_body">Une montjoie est un ancien nom français pour un cairn, ce tas de pierres que les marcheurs élèvent pour baliser le sentier. Comme un cairn, cette application est là pour toujours vous aider à trouver votre chemin.</string>
+    <string name="about_body">Sans publicité, sans pistage, sans compte. Fonctionne hors ligne\u00A0: toutes les données du soleil et de la lune sont calculées sur votre téléphone.</string>
+</resources>

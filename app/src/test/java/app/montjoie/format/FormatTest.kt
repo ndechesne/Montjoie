@@ -60,28 +60,43 @@ class FormatTest {
 
     @Test
     fun durations() {
-        assertEquals("< 1 min", Format.duration(Duration.ofSeconds(30)))
-        assertEquals("42 min", Format.duration(Duration.ofMinutes(42)))
-        assertEquals("3 h 05 min", Format.duration(Duration.ofMinutes(185)))
-        assertEquals("4 d 7 h", Format.duration(Duration.ofHours(103).plusMinutes(20)))
+        assertEquals("< 1 min", Format.duration(Duration.ofSeconds(30), us))
+        assertEquals("42 min", Format.duration(Duration.ofMinutes(42), us))
+        assertEquals("3 h 05 min", Format.duration(Duration.ofMinutes(185), us))
+        assertEquals("4 d 7 h", Format.duration(Duration.ofHours(103).plusMinutes(20), us))
     }
 
     @Test
     fun headingAndDeclination() {
-        assertEquals("NE 47°", Format.heading(47.2))
-        assertEquals("N 0°", Format.heading(359.7))
-        assertEquals("W 270°", Format.heading(270.0))
+        assertEquals("NE 47°", Format.heading(47.2, us))
+        assertEquals("N 0°", Format.heading(359.7, us))
+        assertEquals("W 270°", Format.heading(270.0, us))
         assertEquals("2.1° E", Format.declination(2.08, us))
         assertEquals("13.5° W", Format.declination(-13.5, us))
     }
 
     @Test
+    fun frenchSymbols() {
+        val fr = Locale.FRANCE
+        assertEquals("SO", Format.compass(225.0, fr))
+        assertEquals("ONO", Format.compass(292.5, fr))
+        assertEquals("O 270°", Format.heading(270.0, fr))
+        assertEquals("6° 30,000′ O", Format.longitude(-6.5, CoordinateFormat.DDM, fr))
+        assertEquals("13,5° O", Format.declination(-13.5, fr))
+        assertEquals("19,4 nd", Format.speed(10.0, UnitSystem.METRIC, SpeedUnit.KNOTS, fr))
+        assertEquals("4 j 7 h", Format.duration(Duration.ofHours(103), fr))
+        assertEquals("3 h 05 min", Format.duration(Duration.ofMinutes(185), fr))
+        // French groups thousands with a narrow no-break space.
+        assertEquals("4\u202F809 m", Format.altitude(4808.7, UnitSystem.METRIC, fr))
+    }
+
+    @Test
     fun compassPoints() {
-        assertEquals("N", Format.compass(0.0))
-        assertEquals("N", Format.compass(359.0))
-        assertEquals("N", Format.compass(11.2))
-        assertEquals("NNE", Format.compass(11.3))
-        assertEquals("SW", Format.compass(225.0))
-        assertEquals("W", Format.compass(-90.0))
+        assertEquals("N", Format.compass(0.0, us))
+        assertEquals("N", Format.compass(359.0, us))
+        assertEquals("N", Format.compass(11.2, us))
+        assertEquals("NNE", Format.compass(11.3, us))
+        assertEquals("SW", Format.compass(225.0, us))
+        assertEquals("W", Format.compass(-90.0, us))
     }
 }
