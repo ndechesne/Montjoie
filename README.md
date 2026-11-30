@@ -81,3 +81,9 @@ project (remove the two lines from `~/.gradle/gradle.properties` if copied over)
 Before going to the Play Store: choose the final `applicationId` (currently
 `app.montjoie`; it can't change after the first upload), create an upload keystore
 and release signing config, and write a privacy policy (easy here: no data is collected).
+
+## License
+
+Copyright 2026 Nicolas Dechesne
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
