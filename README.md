@@ -57,7 +57,9 @@ in *Settings → Language*.
 
 ## Install
 
-Montjoie isn't on the stores yet; Google Play is coming soon. It runs on Android 8.0 and later.
+Download the APK from the [latest release](https://github.com/ndechesne/Montjoie/releases/latest)
+on your phone and open it; Android asks you to allow installing apps from your browser or file
+manager the first time. Google Play is coming soon. Montjoie runs on Android 8.0 and later.
 
 ## Why "Montjoie"?
 
