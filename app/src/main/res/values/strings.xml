@@ -35,6 +35,11 @@
     <string name="altitude_msl">Above mean sea level (GPS)</string>
     <string name="altitude_ellipsoid">GPS ellipsoid height. Can differ from sea level altitude by tens of metres.</string>
 
+    <!-- Speed -->
+    <string name="speed">Speed</string>
+    <string name="speed_unavailable">No speed yet. Speed needs a recent GPS fix.</string>
+    <string name="course">Course</string>
+
     <!-- Sun -->
     <string name="sun">Sun</string>
     <string name="sunrise">Sunrise</string>
@@ -82,6 +87,12 @@
     <string name="units_metric_desc">Metres, kilometres</string>
     <string name="units_imperial">Imperial</string>
     <string name="units_imperial_desc">Feet, miles</string>
+    <string name="speed_unit">Speed unit</string>
+    <string name="speed_unit_auto">Same as units</string>
+    <string name="speed_unit_auto_kmh">Kilometres per hour (km/h)</string>
+    <string name="speed_unit_auto_mph">Miles per hour (mph)</string>
+    <string name="speed_unit_knots">Knots</string>
+    <string name="speed_unit_knots_desc">Nautical miles per hour (kn), for sea and air</string>
     <string name="coordinate_format">Coordinate format</string>
     <string name="coord_decimal">Decimal degrees</string>
     <string name="coord_ddm">Degrees, decimal minutes</string>

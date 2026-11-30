@@ -31,6 +31,7 @@ import app.montjoie.BuildConfig
 import app.montjoie.R
 import app.montjoie.format.CoordinateFormat
 import app.montjoie.format.Format
+import app.montjoie.format.SpeedUnit
 import app.montjoie.format.UnitSystem
 import app.montjoie.settings.AppSettings
 
@@ -40,6 +41,7 @@ fun SettingsScreen(
     settings: AppSettings,
     onUnitsChange: (UnitSystem) -> Unit,
     onCoordinateFormatChange: (CoordinateFormat) -> Unit,
+    onSpeedUnitChange: (SpeedUnit) -> Unit,
     onBack: () -> Unit,
 ) {
     Scaffold(
@@ -74,6 +76,24 @@ fun SettingsScreen(
                     label = stringResource(R.string.units_imperial),
                     supporting = stringResource(R.string.units_imperial_desc),
                     onClick = { onUnitsChange(UnitSystem.IMPERIAL) },
+                )
+            }
+
+            SectionTitle(stringResource(R.string.speed_unit))
+            Column(Modifier.selectableGroup()) {
+                RadioOption(
+                    selected = settings.speedUnit == SpeedUnit.AUTO,
+                    label = stringResource(R.string.speed_unit_auto),
+                    supporting = stringResource(
+                        if (settings.units == UnitSystem.IMPERIAL) R.string.speed_unit_auto_mph else R.string.speed_unit_auto_kmh
+                    ),
+                    onClick = { onSpeedUnitChange(SpeedUnit.AUTO) },
+                )
+                RadioOption(
+                    selected = settings.speedUnit == SpeedUnit.KNOTS,
+                    label = stringResource(R.string.speed_unit_knots),
+                    supporting = stringResource(R.string.speed_unit_knots_desc),
+                    onClick = { onSpeedUnitChange(SpeedUnit.KNOTS) },
                 )
             }
 

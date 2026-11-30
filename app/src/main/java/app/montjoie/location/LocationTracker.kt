@@ -29,6 +29,11 @@ data class GpsFix(
     val altitudeM: Double?,
     val altitudeSource: AltitudeSource?,
     val verticalAccuracyM: Float?,
+    /** Ground speed in m/s, null when the provider doesn't report it (e.g. network). */
+    val speedMps: Float?,
+    val speedAccuracyMps: Float?,
+    /** Course over ground, degrees clockwise from true north. */
+    val bearingDeg: Float?,
     /** [SystemClock.elapsedRealtimeNanos] timebase, for computing the fix age. */
     val elapsedRealtimeNanos: Long,
     val provider: String?,
@@ -167,6 +172,9 @@ class LocationTracker(context: Context) {
             altitudeM = altitude,
             altitudeSource = source,
             verticalAccuracyM = vAcc,
+            speedMps = if (hasSpeed()) speed else null,
+            speedAccuracyMps = if (hasSpeedAccuracy()) speedAccuracyMetersPerSecond else null,
+            bearingDeg = if (hasBearing()) bearing else null,
             elapsedRealtimeNanos = elapsedRealtimeNanos,
             provider = provider,
         )

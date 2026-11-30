@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.montjoie.format.CoordinateFormat
+import app.montjoie.format.SpeedUnit
 import app.montjoie.format.UnitSystem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.map
 data class AppSettings(
     val units: UnitSystem = UnitSystem.METRIC,
     val coordinateFormat: CoordinateFormat = CoordinateFormat.DECIMAL,
+    val speedUnit: SpeedUnit = SpeedUnit.AUTO,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -23,6 +25,7 @@ class SettingsRepository(context: Context) {
         AppSettings(
             units = enumOrDefault(prefs[UNITS], UnitSystem.METRIC),
             coordinateFormat = enumOrDefault(prefs[COORDINATE_FORMAT], CoordinateFormat.DECIMAL),
+            speedUnit = enumOrDefault(prefs[SPEED_UNIT], SpeedUnit.AUTO),
         )
     }
 
@@ -34,9 +37,14 @@ class SettingsRepository(context: Context) {
         store.edit { it[COORDINATE_FORMAT] = format.name }
     }
 
+    suspend fun setSpeedUnit(unit: SpeedUnit) {
+        store.edit { it[SPEED_UNIT] = unit.name }
+    }
+
     private companion object {
         val UNITS = stringPreferencesKey("units")
         val COORDINATE_FORMAT = stringPreferencesKey("coordinate_format")
+        val SPEED_UNIT = stringPreferencesKey("speed_unit")
 
         inline fun <reified T : Enum<T>> enumOrDefault(name: String?, default: T): T =
             name?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import app.montjoie.astro.Astro
 import app.montjoie.astro.AstroSnapshot
 import app.montjoie.format.CoordinateFormat
+import app.montjoie.format.SpeedUnit
 import app.montjoie.format.UnitSystem
 import app.montjoie.location.LocationState
 import app.montjoie.location.LocationTracker
@@ -84,5 +85,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setCoordinateFormat(format: CoordinateFormat) {
         viewModelScope.launch { settingsRepo.setCoordinateFormat(format) }
+    }
+
+    fun setSpeedUnit(unit: SpeedUnit) {
+        viewModelScope.launch { settingsRepo.setSpeedUnit(unit) }
     }
 }

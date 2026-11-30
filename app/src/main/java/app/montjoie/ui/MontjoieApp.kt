@@ -45,6 +45,7 @@ fun MontjoieApp(vm: MainViewModel = viewModel()) {
             settings = settings,
             onUnitsChange = vm::setUnits,
             onCoordinateFormatChange = vm::setCoordinateFormat,
+            onSpeedUnitChange = vm::setSpeedUnit,
             onBack = { showSettings = false },
         )
     } else {

@@ -9,9 +9,15 @@ enum class UnitSystem { METRIC, IMPERIAL }
 
 enum class CoordinateFormat { DECIMAL, DDM, DMS }
 
+/** AUTO follows [UnitSystem]: km/h for metric, mph for imperial. */
+enum class SpeedUnit { AUTO, KNOTS }
+
 /** Pure formatting helpers, kept free of Android dependencies so they can be unit tested. */
 object Format {
     const val FEET_PER_METER = 3.280839895
+    const val KMH_PER_MPS = 3.6
+    const val MPH_PER_MPS = 2.2369362921
+    const val KNOTS_PER_MPS = 1.9438444924
 
     private val COMPASS_POINTS = arrayOf(
         "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
@@ -26,6 +32,21 @@ object Format {
 
     fun accuracy(meters: Double, units: UnitSystem, locale: Locale = Locale.getDefault()): String =
         "±" + altitude(meters, units, locale)
+
+    /** Speed with one decimal, e.g. "12.3 km/h", "6.5 kn". */
+    fun speed(
+        metersPerSecond: Double,
+        units: UnitSystem,
+        speedUnit: SpeedUnit,
+        locale: Locale = Locale.getDefault(),
+    ): String {
+        val (factor, symbol) = when {
+            speedUnit == SpeedUnit.KNOTS -> KNOTS_PER_MPS to "kn"
+            units == UnitSystem.IMPERIAL -> MPH_PER_MPS to "mph"
+            else -> KMH_PER_MPS to "km/h"
+        }
+        return String.format(locale, "%.1f %s", metersPerSecond * factor, symbol)
+    }
 
     fun latitude(lat: Double, format: CoordinateFormat, locale: Locale = Locale.getDefault()): String =
         coordinate(lat, if (lat >= 0) "N" else "S", format, locale)

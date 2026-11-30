@@ -47,6 +47,18 @@ class FormatTest {
     }
 
     @Test
+    fun speedUnits() {
+        // 10 m/s = 36 km/h = 22.37 mph = 19.44 kn
+        assertEquals("36.0 km/h", Format.speed(10.0, UnitSystem.METRIC, SpeedUnit.AUTO, us))
+        assertEquals("22.4 mph", Format.speed(10.0, UnitSystem.IMPERIAL, SpeedUnit.AUTO, us))
+        assertEquals("19.4 kn", Format.speed(10.0, UnitSystem.METRIC, SpeedUnit.KNOTS, us))
+        assertEquals("19.4 kn", Format.speed(10.0, UnitSystem.IMPERIAL, SpeedUnit.KNOTS, us))
+        // 1 knot is exactly 1852 m/h.
+        assertEquals("1.0 kn", Format.speed(1852.0 / 3600.0, UnitSystem.METRIC, SpeedUnit.KNOTS, us))
+        assertEquals("0,0 km/h", Format.speed(0.0, UnitSystem.METRIC, SpeedUnit.AUTO, Locale.FRANCE))
+    }
+
+    @Test
     fun durations() {
         assertEquals("< 1 min", Format.duration(Duration.ofSeconds(30)))
         assertEquals("42 min", Format.duration(Duration.ofMinutes(42)))

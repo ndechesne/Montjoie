@@ -90,6 +90,7 @@ fun DashboardScreen(
             } else {
                 PositionCard(state.location, settings, state.permission.fine, tick)
                 AltitudeCard(state.location?.fix, settings)
+                SpeedCard(state.location?.fix, settings, tick)
             }
             state.astro?.let { astro ->
                 SunCard(astro.sun, tick)
@@ -203,6 +204,40 @@ private fun AltitudeCard(fix: GpsFix?, settings: AppSettings) {
         }
     }
 }
+
+@Composable
+private fun SpeedCard(fix: GpsFix?, settings: AppSettings, tick: Tick) {
+    InfoCard(title = stringResource(R.string.speed)) {
+        val ageSeconds = fix?.let { (tick.elapsedRealtimeNanos - it.elapsedRealtimeNanos) / 1_000_000_000L }
+        val speed = fix?.speedMps
+        if (speed == null || ageSeconds == null || ageSeconds > SPEED_MAX_AGE_S) {
+            Text(stringResource(R.string.speed_unavailable), style = MaterialTheme.typography.bodyMedium)
+            return@InfoCard
+        }
+        // GPS reports a few tenths of m/s of jitter when standing still.
+        val shown = if (speed < STATIONARY_MPS) 0.0 else speed.toDouble()
+        Text(
+            Format.speed(shown, settings.units, settings.speedUnit),
+            style = MaterialTheme.typography.displaySmall.merge(TabularNumbers),
+        )
+        val bearing = fix.bearingDeg
+        LabeledRow(
+            stringResource(R.string.course),
+            if (bearing != null && speed >= COURSE_MIN_MPS) {
+                "${Format.compass(bearing.toDouble())} ${Format.degrees(bearing.toDouble())}"
+            } else {
+                "—"
+            },
+        )
+        fix.speedAccuracyMps?.let {
+            LabeledRow(stringResource(R.string.accuracy), "±" + Format.speed(it.toDouble(), settings.units, settings.speedUnit))
+        }
+    }
+}
+
+private const val SPEED_MAX_AGE_S = 10
+private const val STATIONARY_MPS = 0.3f
+private const val COURSE_MIN_MPS = 1.0f
 
 @Composable
 private fun SunCard(sun: SunInfo, tick: Tick) {
