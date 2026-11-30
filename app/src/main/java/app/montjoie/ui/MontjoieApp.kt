@@ -5,11 +5,13 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -40,6 +42,13 @@ fun MontjoieApp(vm: MainViewModel = viewModel()) {
         onPauseOrDispose { }
     }
 
+    // Applies to every screen of the app, only while it's visible: the flag goes with the window.
+    val view = LocalView.current
+    DisposableEffect(view, settings.keepScreenOn) {
+        view.keepScreenOn = settings.keepScreenOn
+        onDispose { view.keepScreenOn = false }
+    }
+
     if (showSettings) {
         BackHandler { showSettings = false }
         SettingsScreen(
@@ -47,6 +56,7 @@ fun MontjoieApp(vm: MainViewModel = viewModel()) {
             onUnitsChange = vm::setUnits,
             onCoordinateFormatChange = vm::setCoordinateFormat,
             onSpeedUnitChange = vm::setSpeedUnit,
+            onKeepScreenOnChange = vm::setKeepScreenOn,
             onBack = { showSettings = false },
         )
     } else {

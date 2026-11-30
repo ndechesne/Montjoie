@@ -49,7 +49,8 @@ object DeviceInfo {
             "GPS hardware" to yesNo(pm.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS)),
             "Compass sensors" to "rotation vector ${yesNo(hasSensor(Sensor.TYPE_ROTATION_VECTOR))}, " +
                 "magnetometer ${yesNo(hasSensor(Sensor.TYPE_MAGNETIC_FIELD))}",
-            "Settings" to "units ${settings.units}, speed ${settings.speedUnit}, coordinates ${settings.coordinateFormat}",
+            "Settings" to "units ${settings.units}, speed ${settings.speedUnit}, coordinates ${settings.coordinateFormat}" +
+                if (settings.keepScreenOn) ", keep screen on" else "",
         )
     }
 

@@ -113,4 +113,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setSpeedUnit(unit: SpeedUnit) {
         viewModelScope.launch { settingsRepo.setSpeedUnit(unit) }
     }
+
+    fun setKeepScreenOn(on: Boolean) {
+        viewModelScope.launch { settingsRepo.setKeepScreenOn(on) }
+    }
 }

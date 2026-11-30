@@ -44,7 +44,7 @@ MOON
 PRIVATE AND OFFLINE BY DESIGN
 Montjoie does not even request internet access. Your location is used only on your phone to compute what you see, and is never collected or shared. The only position Montjoie keeps is a spot you choose to save, and it stays on your phone. Sun and moon data is calculated on the device, so everything works in the mountains or at sea, far from any network.
 
-Metric by default, with imperial units available in the settings.
+Metric by default, with imperial units available in the settings, and an option to keep the screen on while the app is open.
 
 WHY "MONTJOIE"?
 A montjoie is an old French name for a cairn, the pile of stones walkers build to mark the trail. Like a cairn, this app is here to always help you find your way.

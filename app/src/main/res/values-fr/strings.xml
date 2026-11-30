@@ -112,6 +112,9 @@
     <string name="coord_dms">Degrés, minutes, secondes</string>
     <string name="coord_utm">UTM (cartes de randonnée)</string>
     <string name="coord_mgrs">MGRS (militaire, secours)</string>
+    <string name="display">Affichage</string>
+    <string name="keep_screen_on">Garder l\'écran allumé</string>
+    <string name="keep_screen_on_desc">Tant que Montjoie est ouverte, par exemple pour suivre la flèche vers votre point enregistré. Consomme plus de batterie.</string>
     <string name="about">À propos</string>
     <string name="about_version">Montjoie %1$s</string>
     <string name="about_name_title">Pourquoi « Montjoie » ?</string>

@@ -44,7 +44,7 @@ LUNE
 PRIVÉE ET HORS LIGNE PAR CONCEPTION
 Montjoie ne demande même pas l'accès à Internet. Votre position sert uniquement, sur votre téléphone, à calculer ce que vous voyez ; elle n'est jamais collectée ni partagée. La seule position que Montjoie conserve est un point que vous choisissez d'enregistrer, et il reste sur votre téléphone. Les données du soleil et de la lune sont calculées sur l'appareil : tout fonctionne en montagne ou en mer, loin de tout réseau.
 
-Unités métriques par défaut, unités impériales disponibles dans les paramètres.
+Unités métriques par défaut, unités impériales disponibles dans les paramètres, et une option pour garder l'écran allumé tant que l'application est ouverte.
 
 POURQUOI « MONTJOIE » ?
 Une montjoie est un ancien nom français pour un cairn, ce tas de pierres que les marcheurs élèvent pour baliser le sentier. Comme un cairn, cette application est là pour toujours vous aider à trouver votre chemin.

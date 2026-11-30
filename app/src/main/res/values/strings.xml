@@ -111,6 +111,9 @@
     <string name="coord_dms">Degrees, minutes, seconds</string>
     <string name="coord_utm">UTM (hiking maps)</string>
     <string name="coord_mgrs">MGRS (military, search and rescue)</string>
+    <string name="display">Display</string>
+    <string name="keep_screen_on">Keep screen on</string>
+    <string name="keep_screen_on_desc">While Montjoie is open, for example when following the arrow to your saved spot. Uses more battery.</string>
     <string name="about">About</string>
     <string name="about_version">Montjoie %1$s</string>
     <string name="about_name_title">Why “Montjoie”?</string>

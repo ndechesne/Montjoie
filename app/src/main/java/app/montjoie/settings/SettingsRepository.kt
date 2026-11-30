@@ -1,6 +1,7 @@
 package app.montjoie.settings
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -14,6 +15,8 @@ data class AppSettings(
     val units: UnitSystem = UnitSystem.METRIC,
     val coordinateFormat: CoordinateFormat = CoordinateFormat.DECIMAL,
     val speedUnit: SpeedUnit = SpeedUnit.AUTO,
+    /** Keep the screen on while the app is in the foreground (e.g. following the saved-spot arrow). */
+    val keepScreenOn: Boolean = false,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -26,6 +29,7 @@ class SettingsRepository(context: Context) {
             units = enumOrDefault(prefs[UNITS], UnitSystem.METRIC),
             coordinateFormat = enumOrDefault(prefs[COORDINATE_FORMAT], CoordinateFormat.DECIMAL),
             speedUnit = enumOrDefault(prefs[SPEED_UNIT], SpeedUnit.AUTO),
+            keepScreenOn = prefs[KEEP_SCREEN_ON] ?: false,
         )
     }
 
@@ -41,10 +45,15 @@ class SettingsRepository(context: Context) {
         store.edit { it[SPEED_UNIT] = unit.name }
     }
 
+    suspend fun setKeepScreenOn(on: Boolean) {
+        store.edit { it[KEEP_SCREEN_ON] = on }
+    }
+
     private companion object {
         val UNITS = stringPreferencesKey("units")
         val COORDINATE_FORMAT = stringPreferencesKey("coordinate_format")
         val SPEED_UNIT = stringPreferencesKey("speed_unit")
+        val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
 
         inline fun <reified T : Enum<T>> enumOrDefault(name: String?, default: T): T =
             name?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default

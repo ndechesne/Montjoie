@@ -26,7 +26,8 @@ No ads, no account, no tracking, and it works fully offline, in the mountains or
   sunrise or sunset, and where the sun is in the sky. Handles midnight sun and polar night.
 - **Moon**: the current phase, drawn as you see it (mirrored in the southern hemisphere),
   illumination, age, moonrise, moonset, where it is in the sky, and the next full and new moon.
-- **Settings**: metric (default) or imperial units, speed unit, coordinate format, and language.
+- **Settings**: metric (default) or imperial units, speed unit, coordinate format, language, and
+  keeping the screen on while the app is open.
 
 ## Screenshots
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -26,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -59,6 +61,7 @@ fun SettingsScreen(
     onUnitsChange: (UnitSystem) -> Unit,
     onCoordinateFormatChange: (CoordinateFormat) -> Unit,
     onSpeedUnitChange: (SpeedUnit) -> Unit,
+    onKeepScreenOnChange: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     Scaffold(
@@ -127,6 +130,30 @@ fun SettingsScreen(
                         onClick = { onCoordinateFormatChange(format) },
                     )
                 }
+            }
+
+            SectionTitle(stringResource(R.string.display))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(
+                        value = settings.keepScreenOn,
+                        onValueChange = onKeepScreenOnChange,
+                        role = Role.Switch,
+                    )
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.keep_screen_on), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(R.string.keep_screen_on_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Switch(checked = settings.keepScreenOn, onCheckedChange = null)
             }
 
             SectionTitle(stringResource(R.string.about))
