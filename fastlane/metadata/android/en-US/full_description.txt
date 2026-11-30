@@ -4,6 +4,7 @@ Whether you're hiking, climbing, sailing, driving or just watching the sky, Mont
 
 POSITION
 • GPS coordinates in decimal degrees, degrees and decimal minutes, or degrees, minutes and seconds
+• UTM and MGRS grid references, as printed on hiking maps and used by search and rescue
 • Accuracy, satellites in use and in view, and the age of the last fix
 • Copy your coordinates, share them with an OpenStreetMap link, or open them in your map app
 
@@ -16,7 +17,13 @@ COMPASS
 • Visual compass rose and heading, such as "NE 47°"
 • True north, corrected for the local magnetic declination
 • Works with the phone held flat or upright
+• Shows the sun and moon on the compass: where they are now, and where they rise and set today
 • Reminds you when the compass needs calibrating
+
+FIND YOUR WAY BACK
+• Save a spot with one tap: your car, your tent, a mooring
+• Distance and direction back to it, with an arrow that turns as you move
+• Altitude of the spot and the height difference, and its direction on the compass
 
 SPEED
 • Current ground speed and course over ground
@@ -35,7 +42,7 @@ MOON
 • Dates of the next full moon and new moon
 
 PRIVATE AND OFFLINE BY DESIGN
-Montjoie does not even request internet access. Your location is used only on your phone to compute what you see, and is never stored, collected or shared. Sun and moon data is calculated on the device, so everything works in the mountains or at sea, far from any network.
+Montjoie does not even request internet access. Your location is used only on your phone to compute what you see, and is never collected or shared. The only position Montjoie keeps is a spot you choose to save, and it stays on your phone. Sun and moon data is calculated on the device, so everything works in the mountains or at sea, far from any network.
 
 Metric by default, with imperial units available in the settings.
 

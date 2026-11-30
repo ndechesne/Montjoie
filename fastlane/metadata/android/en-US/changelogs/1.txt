@@ -1,1 +1,1 @@
-First release: GPS position, altitude, compass with true north, speed (km/h, mph or knots), sun and moon times and moon phase. Fully offline, no ads, no tracking.
+First release: GPS position (degrees, UTM or MGRS), altitude, compass with true north showing the sun and moon, save a spot and find your way back to it, speed (km/h, mph or knots), sun and moon times and moon phase. English and French. Fully offline, no ads, no tracking.

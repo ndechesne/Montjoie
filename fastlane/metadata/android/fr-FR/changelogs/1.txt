@@ -1,1 +1,1 @@
-Première version : position GPS, altitude, boussole avec nord géographique, vitesse (km/h, mph ou nœuds), heures du soleil et de la lune, phase de la lune. Entièrement hors ligne, sans publicité, sans pistage.
+Première version : position GPS (degrés, UTM ou MGRS), altitude, boussole avec nord géographique affichant le soleil et la lune, enregistrement d'un point pour retrouver son chemin, vitesse (km/h, mph ou nœuds), heures du soleil et de la lune, phase de la lune. En français et en anglais. Entièrement hors ligne, sans publicité, sans pistage.

@@ -11,13 +11,16 @@ No ads, no account, no tracking, and it works fully offline, in the mountains or
 ## Features
 
 - **Position**: GPS coordinates in decimal degrees, degrees and decimal minutes, or degrees,
-  minutes and seconds, with accuracy, satellites in use and the age of the last fix. Copy your
-  coordinates, share them with an OpenStreetMap link, or open them in your map app.
+  minutes and seconds, or the UTM and MGRS grids printed on hiking maps, with accuracy, satellites
+  in use and the age of the last fix. Copy your coordinates, share them with an OpenStreetMap link,
+  or open them in your map app.
 - **Altitude**: above mean sea level when your phone provides it, with vertical accuracy;
   clearly labelled when only raw GPS height is available.
 - **Compass**: a compass rose and heading (e.g. "NE 47°"), corrected to true north for the local
-  magnetic declination. Works with the phone flat or upright, and tells you when it needs
-  calibrating.
+  magnetic declination. Shows where the sun and moon are, and where they rise and set today.
+  Works with the phone flat or upright, and tells you when it needs calibrating.
+- **Find your way back**: save a spot (your car, tent or mooring) with one tap, then follow the
+  arrow: distance, direction and height difference back to it.
 - **Speed**: ground speed and course over ground, in km/h, mph or knots.
 - **Sun**: sunrise, sunset, first and last light, solar noon, day length, a countdown to the next
   sunrise or sunset, and where the sun is in the sky. Handles midnight sun and polar night.
@@ -38,7 +41,8 @@ No ads, no account, no tracking, and it works fully offline, in the mountains or
 ## Private and offline by design
 
 Montjoie doesn't even request internet access. Your location is used only on your phone to
-compute what you see, and is never stored, collected or shared. Sun and moon data are calculated
+compute what you see, and is never collected or shared. The only position it keeps is a spot you
+choose to save, which stays on your phone (it's even left out of Android cloud backups). Sun and moon data are calculated
 on the device, and the app doesn't need Google Play Services, so it also works on de-Googled
 phones. See the [privacy policy](https://ndechesne.github.io/Montjoie/privacy.html).
 

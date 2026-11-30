@@ -4,6 +4,7 @@ Randonnée, escalade, voile, route ou simple observation du ciel : Montjoie vou
 
 POSITION
 • Coordonnées GPS en degrés décimaux, en degrés et minutes décimales, ou en degrés, minutes et secondes
+• Coordonnées UTM et MGRS, comme sur les cartes de randonnée et pour les secours
 • Précision, satellites utilisés et visibles, ancienneté de la dernière position
 • Copiez vos coordonnées, partagez-les avec un lien OpenStreetMap ou ouvrez-les dans votre application de cartes
 
@@ -16,7 +17,13 @@ BOUSSOLE
 • Rose des vents et cap affiché, par exemple « NE 47° »
 • Nord géographique, corrigé de la déclinaison magnétique locale
 • Fonctionne téléphone à plat ou tenu à la verticale
+• Affiche le soleil et la lune sur la boussole : où ils sont maintenant, et où ils se lèvent et se couchent aujourd'hui
 • Vous prévient quand la boussole doit être étalonnée
+
+RETROUVER SON CHEMIN
+• Enregistrez un point d'un seul geste : votre voiture, votre tente, un mouillage
+• Distance et direction pour y revenir, avec une flèche qui tourne quand vous bougez
+• Altitude du point et dénivelé, et sa direction sur la boussole
 
 VITESSE
 • Vitesse sur le fond et cap suivi
@@ -35,7 +42,7 @@ LUNE
 • Dates de la prochaine pleine lune et de la prochaine nouvelle lune
 
 PRIVÉE ET HORS LIGNE PAR CONCEPTION
-Montjoie ne demande même pas l'accès à Internet. Votre position sert uniquement, sur votre téléphone, à calculer ce que vous voyez ; elle n'est jamais enregistrée, collectée ni partagée. Les données du soleil et de la lune sont calculées sur l'appareil : tout fonctionne en montagne ou en mer, loin de tout réseau.
+Montjoie ne demande même pas l'accès à Internet. Votre position sert uniquement, sur votre téléphone, à calculer ce que vous voyez ; elle n'est jamais collectée ni partagée. La seule position que Montjoie conserve est un point que vous choisissez d'enregistrer, et il reste sur votre téléphone. Les données du soleil et de la lune sont calculées sur l'appareil : tout fonctionne en montagne ou en mer, loin de tout réseau.
 
 Unités métriques par défaut, unités impériales disponibles dans les paramètres.
 
