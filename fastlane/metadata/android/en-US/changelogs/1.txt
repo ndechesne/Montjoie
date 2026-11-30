@@ -1,0 +1,1 @@
+First release: GPS position, altitude, compass with true north, speed (km/h, mph or knots), sun and moon times and moon phase. Fully offline, no ads, no tracking.

@@ -1,0 +1,46 @@
+Montjoie puts the outdoor data you check most on one clean screen: where you are, how high, which way you're facing, how fast you're going, and what the sun and moon are doing. No ads, no account, no tracking, and it works fully offline.
+
+Whether you're hiking, climbing, sailing, driving or just watching the sky, Montjoie gives you the essentials at a glance.
+
+POSITION
+• GPS coordinates in decimal degrees, degrees and decimal minutes, or degrees, minutes and seconds
+• Accuracy, satellites in use and in view, and the age of the last fix
+• Copy your coordinates, share them with an OpenStreetMap link, or open them in your map app
+
+ALTITUDE
+• Altitude above mean sea level when your phone provides it
+• Vertical accuracy when available
+• Clearly labelled when only raw GPS height is available
+
+COMPASS
+• Visual compass rose and heading, such as "NE 47°"
+• True north, corrected for the local magnetic declination
+• Works with the phone held flat or upright
+• Reminds you when the compass needs calibrating
+
+SPEED
+• Current ground speed and course over ground
+• km/h, mph or knots, for use on land and at sea
+
+SUN
+• Sunrise, sunset, first and last light (civil twilight), solar noon and day length
+• Countdown to the next sunrise or sunset
+• Current position of the sun in the sky
+• Handles midnight sun and polar night
+
+MOON
+• Current phase, drawn as you see it in the sky (mirrored in the southern hemisphere)
+• Illumination and age of the moon
+• Moonrise, moonset and current position
+• Dates of the next full moon and new moon
+
+PRIVATE AND OFFLINE BY DESIGN
+Montjoie does not even request internet access. Your location is used only on your phone to compute what you see, and is never stored, collected or shared. Sun and moon data is calculated on the device, so everything works in the mountains or at sea, far from any network.
+
+Metric by default, with imperial units available in the settings.
+
+WHY "MONTJOIE"?
+A montjoie is an old French name for a cairn, the pile of stones walkers build to mark the trail. Like a cairn, this app is here to always help you find your way.
+
+Montjoie is free and open source software, released under the Apache 2.0 license:
+https://github.com/ndechesne/Montjoie
