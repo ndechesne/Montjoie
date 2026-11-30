@@ -137,3 +137,39 @@ backup of it and its password.
 3. Regenerate screenshots and the demo GIF if the UI changed.
 4. `./gradlew testDebugUnitTest bundleRelease` and upload
    `app/build/outputs/bundle/release/app-release.aab` to the Play Console.
+
+## Feature ideas
+
+Candidates for future versions, roughly in order of interest. They should all keep the app
+offline, private and free of Google Play Services (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+**Next up**
+- **Emergency screen**: coordinates in very large text, in the format rescuers ask for (degrees
+  or UTM), a tap to call 112, and *Send by SMS*, which works without a data connection.
+- **Barometer**: smoother altitude than GPS alone, and a pressure trend warning of incoming bad
+  weather, on phones with a pressure sensor.
+
+**Outdoors and navigation**
+- **Several saved spots, with names** ("Car", "Hut", "Mooring"), each shareable as coordinates.
+- **Follow a bearing**: set a course to hold, and the compass shows how far off it you are.
+- **Slope meter**: measure the slope angle, for avalanche terrain when ski touring.
+- **Daylight warning**: optional notification such as "Sunset in 1 hour, last light at 17:23".
+- **Plan another date or place**: sun and moon times for a future trip.
+
+**Sky and night**
+- **Red night mode**: red-on-black display that preserves night vision.
+- **Golden hour and blue hour** times in the Sun card, for photographers.
+- **Stargazing window**: when the sky is truly dark tonight (sun below −18° and moon down).
+
+**Convenience**
+- **Home screen widget**: sunrise, sunset and moon phase at a glance.
+- **Light/dark theme choice** instead of always following the phone.
+- **Trip computer**: distance, elevation gain and maximum speed since Start, maybe GPX export.
+- **Wear OS app**: compass, saved-spot arrow and sun times on the wrist.
+
+**Distribution**
+- **F-Droid**: the app has no proprietary dependencies, so it qualifies.
+
+**Not planned**
+- **Tides**: they need per-port data, against the offline, data-free design.
+- **Maps**: a different app; the *Map* buttons hand off to the user's map app.
