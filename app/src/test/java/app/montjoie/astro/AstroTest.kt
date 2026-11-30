@@ -43,12 +43,30 @@ class AstroTest {
     }
 
     @Test
+    fun riseAndSetDirections() {
+        // Paris, summer solstice: the sun rises in the north-east (~52°) and sets in the north-west (~308°).
+        val solstice = Astro.sun(48.8566, 2.3522, ZonedDateTime.of(2024, 6, 21, 10, 0, 0, 0, paris))
+        assertEquals(52.0, solstice.riseAzimuth!!, 1.5)
+        assertEquals(308.0, solstice.setAzimuth!!, 1.5)
+        // On the equator at the equinox it rises due east and sets due west.
+        val equinox = Astro.sun(0.0, 0.0, ZonedDateTime.of(2024, 3, 20, 12, 0, 0, 0, ZoneId.of("UTC")))
+        assertEquals(90.0, equinox.riseAzimuth!!, 1.0)
+        assertEquals(270.0, equinox.setAzimuth!!, 1.0)
+        // The moon rises somewhere east and sets somewhere west.
+        val moon = Astro.moon(48.8566, 2.3522, ZonedDateTime.of(2024, 12, 10, 12, 0, 0, 0, paris))
+        assertTrue("moonrise at ${moon.riseAzimuth}", moon.riseAzimuth!! in 0.0..180.0)
+        assertTrue("moonset at ${moon.setAzimuth}", moon.setAzimuth!! in 180.0..360.0)
+    }
+
+    @Test
     fun polarNightInTromso() {
         val now = ZonedDateTime.of(2024, 12, 21, 12, 0, 0, 0, ZoneId.of("Europe/Oslo"))
         val sun = Astro.sun(69.6492, 18.9553, now)
         assertTrue(sun.alwaysDown)
         assertFalse(sun.alwaysUp)
         assertEquals(Duration.ZERO, sun.dayLength)
+        assertEquals(null, sun.riseAzimuth)
+        assertEquals(null, sun.setAzimuth)
     }
 
     @Test

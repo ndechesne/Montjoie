@@ -31,6 +31,9 @@ data class SunInfo(
     val azimuth: Double,
     /** Degrees above the horizon (negative = below). */
     val altitude: Double,
+    /** Directions (north-based degrees) of today's rise and set, when they happen. */
+    val riseAzimuth: Double?,
+    val setAzimuth: Double?,
 )
 
 data class MoonInfo(
@@ -49,6 +52,9 @@ data class MoonInfo(
     val nextFull: ZonedDateTime,
     val azimuth: Double,
     val altitude: Double,
+    /** Directions (north-based degrees) of today's rise and set, when they happen. */
+    val riseAzimuth: Double?,
+    val setAzimuth: Double?,
 )
 
 data class AstroSnapshot(val sun: SunInfo, val moon: MoonInfo, val computedAt: ZonedDateTime)
@@ -92,6 +98,8 @@ object Astro {
             nextSet = next.set,
             azimuth = position.azimuth,
             altitude = position.altitude,
+            riseAzimuth = rise?.let { SunPosition.compute().on(it).at(lat, lon).execute().azimuth },
+            setAzimuth = set?.let { SunPosition.compute().on(it).at(lat, lon).execute().azimuth },
         )
     }
 
@@ -118,6 +126,8 @@ object Astro {
             nextFull = nextFull,
             azimuth = position.azimuth,
             altitude = position.altitude,
+            riseAzimuth = times.rise?.let { MoonPosition.compute().on(it).at(lat, lon).execute().azimuth },
+            setAzimuth = times.set?.let { MoonPosition.compute().on(it).at(lat, lon).execute().azimuth },
         )
     }
 
