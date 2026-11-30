@@ -1,0 +1,1 @@
+Première version : position GPS, altitude, boussole avec nord géographique, vitesse (km/h, mph ou nœuds), heures du soleil et de la lune, phase de la lune. Entièrement hors ligne, sans publicité, sans pistage.

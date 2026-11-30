@@ -1,0 +1,46 @@
+Montjoie réunit sur un seul écran épuré les données que vous consultez le plus en extérieur : où vous êtes, à quelle altitude, dans quelle direction vous regardez, à quelle vitesse vous avancez, et ce que font le soleil et la lune. Sans publicité, sans compte, sans pistage, et entièrement hors ligne.
+
+Randonnée, escalade, voile, route ou simple observation du ciel : Montjoie vous donne l'essentiel en un coup d'œil.
+
+POSITION
+• Coordonnées GPS en degrés décimaux, en degrés et minutes décimales, ou en degrés, minutes et secondes
+• Précision, satellites utilisés et visibles, ancienneté de la dernière position
+• Copiez vos coordonnées, partagez-les avec un lien OpenStreetMap ou ouvrez-les dans votre application de cartes
+
+ALTITUDE
+• Altitude au-dessus du niveau moyen de la mer lorsque votre téléphone la fournit
+• Précision verticale lorsqu'elle est disponible
+• Indication claire lorsque seule la hauteur GPS brute est disponible
+
+BOUSSOLE
+• Rose des vents et cap affiché, par exemple « NE 47° »
+• Nord géographique, corrigé de la déclinaison magnétique locale
+• Fonctionne téléphone à plat ou tenu à la verticale
+• Vous prévient quand la boussole doit être étalonnée
+
+VITESSE
+• Vitesse sur le fond et cap suivi
+• En km/h, mph ou nœuds, sur terre comme en mer
+
+SOLEIL
+• Lever, coucher, premières et dernières lueurs (crépuscule civil), midi solaire et durée du jour
+• Compte à rebours jusqu'au prochain lever ou coucher
+• Position actuelle du soleil dans le ciel
+• Gère le soleil de minuit et la nuit polaire
+
+LUNE
+• Phase actuelle, dessinée telle que vous la voyez dans le ciel (inversée dans l'hémisphère sud)
+• Illumination et âge de la lune
+• Lever, coucher et position actuelle
+• Dates de la prochaine pleine lune et de la prochaine nouvelle lune
+
+PRIVÉE ET HORS LIGNE PAR CONCEPTION
+Montjoie ne demande même pas l'accès à Internet. Votre position sert uniquement, sur votre téléphone, à calculer ce que vous voyez ; elle n'est jamais enregistrée, collectée ni partagée. Les données du soleil et de la lune sont calculées sur l'appareil : tout fonctionne en montagne ou en mer, loin de tout réseau.
+
+Unités métriques par défaut, unités impériales disponibles dans les paramètres.
+
+POURQUOI « MONTJOIE » ?
+Une montjoie est un ancien nom français pour un cairn, ce tas de pierres que les marcheurs élèvent pour baliser le sentier. Comme un cairn, cette application est là pour toujours vous aider à trouver votre chemin.
+
+Montjoie est un logiciel libre et open source, publié sous licence Apache 2.0 :
+https://github.com/ndechesne/Montjoie
