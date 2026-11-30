@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: settings may go into the user's cloud backup, but never the saved spot
+     (a location), which stays on the phone. Device-to-device transfer keeps everything. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="datastore/saved_spot.preferences_pb" />
+    </cloud-backup>
+</data-extraction-rules>
