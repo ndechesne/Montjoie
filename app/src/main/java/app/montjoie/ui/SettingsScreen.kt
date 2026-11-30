@@ -13,7 +13,15 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -22,7 +30,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,6 +49,7 @@ import app.montjoie.format.SpeedUnit
 import app.montjoie.format.UnitSystem
 import app.montjoie.settings.AppLanguage
 import app.montjoie.settings.AppSettings
+import app.montjoie.support.DeviceInfo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -132,6 +145,7 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            DeviceInfoButton(settings)
         }
     }
 }
@@ -156,6 +170,44 @@ private fun LanguageOptions() {
             )
         }
     }
+}
+
+@Composable
+private fun DeviceInfoButton(settings: AppSettings) {
+    val context = LocalContext.current
+    var open by rememberSaveable { mutableStateOf(false) }
+    OutlinedButton(onClick = { open = true }, modifier = Modifier.padding(top = 12.dp)) {
+        Text(stringResource(R.string.device_info))
+    }
+    if (!open) return
+
+    val info = remember(settings) { DeviceInfo.collect(context, settings) }
+    AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text(stringResource(R.string.device_info)) },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
+            ) {
+                Text(stringResource(R.string.device_info_desc), style = MaterialTheme.typography.bodyMedium)
+                Text(info, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                context.launch(Intent(Intent.ACTION_VIEW, Uri.parse(DeviceInfo.issueUrl(info))))
+            }) { Text(stringResource(R.string.report_issue)) }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = {
+                    context.copyToClipboard("Montjoie device information", info, R.string.device_info_copied)
+                }) { Text(stringResource(R.string.copy)) }
+                TextButton(onClick = { open = false }) { Text(stringResource(R.string.close)) }
+            }
+        },
+    )
 }
 
 // Mont Blanc summit, used to preview coordinate formats.

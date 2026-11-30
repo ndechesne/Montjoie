@@ -113,5 +113,10 @@
     <string name="about_version">Montjoie %1$s</string>
     <string name="about_name_title">Why “Montjoie”?</string>
     <string name="about_name_body">A montjoie is an old French name for a cairn, the pile of stones walkers build to mark the trail. Like a cairn, this app is here to always help you find your way.</string>
+    <string name="device_info">Device information</string>
+    <string name="device_info_desc">Technical details to include when you report a problem. They contain no location.</string>
+    <string name="device_info_copied">Device information copied</string>
+    <string name="report_issue">Report an issue</string>
+    <string name="close">Close</string>
     <string name="about_body">Ad-free GPS, altitude, compass, speed, sun &amp; moon times. Offline, no tracking.</string>
 </resources>

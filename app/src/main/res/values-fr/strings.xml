@@ -114,5 +114,10 @@
     <string name="about_version">Montjoie %1$s</string>
     <string name="about_name_title">Pourquoi « Montjoie » ?</string>
     <string name="about_name_body">Une montjoie est un ancien nom français pour un cairn, ce tas de pierres que les marcheurs élèvent pour baliser le sentier. Comme un cairn, cette application est là pour toujours vous aider à trouver votre chemin.</string>
+    <string name="device_info">Informations sur l\'appareil</string>
+    <string name="device_info_desc">Détails techniques à joindre quand vous signalez un problème. Ils ne contiennent pas votre position.</string>
+    <string name="device_info_copied">Informations sur l\'appareil copiées</string>
+    <string name="report_issue">Signaler un problème</string>
+    <string name="close">Fermer</string>
     <string name="about_body">GPS, altitude, boussole, vitesse, soleil et lune. Sans pub, hors ligne, privé.</string>
 </resources>
