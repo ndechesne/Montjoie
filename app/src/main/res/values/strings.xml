@@ -126,6 +126,9 @@
     <string name="spot_clear_title">Clear the saved spot?</string>
     <string name="spot_lost">The previously saved spot will be lost.</string>
     <string name="compass_spot_marker">● The dot points to your saved spot</string>
+    <string name="compass_sky_legend">Discs show where they are now, arrows where they rise and set today.</string>
+    <string name="compass_rise">rise</string>
+    <string name="compass_set">set</string>
     <string name="cancel">Cancel</string>
     <string name="device_info">Device information</string>
     <string name="device_info_desc">Technical details to include when you report a problem. They contain no location.</string>

@@ -127,6 +127,9 @@
     <string name="spot_clear_title">Effacer le point enregistré ?</string>
     <string name="spot_lost">Le point enregistré précédemment sera perdu.</string>
     <string name="compass_spot_marker">● La pastille indique la direction du point enregistré</string>
+    <string name="compass_sky_legend">Les disques indiquent leur position actuelle, les flèches où ils se lèvent et se couchent aujourd\'hui.</string>
+    <string name="compass_rise">lever</string>
+    <string name="compass_set">coucher</string>
     <string name="cancel">Annuler</string>
     <string name="device_info">Informations sur l\'appareil</string>
     <string name="device_info_desc">Détails techniques à joindre quand vous signalez un problème. Ils ne contiennent pas votre position.</string>

@@ -23,6 +23,26 @@ import kotlin.math.min
 import kotlin.math.sin
 
 private val NorthRed = Color(0xFFE53935)
+val SunColor = Color(0xFFFFB300)
+const val RISE = "↑"
+const val SET = "↓"
+val MoonColor = Color(0xFF90A4AE)
+
+/**
+ * Sun and moon on the rose, as north-based directions (same reference as the heading):
+ * a disc where each one is now (null when below the horizon), and ↑ / ↓ arrows where it rises
+ * and sets today (null when it doesn't).
+ */
+data class RoseSky(
+    val sunNow: Float?,
+    val sunRise: Float?,
+    val sunSet: Float?,
+    val moonNow: Float?,
+    val moonRise: Float?,
+    val moonSet: Float?,
+) {
+    val isEmpty get() = listOf(sunNow, sunRise, sunSet, moonNow, moonRise, moonSet).all { it == null }
+}
 
 /**
  * A compass card that rotates so the direction under the fixed top pointer is [heading].
@@ -30,7 +50,7 @@ private val NorthRed = Color(0xFFE53935)
  * [heading]) drawn as a line from the centre ending in a dot, e.g. towards a saved spot.
  */
 @Composable
-fun CompassRose(heading: Float, modifier: Modifier = Modifier, marker: Float? = null) {
+fun CompassRose(heading: Float, modifier: Modifier = Modifier, marker: Float? = null, sky: RoseSky? = null) {
     val markerColor = MaterialTheme.colorScheme.primary
     val ink = MaterialTheme.colorScheme.onSurface
     val faint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -78,6 +98,35 @@ fun CompassRose(heading: Float, modifier: Modifier = Modifier, marker: Float? = 
             centeredText(measurer, deg.toString(), polar(c, r - 28.dp.toPx(), deg - heading), numberStyle.copy(color = faint))
         }
 
+        // Sun and moon live in the inner band, inside the numbers, clear of the ring.
+        if (sky != null) {
+            val arrows = r - 56.dp.toPx()
+            val disc = r - 74.dp.toPx()
+            fun event(deg: Float?, up: Boolean, color: Color) {
+                if (deg != null) uprightArrow(polar(c, arrows, deg - heading), up, color)
+            }
+            event(sky.moonRise, true, MoonColor)
+            event(sky.moonSet, false, MoonColor)
+            event(sky.sunRise, true, SunColor)
+            event(sky.sunSet, false, SunColor)
+            sky.moonNow?.let {
+                val at = polar(c, disc, it - heading)
+                drawCircle(face, radius = 9.dp.toPx(), center = at)
+                drawCircle(MoonColor, radius = 7.dp.toPx(), center = at)
+            }
+            sky.sunNow?.let {
+                val at = polar(c, disc, it - heading)
+                for (ray in 0 until 360 step 45) {
+                    drawLine(
+                        SunColor, polar(at, 9.dp.toPx(), ray.toFloat()), polar(at, 12.dp.toPx(), ray.toFloat()),
+                        strokeWidth = 1.5.dp.toPx(), cap = StrokeCap.Round,
+                    )
+                }
+                drawCircle(face, radius = 8.dp.toPx(), center = at)
+                drawCircle(SunColor, radius = 6.5.dp.toPx(), center = at)
+            }
+        }
+
         if (marker != null) {
             drawLine(
                 markerColor.copy(alpha = 0.7f), c, polar(c, r - 6.dp.toPx(), marker - heading),
@@ -103,6 +152,24 @@ fun CompassRose(heading: Float, modifier: Modifier = Modifier, marker: Float? = 
         drawLine(faint, Offset(c.x - 8.dp.toPx(), c.y), Offset(c.x + 8.dp.toPx(), c.y), 1.dp.toPx())
         drawLine(faint, Offset(c.x, c.y - 8.dp.toPx()), Offset(c.x, c.y + 8.dp.toPx()), 1.dp.toPx())
     }
+}
+
+/** A bold vertical arrow centred on [at], pointing up (rise) or down (set) on screen. */
+private fun DrawScope.uprightArrow(at: Offset, up: Boolean, color: Color) {
+    val half = 9.dp.toPx()
+    val dir = if (up) -1f else 1f
+    val tip = Offset(at.x, at.y + dir * half)
+    val headBase = at.y + dir * (half - 8.dp.toPx())
+    drawLine(color, Offset(at.x, at.y - dir * half), Offset(at.x, headBase), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
+    drawPath(
+        Path().apply {
+            moveTo(tip.x, tip.y)
+            lineTo(at.x - 6.dp.toPx(), headBase)
+            lineTo(at.x + 6.dp.toPx(), headBase)
+            close()
+        },
+        color,
+    )
 }
 
 /** Point at [radius] from [c], at [degrees] clockwise from screen-up. */

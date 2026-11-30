@@ -39,9 +39,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import app.montjoie.R
 import app.montjoie.UiState
+import app.montjoie.astro.AstroSnapshot
 import app.montjoie.astro.LunarPhase
 import app.montjoie.astro.MoonInfo
 import app.montjoie.astro.SunInfo
@@ -110,7 +114,7 @@ fun DashboardScreen(
                 } else {
                     null
                 }
-                CompassCard(compass, declination, heading, spotBearing)
+                CompassCard(compass, declination, heading, spotBearing, state.astro?.let(::roseSky))
                 if (savedSpot != null) SavedSpotCard(savedSpot, fix, heading, settings, onSaveSpot, onClearSpot)
                 SpeedCard(state.location?.fix, settings, tick)
             }
@@ -236,6 +240,20 @@ private fun AltitudeCard(fix: GpsFix?, settings: AppSettings) {
     }
 }
 
+/** Where the sun and moon are now (when above the horizon) and where they rise and set today. */
+private fun roseSky(astro: AstroSnapshot): RoseSky {
+    val sun = astro.sun
+    val moon = astro.moon
+    return RoseSky(
+        sunNow = sun.azimuth.takeIf { sun.altitude > 0 }?.toFloat(),
+        sunRise = sun.riseAzimuth?.toFloat(),
+        sunSet = sun.setAzimuth?.toFloat(),
+        moonNow = moon.azimuth.takeIf { moon.altitude > 0 }?.toFloat(),
+        moonRise = moon.riseAzimuth?.toFloat(),
+        moonSet = moon.setAzimuth?.toFloat(),
+    )
+}
+
 /** Magnetic declination at [fix], or null without a fix. Recomputed only when we move ~10 km. */
 @Composable
 private fun rememberDeclination(fix: GpsFix?): Double? {
@@ -256,7 +274,13 @@ private fun rememberDeclination(fix: GpsFix?): Double? {
  * @param spotBearing direction of the saved spot, shown as a marker on the rose.
  */
 @Composable
-private fun CompassCard(compass: CompassState, declination: Double?, heading: Double?, spotBearing: Double?) {
+private fun CompassCard(
+    compass: CompassState,
+    declination: Double?,
+    heading: Double?,
+    spotBearing: Double?,
+    sky: RoseSky?,
+) {
     InfoCard(title = stringResource(R.string.compass)) {
         if (!compass.available) {
             Text(stringResource(R.string.compass_unavailable), style = MaterialTheme.typography.bodyMedium)
@@ -275,7 +299,25 @@ private fun CompassCard(compass: CompassState, declination: Double?, heading: Do
             )
         }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            CompassRose(heading.toFloat(), Modifier.size(260.dp), spotBearing?.toFloat())
+            CompassRose(heading.toFloat(), Modifier.size(260.dp), spotBearing?.toFloat(), sky)
+        }
+        if (sky != null && !sky.isEmpty) {
+            Text(
+                buildAnnotatedString {
+                    withStyle(SpanStyle(color = SunColor)) { append("● ") }
+                    append(stringResource(R.string.sun))
+                    withStyle(SpanStyle(color = MoonColor)) { append("   ● ") }
+                    append(stringResource(R.string.moon))
+                    append("   $RISE ")
+                    append(stringResource(R.string.compass_rise))
+                    append("   $SET ")
+                    append(stringResource(R.string.compass_set))
+                    append("\n")
+                    append(stringResource(R.string.compass_sky_legend))
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         if (spotBearing != null) {
             Text(
