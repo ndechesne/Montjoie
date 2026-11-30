@@ -47,6 +47,39 @@ object Format {
             UnitSystem.IMPERIAL -> String.format(locale, "%,d ft", (meters * FEET_PER_METER).roundToLong())
         }
 
+    /** Signed altitude difference like "+350 m" or "−120 m" (true minus sign). */
+    fun altitudeDifference(meters: Double, units: UnitSystem, locale: Locale = Locale.getDefault()): String {
+        val value = if (units == UnitSystem.IMPERIAL) meters * FEET_PER_METER else meters
+        val sign = when {
+            value.roundToLong() > 0 -> "+"
+            value.roundToLong() < 0 -> "\u2212"
+            else -> ""
+        }
+        return sign + altitude(abs(meters), units, locale)
+    }
+
+    /**
+     * Distance to a place: metres then kilometres, feet then miles, or nautical miles when the
+     * speed unit is knots (at sea).
+     */
+    fun distance(meters: Double, units: UnitSystem, speedUnit: SpeedUnit, locale: Locale = Locale.getDefault()): String =
+        when {
+            speedUnit == SpeedUnit.KNOTS -> scaled(meters / 1852.0, "NM", locale)
+            units == UnitSystem.IMPERIAL -> {
+                val feet = meters * FEET_PER_METER
+                if (feet < 1000) String.format(locale, "%,d ft", feet.roundToLong())
+                else scaled(meters / 1609.344, "mi", locale)
+            }
+            meters < 1000 -> String.format(locale, "%,d m", meters.roundToLong())
+            else -> scaled(meters / 1000.0, "km", locale)
+        }
+
+    private fun scaled(value: Double, symbol: String, locale: Locale): String = when {
+        value < 1 -> String.format(locale, "%.2f %s", value, symbol)
+        value < 100 -> String.format(locale, "%.1f %s", value, symbol)
+        else -> String.format(locale, "%,d %s", value.roundToLong(), symbol)
+    }
+
     fun accuracy(meters: Double, units: UnitSystem, locale: Locale = Locale.getDefault()): String =
         "±" + altitude(meters, units, locale)
 

@@ -9,6 +9,26 @@ class FormatTest {
     private val us = Locale.US
 
     @Test
+    fun distances() {
+        assertEquals("350 m", Format.distance(350.4, UnitSystem.METRIC, SpeedUnit.AUTO, us))
+        assertEquals("1.3 km", Format.distance(1_250.0, UnitSystem.METRIC, SpeedUnit.AUTO, us))
+        assertEquals("1,250 km", Format.distance(1_250_000.0, UnitSystem.METRIC, SpeedUnit.AUTO, us))
+        assertEquals("820 ft", Format.distance(250.0, UnitSystem.IMPERIAL, SpeedUnit.AUTO, us))
+        assertEquals("0.31 mi", Format.distance(500.0, UnitSystem.IMPERIAL, SpeedUnit.AUTO, us))
+        assertEquals("0.27 NM", Format.distance(500.0, UnitSystem.METRIC, SpeedUnit.KNOTS, us))
+        assertEquals("12.0 NM", Format.distance(22_224.0, UnitSystem.METRIC, SpeedUnit.KNOTS, us))
+        assertEquals("1,3 km", Format.distance(1_250.0, UnitSystem.METRIC, SpeedUnit.AUTO, Locale.FRANCE))
+    }
+
+    @Test
+    fun altitudeDifferences() {
+        assertEquals("+350 m", Format.altitudeDifference(350.0, UnitSystem.METRIC, us))
+        assertEquals("\u2212971 m", Format.altitudeDifference(-971.0, UnitSystem.METRIC, us))
+        assertEquals("0 m", Format.altitudeDifference(-0.3, UnitSystem.METRIC, us))
+        assertEquals("+1,148 ft", Format.altitudeDifference(350.0, UnitSystem.IMPERIAL, us))
+    }
+
+    @Test
     fun decimalCoordinates() {
         assertEquals("45.83262° N", Format.latitude(45.832622, CoordinateFormat.DECIMAL, us))
         assertEquals("6.86518° E", Format.longitude(6.865175, CoordinateFormat.DECIMAL, us))
