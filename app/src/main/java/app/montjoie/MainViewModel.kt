@@ -1,0 +1,88 @@
+package app.montjoie
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import app.montjoie.astro.Astro
+import app.montjoie.astro.AstroSnapshot
+import app.montjoie.format.CoordinateFormat
+import app.montjoie.format.UnitSystem
+import app.montjoie.location.LocationState
+import app.montjoie.location.LocationTracker
+import app.montjoie.location.PermissionState
+import app.montjoie.settings.AppSettings
+import app.montjoie.settings.SettingsRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.ZonedDateTime
+import kotlin.math.round
+
+data class UiState(
+    val permission: PermissionState,
+    val location: LocationState? = null,
+    val astro: AstroSnapshot? = null,
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class MainViewModel(app: Application) : AndroidViewModel(app) {
+    private val tracker = LocationTracker(app)
+    private val settingsRepo = SettingsRepository(app)
+    private val permission = MutableStateFlow(tracker.permissionState())
+
+    val settings: StateFlow<AppSettings> =
+        settingsRepo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
+
+    private val location: StateFlow<LocationState?> = permission
+        .map { it.any }
+        .distinctUntilChanged()
+        .flatMapLatest { granted -> if (granted) tracker.updates() else flowOf(null) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Emits now, then at the top of every minute. */
+    private val minuteTicker: Flow<ZonedDateTime> = flow {
+        while (true) {
+            emit(ZonedDateTime.now())
+            delay(60_000 - System.currentTimeMillis() % 60_000)
+        }
+    }
+
+    // Round to ~1 km so 1 Hz GPS updates don't trigger a recompute; times barely move over 1 km.
+    private val astroPosition = location
+        .map { state -> state?.fix?.let { Pair(round(it.latitude * 100) / 100, round(it.longitude * 100) / 100) } }
+        .distinctUntilChanged()
+
+    private val astro: Flow<AstroSnapshot?> =
+        combine(astroPosition, minuteTicker) { pos, now ->
+            pos?.let { (lat, lon) -> Astro.snapshot(lat, lon, now) }
+        }.flowOn(Dispatchers.Default)
+
+    val uiState: StateFlow<UiState> =
+        combine(permission, location, astro) { p, l, a -> UiState(p, l, a) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState(permission.value))
+
+    fun refreshPermission() {
+        permission.value = tracker.permissionState()
+    }
+
+    fun setUnits(units: UnitSystem) {
+        viewModelScope.launch { settingsRepo.setUnits(units) }
+    }
+
+    fun setCoordinateFormat(format: CoordinateFormat) {
+        viewModelScope.launch { settingsRepo.setCoordinateFormat(format) }
+    }
+}

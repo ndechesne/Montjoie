@@ -1,0 +1,346 @@
+package app.montjoie.ui
+
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.montjoie.R
+import app.montjoie.UiState
+import app.montjoie.astro.LunarPhase
+import app.montjoie.astro.MoonInfo
+import app.montjoie.astro.SunInfo
+import app.montjoie.format.Format
+import app.montjoie.location.AltitudeSource
+import app.montjoie.location.GpsFix
+import app.montjoie.location.LocationState
+import app.montjoie.settings.AppSettings
+import java.time.Duration
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DashboardScreen(
+    state: UiState,
+    settings: AppSettings,
+    onOpenSettings: () -> Unit,
+    onRequestPermission: () -> Unit,
+) {
+    val tick by rememberTick()
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                actions = {
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings))
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (!state.permission.any) {
+                PermissionCard(onRequestPermission)
+            } else {
+                PositionCard(state.location, settings, state.permission.fine, tick)
+                AltitudeCard(state.location?.fix, settings)
+            }
+            state.astro?.let { astro ->
+                SunCard(astro.sun, tick)
+                MoonCard(astro.moon, southernHemisphere = (state.location?.fix?.latitude ?: 0.0) < 0, tick)
+                Text(
+                    text = stringResource(R.string.times_local, ZoneId.systemDefault().id),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.size(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun PermissionCard(onRequestPermission: () -> Unit) {
+    InfoCard(title = stringResource(R.string.permission_title)) {
+        Text(stringResource(R.string.permission_body), style = MaterialTheme.typography.bodyMedium)
+        Button(onClick = onRequestPermission) { Text(stringResource(R.string.permission_grant)) }
+    }
+}
+
+@Composable
+private fun PositionCard(location: LocationState?, settings: AppSettings, fine: Boolean, tick: Tick) {
+    val context = LocalContext.current
+    InfoCard(title = stringResource(R.string.position)) {
+        if (location != null && !location.locationEnabled) {
+            Text(
+                stringResource(R.string.gps_disabled),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            TextButton(onClick = { context.launch(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }) {
+                Text(stringResource(R.string.open_location_settings))
+            }
+        }
+        if (!fine) {
+            Text(
+                stringResource(R.string.permission_approximate),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        val fix = location?.fix
+        if (fix == null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.waiting_for_fix))
+            }
+            return@InfoCard
+        }
+
+        val big = MaterialTheme.typography.headlineSmall.merge(TabularNumbers)
+        Text(Format.latitude(fix.latitude, settings.coordinateFormat), style = big)
+        Text(Format.longitude(fix.longitude, settings.coordinateFormat), style = big)
+
+        fix.accuracyM?.let {
+            LabeledRow(stringResource(R.string.accuracy), Format.accuracy(it.toDouble(), settings.units))
+        }
+        location.satellites?.let {
+            LabeledRow(stringResource(R.string.satellites), stringResource(R.string.satellites_value, it.used, it.visible))
+        }
+        val ageSeconds = ((tick.elapsedRealtimeNanos - fix.elapsedRealtimeNanos) / 1_000_000_000L).coerceAtLeast(0)
+        LabeledRow(
+            label = stringResource(R.string.last_update),
+            value = ageText(ageSeconds),
+            valueColor = if (ageSeconds > 30) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+        )
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { copyCoordinates(context, fix) }) { Text(stringResource(R.string.copy)) }
+            OutlinedButton(onClick = { shareCoordinates(context, fix) }) { Text(stringResource(R.string.share)) }
+            OutlinedButton(onClick = {
+                context.launch(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${fix.latLonUs()}?q=${fix.latLonUs()}")))
+            }) { Text(stringResource(R.string.map)) }
+        }
+    }
+}
+
+@Composable
+private fun ageText(seconds: Long): String = when {
+    seconds < 2 -> stringResource(R.string.just_now)
+    seconds < 60 -> stringResource(R.string.seconds_ago, seconds.toInt())
+    seconds < 3600 -> stringResource(R.string.minutes_ago, (seconds / 60).toInt())
+    else -> stringResource(R.string.hours_ago, (seconds / 3600).toInt())
+}
+
+@Composable
+private fun AltitudeCard(fix: GpsFix?, settings: AppSettings) {
+    InfoCard(title = stringResource(R.string.altitude)) {
+        val altitude = fix?.altitudeM
+        if (altitude == null) {
+            Text(stringResource(R.string.altitude_unavailable), style = MaterialTheme.typography.bodyMedium)
+            return@InfoCard
+        }
+        Text(
+            Format.altitude(altitude, settings.units),
+            style = MaterialTheme.typography.displaySmall.merge(TabularNumbers),
+        )
+        Text(
+            stringResource(
+                if (fix.altitudeSource == AltitudeSource.MSL) R.string.altitude_msl else R.string.altitude_ellipsoid
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        fix.verticalAccuracyM?.let {
+            LabeledRow(stringResource(R.string.accuracy), Format.accuracy(it.toDouble(), settings.units))
+        }
+    }
+}
+
+@Composable
+private fun SunCard(sun: SunInfo, tick: Tick) {
+    val time = rememberTimeFormatter()
+    fun ZonedDateTime?.fmt() = this?.format(time) ?: "—"
+
+    InfoCard(title = stringResource(R.string.sun)) {
+        when {
+            sun.alwaysUp -> Text(stringResource(R.string.sun_always_up), style = MaterialTheme.typography.titleMedium)
+            sun.alwaysDown -> Text(stringResource(R.string.sun_always_down), style = MaterialTheme.typography.titleMedium)
+            else -> Row(Modifier.fillMaxWidth()) {
+                BigStat(stringResource(R.string.sunrise), sun.rise.fmt(), Modifier.weight(1f))
+                BigStat(stringResource(R.string.sunset), sun.set.fmt(), Modifier.weight(1f))
+            }
+        }
+
+        nextSunEvent(sun, tick)?.let {
+            Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.tertiary)
+        }
+        HorizontalDivider()
+        LabeledRow(stringResource(R.string.civil_dawn), sun.civilDawn.fmt())
+        LabeledRow(stringResource(R.string.solar_noon), sun.noon.fmt())
+        LabeledRow(stringResource(R.string.civil_dusk), sun.civilDusk.fmt())
+        sun.dayLength?.let { LabeledRow(stringResource(R.string.day_length), Format.duration(it)) }
+        LabeledRow(stringResource(R.string.position_now), skyPosition(sun.azimuth, sun.altitude))
+    }
+}
+
+@Composable
+private fun nextSunEvent(sun: SunInfo, tick: Tick): String? {
+    val rise = sun.nextRise?.toInstant()
+    val set = sun.nextSet?.toInstant()
+    return when {
+        rise != null && (set == null || rise.isBefore(set)) ->
+            stringResource(R.string.sunrise_in, Format.duration(Duration.between(tick.now, rise)))
+        set != null ->
+            stringResource(R.string.sunset_in, Format.duration(Duration.between(tick.now, set)))
+        else -> null
+    }
+}
+
+@Composable
+private fun MoonCard(moon: MoonInfo, southernHemisphere: Boolean, tick: Tick) {
+    val time = rememberTimeFormatter()
+    val date = rememberDateFormatter()
+    val noneToday = stringResource(R.string.none_today)
+    fun ZonedDateTime?.fmt() = this?.format(time) ?: noneToday
+
+    InfoCard(title = stringResource(R.string.moon)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            MoonPhaseIcon(
+                illumination = moon.illumination,
+                waxing = moon.waxing,
+                southernHemisphere = southernHemisphere,
+                modifier = Modifier.size(72.dp),
+            )
+            Spacer(Modifier.width(16.dp))
+            Column {
+                Text(stringResource(moon.phase.label()), style = MaterialTheme.typography.titleLarge)
+                Text(
+                    "${stringResource(R.string.illumination)} " +
+                        String.format(Locale.getDefault(), "%.0f %%", moon.illumination * 100),
+                    style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers),
+                )
+                Text(
+                    "${stringResource(R.string.moon_age)} ${stringResource(R.string.moon_age_value, moon.ageDays)}",
+                    style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers),
+                )
+            }
+        }
+        HorizontalDivider()
+        when {
+            moon.alwaysUp -> Text(stringResource(R.string.moon_always_up))
+            moon.alwaysDown -> Text(stringResource(R.string.moon_always_down))
+            else -> {
+                LabeledRow(stringResource(R.string.moonrise), moon.rise.fmt())
+                LabeledRow(stringResource(R.string.moonset), moon.set.fmt())
+            }
+        }
+        LabeledRow(stringResource(R.string.position_now), skyPosition(moon.azimuth, moon.altitude))
+        LabeledRow(
+            stringResource(R.string.next_full_moon),
+            stringResource(R.string.date_in, moon.nextFull.format(date), Format.duration(Duration.between(tick.now, moon.nextFull.toInstant()))),
+        )
+        LabeledRow(
+            stringResource(R.string.next_new_moon),
+            stringResource(R.string.date_in, moon.nextNew.format(date), Format.duration(Duration.between(tick.now, moon.nextNew.toInstant()))),
+        )
+    }
+}
+
+@Composable
+private fun skyPosition(azimuth: Double, altitude: Double): String {
+    val base = stringResource(
+        R.string.sky_position,
+        Format.compass(azimuth),
+        Format.degrees(azimuth),
+        Format.degrees(altitude),
+    )
+    return if (altitude < 0) "$base (${stringResource(R.string.below_horizon)})" else base
+}
+
+private fun LunarPhase.label(): Int = when (this) {
+    LunarPhase.NEW -> R.string.phase_new
+    LunarPhase.WAXING_CRESCENT -> R.string.phase_waxing_crescent
+    LunarPhase.FIRST_QUARTER -> R.string.phase_first_quarter
+    LunarPhase.WAXING_GIBBOUS -> R.string.phase_waxing_gibbous
+    LunarPhase.FULL -> R.string.phase_full
+    LunarPhase.WANING_GIBBOUS -> R.string.phase_waning_gibbous
+    LunarPhase.LAST_QUARTER -> R.string.phase_last_quarter
+    LunarPhase.WANING_CRESCENT -> R.string.phase_waning_crescent
+}
+
+private fun GpsFix.latLonUs() = String.format(Locale.US, "%.6f,%.6f", latitude, longitude)
+
+private fun copyCoordinates(context: Context, fix: GpsFix) {
+    val text = Format.plainCoordinates(fix.latitude, fix.longitude)
+    context.getSystemService(ClipboardManager::class.java)
+        .setPrimaryClip(ClipData.newPlainText("coordinates", text))
+    // Android 13+ shows its own clipboard confirmation.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(context, R.string.copied, Toast.LENGTH_SHORT).show()
+    }
+}
+
+private fun shareCoordinates(context: Context, fix: GpsFix) {
+    val lat = String.format(Locale.US, "%.6f", fix.latitude)
+    val lon = String.format(Locale.US, "%.6f", fix.longitude)
+    val text = "${Format.plainCoordinates(fix.latitude, fix.longitude)}\n" +
+        "https://www.openstreetmap.org/?mlat=$lat&mlon=$lon#map=15/$lat/$lon"
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+    context.launch(Intent.createChooser(send, null))
+}
+
+private fun Context.launch(intent: Intent) {
+    try {
+        startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.no_app_found, Toast.LENGTH_SHORT).show()
+    }
+}

@@ -1,0 +1,66 @@
+package app.montjoie.format
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.time.Duration
+import java.util.Locale
+
+class FormatTest {
+    private val us = Locale.US
+
+    @Test
+    fun decimalCoordinates() {
+        assertEquals("45.83262° N", Format.latitude(45.832622, CoordinateFormat.DECIMAL, us))
+        assertEquals("6.86518° E", Format.longitude(6.865175, CoordinateFormat.DECIMAL, us))
+        assertEquals("33.86882° S", Format.latitude(-33.868820, CoordinateFormat.DECIMAL, us))
+        assertEquals("122.41942° W", Format.longitude(-122.419416, CoordinateFormat.DECIMAL, us))
+    }
+
+    @Test
+    fun dmsCoordinates() {
+        assertEquals("45° 49′ 57.4″ N", Format.latitude(45.8326, CoordinateFormat.DMS, us))
+        assertEquals("0° 30′ 00.0″ W", Format.longitude(-0.5, CoordinateFormat.DMS, us))
+        // Must carry into the next degree rather than print 60″.
+        assertEquals("46° 00′ 00.0″ N", Format.latitude(45.999999, CoordinateFormat.DMS, us))
+    }
+
+    @Test
+    fun ddmCoordinates() {
+        assertEquals("6° 30.000′ W", Format.longitude(-6.5, CoordinateFormat.DDM, us))
+        assertEquals("45° 49.956′ N", Format.latitude(45.8326, CoordinateFormat.DDM, us))
+        assertEquals("46° 00.000′ N", Format.latitude(45.9999999, CoordinateFormat.DDM, us))
+    }
+
+    @Test
+    fun localeAffectsDecimalSeparator() {
+        assertEquals("45,83262° N", Format.latitude(45.832622, CoordinateFormat.DECIMAL, Locale.FRANCE))
+        // Plain coordinates are for pasting elsewhere and always use a dot.
+        assertEquals("45.832622, -6.500000", Format.plainCoordinates(45.832622, -6.5))
+    }
+
+    @Test
+    fun altitudeUnits() {
+        assertEquals("4,809 m", Format.altitude(4808.7, UnitSystem.METRIC, us))
+        assertEquals("3,281 ft", Format.altitude(1000.0, UnitSystem.IMPERIAL, us))
+        assertEquals("-12 m", Format.altitude(-12.3, UnitSystem.METRIC, us))
+        assertEquals("±16 ft", Format.accuracy(5.0, UnitSystem.IMPERIAL, us))
+    }
+
+    @Test
+    fun durations() {
+        assertEquals("< 1 min", Format.duration(Duration.ofSeconds(30)))
+        assertEquals("42 min", Format.duration(Duration.ofMinutes(42)))
+        assertEquals("3 h 05 min", Format.duration(Duration.ofMinutes(185)))
+        assertEquals("4 d 7 h", Format.duration(Duration.ofHours(103).plusMinutes(20)))
+    }
+
+    @Test
+    fun compassPoints() {
+        assertEquals("N", Format.compass(0.0))
+        assertEquals("N", Format.compass(359.0))
+        assertEquals("N", Format.compass(11.2))
+        assertEquals("NNE", Format.compass(11.3))
+        assertEquals("SW", Format.compass(225.0))
+        assertEquals("W", Format.compass(-90.0))
+    }
+}

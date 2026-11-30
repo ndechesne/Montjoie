@@ -1,0 +1,83 @@
+# Montjoie
+
+An ad-free, tracker-free Android app that puts the data I use outdoors on one screen.
+Everything works offline: sun and moon data is computed on the phone.
+
+## Features (v0.1)
+
+- **Position**: GPS coordinates in decimal degrees, degrees + decimal minutes, or
+  degrees/minutes/seconds; accuracy, satellites used/in view, fix age.
+  Copy, share (with an OpenStreetMap link) or open in a map app.
+- **Altitude**: above mean sea level when the phone provides it (Android 14+ MSL
+  altitude, or the GPS chip's NMEA GGA sentence); otherwise raw GPS ellipsoid
+  height, clearly labelled.
+- **Sun**: sunrise, sunset, civil dawn/dusk, solar noon, day length, countdown to the
+  next sunrise/sunset, current azimuth/elevation. Handles midnight sun / polar night.
+- **Moon**: phase (drawn, mirrored in the southern hemisphere), illumination, age,
+  moonrise/moonset, current position, next full and new moon.
+- **Settings**: metric (default) / imperial, coordinate format.
+
+No Google Play Services: it uses the platform `LocationManager`, so it also runs on
+de-Googled phones and could go on F-Droid as well as the Play Store.
+
+## Stack
+
+Kotlin, Jetpack Compose (Material 3, dynamic colour), DataStore for settings,
+[commons-suncalc](https://shredzone.org/maven/commons-suncalc/) (Apache-2.0) for astronomy.
+minSdk 26 (Android 8.0), target/compile SDK 36.
+
+```
+app/src/main/java/app/montjoie/
+  MainActivity.kt, MainViewModel.kt
+  astro/Astro.kt              sun & moon computations
+  location/LocationTracker.kt GPS, satellites, MSL altitude
+  location/Nmea.kt            NMEA GGA altitude parser
+  format/Format.kt            units, coordinate formats, durations
+  settings/                   DataStore-backed settings
+  ui/                         Compose screens
+```
+
+## Building
+
+```sh
+export JAVA_HOME=$HOME/Android/toolchain/usr/lib/jvm/java-21-openjdk-arm64
+./gradlew testDebugUnitTest assembleDebug     # -> app/build/outputs/apk/debug/app-debug.apk
+```
+
+### Installing on the phone
+
+Enable *Developer options → USB debugging* on the phone, plug it in, then:
+
+```sh
+~/Android/toolchain/bin/adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+(or `./gradlew installDebug`, with `~/Android/toolchain/bin` on your `PATH`).
+If `adb devices` shows the phone as `no permissions`, install the udev rules:
+`sudo apt install android-udev-rules`.
+
+### Toolchain notes (aarch64 Linux)
+
+Google doesn't publish arm64 Linux builds of the Android build tools, so the
+toolchain in `~/Android/toolchain` is assembled without root:
+
+| Piece | Source |
+|---|---|
+| JDK 21 | Debian `openjdk-21-jdk-headless`, extracted |
+| Android SDK | `~/Android/Sdk` via cmdline-tools 15641748 (newer ones need an x86 binary) |
+| `bin/aapt2` | Google's x86_64 aapt2 **8.13.2** run under `qemu-x86_64` with Debian amd64 glibc |
+| `bin/adb` | Debian's native arm64 `adb`, extracted |
+
+`~/.gradle/gradle.properties` points Gradle at the JDK and the aapt2 wrapper. **When
+bumping AGP**, download the matching aapt2 from
+`https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2/<agp>-<build>/aapt2-<agp>-<build>-linux.jar`
+into `~/Android/toolchain/aapt2-x86_64/`.
+
+On an x86_64 machine or in Android Studio none of this is needed; just open the
+project (remove the two lines from `~/.gradle/gradle.properties` if copied over).
+
+## Publishing later
+
+Before going to the Play Store: choose the final `applicationId` (currently
+`app.montjoie`; it can't change after the first upload), create an upload keystore
+and release signing config, and write a privacy policy (easy here: no data is collected).
