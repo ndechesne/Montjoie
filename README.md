@@ -24,6 +24,8 @@ de-Googled phones and could go on F-Droid as well as the Play Store.
 
 ## Screenshots
 
+<p><img src="docs/demo.gif" width="300" alt="Animated demo: scrolling through position, altitude, compass, speed, sun and moon, then switching the language to French"></p>
+
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="200" alt="Position and altitude">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="200" alt="Compass and speed">
@@ -105,6 +107,8 @@ where you are. Sun and moon data are still computed for real. Release builds ign
 `tools/screenshots.sh` does the whole capture: it installs the debug build, takes four
 screenshots in English and French, crops off the status and navigation bars, and writes them to
 `fastlane/metadata/android/<locale>/images/phoneScreenshots/`.
+`tools/demo_gif.sh` records the animated demo above (`docs/demo.gif`) the same way; it needs
+`ffmpeg` and `gifsicle`.
 
 ## Publishing later
 
