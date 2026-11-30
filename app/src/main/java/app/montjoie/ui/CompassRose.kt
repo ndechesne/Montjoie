@@ -26,10 +26,12 @@ private val NorthRed = Color(0xFFE53935)
 
 /**
  * A compass card that rotates so the direction under the fixed top pointer is [heading].
- * Labels stay upright for readability.
+ * Labels stay upright for readability. [marker], when set, is a direction (same reference as
+ * [heading]) drawn as a line from the centre ending in a dot, e.g. towards a saved spot.
  */
 @Composable
-fun CompassRose(heading: Float, modifier: Modifier = Modifier) {
+fun CompassRose(heading: Float, modifier: Modifier = Modifier, marker: Float? = null) {
+    val markerColor = MaterialTheme.colorScheme.primary
     val ink = MaterialTheme.colorScheme.onSurface
     val faint = MaterialTheme.colorScheme.onSurfaceVariant
     val pointer = MaterialTheme.colorScheme.tertiary
@@ -74,6 +76,16 @@ fun CompassRose(heading: Float, modifier: Modifier = Modifier) {
         for (deg in 30 until 360 step 30) {
             if (deg % 90 == 0) continue
             centeredText(measurer, deg.toString(), polar(c, r - 28.dp.toPx(), deg - heading), numberStyle.copy(color = faint))
+        }
+
+        if (marker != null) {
+            drawLine(
+                markerColor.copy(alpha = 0.7f), c, polar(c, r - 6.dp.toPx(), marker - heading),
+                strokeWidth = 2.5.dp.toPx(), cap = StrokeCap.Round,
+            )
+            val dot = polar(c, r, marker - heading)
+            drawCircle(face, radius = 8.dp.toPx(), center = dot)
+            drawCircle(markerColor, radius = 6.dp.toPx(), center = dot)
         }
 
         // Fixed pointer (lubber line) above the card, and a small centre mark.
