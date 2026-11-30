@@ -35,6 +35,16 @@
     <string name="altitude_msl">Above mean sea level (GPS)</string>
     <string name="altitude_ellipsoid">GPS ellipsoid height. Can differ from sea level altitude by tens of metres.</string>
 
+    <!-- Compass -->
+    <string name="compass">Compass</string>
+    <string name="compass_unavailable">This phone has no compass sensor.</string>
+    <string name="compass_starting">Starting compass…</string>
+    <string name="north_reference">North reference</string>
+    <string name="true_north">True north</string>
+    <string name="magnetic_north">Magnetic north (no location yet)</string>
+    <string name="declination">Magnetic declination</string>
+    <string name="compass_calibrate">Compass needs calibration: move the phone in a figure-8 a few times, away from metal and magnets.</string>
+
     <!-- Speed -->
     <string name="speed">Speed</string>
     <string name="speed_unavailable">No speed yet. Speed needs a recent GPS fix.</string>

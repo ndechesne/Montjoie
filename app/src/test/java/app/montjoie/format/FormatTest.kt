@@ -67,6 +67,15 @@ class FormatTest {
     }
 
     @Test
+    fun headingAndDeclination() {
+        assertEquals("NE 47°", Format.heading(47.2))
+        assertEquals("N 0°", Format.heading(359.7))
+        assertEquals("W 270°", Format.heading(270.0))
+        assertEquals("2.1° E", Format.declination(2.08, us))
+        assertEquals("13.5° W", Format.declination(-13.5, us))
+    }
+
+    @Test
     fun compassPoints() {
         assertEquals("N", Format.compass(0.0))
         assertEquals("N", Format.compass(359.0))

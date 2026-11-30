@@ -100,6 +100,16 @@ object Format {
         return COMPASS_POINTS[((normalized / 22.5) + 0.5).toInt() % 16]
     }
 
+    /** Heading like "NE 47°", rounded so 359.7° shows as "N 0°". */
+    fun heading(degrees: Double): String {
+        val rounded = ((Math.round(degrees) % 360) + 360) % 360
+        return "${compass(rounded.toDouble())} $rounded°"
+    }
+
+    /** Magnetic declination like "2.1° E" (east positive). */
+    fun declination(degrees: Double, locale: Locale = Locale.getDefault()): String =
+        String.format(locale, "%.1f° %s", abs(degrees), if (degrees >= 0) "E" else "W")
+
     fun degrees(value: Double, locale: Locale = Locale.getDefault()): String =
         String.format(locale, "%.0f°", value)
 }

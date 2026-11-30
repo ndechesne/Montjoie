@@ -5,11 +5,13 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.hardware.GeomagneticField
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +49,8 @@ import app.montjoie.UiState
 import app.montjoie.astro.LunarPhase
 import app.montjoie.astro.MoonInfo
 import app.montjoie.astro.SunInfo
+import app.montjoie.compass.Heading
+import app.montjoie.compass.rememberCompassState
 import app.montjoie.format.Format
 import app.montjoie.location.AltitudeSource
 import app.montjoie.location.GpsFix
@@ -90,6 +95,7 @@ fun DashboardScreen(
             } else {
                 PositionCard(state.location, settings, state.permission.fine, tick)
                 AltitudeCard(state.location?.fix, settings)
+                CompassCard(state.location?.fix)
                 SpeedCard(state.location?.fix, settings, tick)
             }
             state.astro?.let { astro ->
@@ -201,6 +207,59 @@ private fun AltitudeCard(fix: GpsFix?, settings: AppSettings) {
         )
         fix.verticalAccuracyM?.let {
             LabeledRow(stringResource(R.string.accuracy), Format.accuracy(it.toDouble(), settings.units))
+        }
+    }
+}
+
+@Composable
+private fun CompassCard(fix: GpsFix?) {
+    val compass = rememberCompassState()
+    InfoCard(title = stringResource(R.string.compass)) {
+        if (!compass.available) {
+            Text(stringResource(R.string.compass_unavailable), style = MaterialTheme.typography.bodyMedium)
+            return@InfoCard
+        }
+        val reading = compass.reading
+        if (reading == null) {
+            Text(stringResource(R.string.compass_starting), style = MaterialTheme.typography.bodyMedium)
+            return@InfoCard
+        }
+        // Declination changes slowly over distance; recompute only when we move ~10 km.
+        val latKey = fix?.let { Math.round(it.latitude * 10) }
+        val lonKey = fix?.let { Math.round(it.longitude * 10) }
+        val declination = remember(latKey, lonKey) {
+            fix?.let {
+                GeomagneticField(
+                    it.latitude.toFloat(), it.longitude.toFloat(),
+                    (it.altitudeM ?: 0.0).toFloat(), System.currentTimeMillis(),
+                ).declination.toDouble()
+            }
+        }
+        val heading = Heading.normalize(reading.magneticHeading + (declination ?: 0.0))
+
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Text(
+                Format.heading(heading),
+                style = MaterialTheme.typography.displaySmall.merge(TabularNumbers),
+            )
+        }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            CompassRose(heading.toFloat(), Modifier.size(260.dp))
+        }
+        LabeledRow(
+            stringResource(R.string.north_reference),
+            stringResource(if (declination != null) R.string.true_north else R.string.magnetic_north),
+        )
+        declination?.let { LabeledRow(stringResource(R.string.declination), Format.declination(it)) }
+        reading.accuracyDeg?.let {
+            LabeledRow(stringResource(R.string.accuracy), String.format(Locale.getDefault(), "±%.0f°", it))
+        }
+        if (compass.needsCalibration) {
+            Text(
+                stringResource(R.string.compass_calibrate),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }
