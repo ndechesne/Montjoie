@@ -16,6 +16,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        manifestPlaceholders["appLabel"] = "@string/app_name"
     }
 
     // Release signing is configured outside the repo, in ~/.gradle/gradle.properties:
@@ -34,6 +35,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs next to the release app, with a distinct launcher label.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            manifestPlaceholders["appLabel"] = "Montjoie Dev"
+        }
         release {
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
