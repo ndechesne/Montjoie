@@ -109,5 +109,7 @@
     <string name="coord_dms">Degrees, minutes, seconds</string>
     <string name="about">About</string>
     <string name="about_version">Montjoie %1$s</string>
+    <string name="about_name_title">Why “Montjoie”?</string>
+    <string name="about_name_body">A montjoie is an old French name for a cairn, the pile of stones walkers build to mark the trail. Like a cairn, this app is here to always help you find your way.</string>
     <string name="about_body">No ads, no tracking, no account. Works offline: all sun and moon data is computed on your phone.</string>
 </resources>
