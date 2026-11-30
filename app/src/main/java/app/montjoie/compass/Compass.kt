@@ -7,12 +7,15 @@ import android.hardware.SensorManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.montjoie.location.DemoMode
+import kotlinx.coroutines.delay
+import kotlin.math.sin
 
 data class CompassReading(
     /** Degrees clockwise from magnetic north. */
@@ -83,7 +86,16 @@ fun rememberCompassState(): CompassState {
         }
     }
     if (DemoMode.enabled) {
-        return CompassState(true, CompassReading(DemoMode.COMPASS_MAGNETIC_HEADING, null), needsCalibration = false)
+        // Sway gently around the demo heading, like a phone held in the hand.
+        val heading by produceState(DemoMode.COMPASS_MAGNETIC_HEADING) {
+            val start = System.nanoTime()
+            while (true) {
+                val t = (System.nanoTime() - start) / 1e9
+                value = DemoMode.COMPASS_MAGNETIC_HEADING + 6 * sin(t * 1.3) + 3 * sin(t * 2.9)
+                delay(33)
+            }
+        }
+        return CompassState(true, CompassReading(heading, null), needsCalibration = false)
     }
     return CompassState(available = rotationSensor != null, reading = reading, needsCalibration = needsCalibration)
 }
