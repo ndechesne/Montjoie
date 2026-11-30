@@ -58,7 +58,7 @@ trail. Like a cairn, this app is here to always help you find your way.
 ## Contributing
 
 Bug reports, ideas and translations are welcome. To build the app from source, see
-[DEVELOPMENT.md](DEVELOPMENT.md).
+[DEVELOPMENT.md](DEVELOPMENT.md); to send changes, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
