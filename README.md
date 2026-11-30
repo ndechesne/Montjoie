@@ -20,7 +20,8 @@ No ads, no account, no tracking, and it works fully offline, in the mountains or
   magnetic declination. Shows where the sun and moon are, and where they rise and set today.
   Works with the phone flat or upright, and tells you when it needs calibrating.
 - **Find your way back**: save a spot (your car, tent or mooring) with one tap, then follow the
-  arrow: distance, direction and height difference back to it.
+  arrow: distance, direction and height difference back to it. The spot is also marked on the
+  compass, and you can open it in your map app.
 - **Speed**: ground speed and course over ground, in km/h, mph or knots.
 - **Sun**: sunrise, sunset, first and last light, solar noon, day length, a countdown to the next
   sunrise or sunset, and where the sun is in the sky. Handles midnight sun and polar night.
@@ -28,6 +29,8 @@ No ads, no account, no tracking, and it works fully offline, in the mountains or
   illumination, age, moonrise, moonset, where it is in the sky, and the next full and new moon.
 - **Settings**: metric (default) or imperial units, speed unit, coordinate format, language, and
   keeping the screen on while the app is open.
+- **Easy bug reports**: *Settings → About → Device information* opens a GitHub issue pre-filled
+  with your phone and app details (never your location).
 
 ## Screenshots
 
@@ -43,9 +46,9 @@ No ads, no account, no tracking, and it works fully offline, in the mountains or
 
 Montjoie doesn't even request internet access. Your location is used only on your phone to
 compute what you see, and is never collected or shared. The only position it keeps is a spot you
-choose to save, which stays on your phone (it's even left out of Android cloud backups). Sun and moon data are calculated
-on the device, and the app doesn't need Google Play Services, so it also works on de-Googled
-phones. See the [privacy policy](https://ndechesne.github.io/Montjoie/privacy.html).
+choose to save, which stays on your phone (it's even left out of Android cloud backups). Sun and
+moon data are calculated on the device, and the app doesn't need Google Play Services, so it also
+works on de-Googled phones. See the [privacy policy](https://ndechesne.github.io/Montjoie/privacy.html).
 
 ## Languages
 
