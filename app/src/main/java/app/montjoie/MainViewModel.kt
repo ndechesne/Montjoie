@@ -8,9 +8,13 @@ import app.montjoie.astro.AstroSnapshot
 import app.montjoie.format.CoordinateFormat
 import app.montjoie.format.SpeedUnit
 import app.montjoie.format.UnitSystem
+import app.montjoie.location.DemoMode
+import app.montjoie.location.GpsFix
 import app.montjoie.location.LocationState
 import app.montjoie.location.LocationTracker
 import app.montjoie.location.PermissionState
+import app.montjoie.nav.SavedSpot
+import app.montjoie.nav.SavedSpotRepository
 import app.montjoie.settings.AppSettings
 import app.montjoie.settings.SettingsRepository
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +26,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -42,6 +47,7 @@ data class UiState(
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val tracker = LocationTracker(app)
     private val settingsRepo = SettingsRepository(app)
+    private val spotRepo = SavedSpotRepository(app)
     private val permission = MutableStateFlow(tracker.permissionState())
 
     val settings: StateFlow<AppSettings> =
@@ -74,6 +80,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val uiState: StateFlow<UiState> =
         combine(permission, location, astro) { p, l, a -> UiState(p, l, a) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState(permission.value))
+
+    /** The saved spot; in demo mode a fixed one, so screenshots never show the user's own. */
+    val savedSpot: StateFlow<SavedSpot?> =
+        flow { emitAll(if (DemoMode.enabled) flowOf(DemoMode.savedSpot) else spotRepo.spot) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun saveSpot(fix: GpsFix) {
+        if (DemoMode.enabled) return
+        viewModelScope.launch {
+            spotRepo.save(SavedSpot(fix.latitude, fix.longitude, fix.altitudeM, System.currentTimeMillis()))
+        }
+    }
+
+    fun clearSpot() {
+        if (DemoMode.enabled) return
+        viewModelScope.launch { spotRepo.clear() }
+    }
 
     fun refreshPermission() {
         permission.value = tracker.permissionState()

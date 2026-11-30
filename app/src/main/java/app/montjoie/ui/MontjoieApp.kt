@@ -24,6 +24,7 @@ private val LOCATION_PERMISSIONS = arrayOf(
 fun MontjoieApp(vm: MainViewModel = viewModel()) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val savedSpot by vm.savedSpot.collectAsStateWithLifecycle()
     var showSettings by rememberSaveable { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -52,6 +53,9 @@ fun MontjoieApp(vm: MainViewModel = viewModel()) {
         DashboardScreen(
             state = state,
             settings = settings,
+            savedSpot = savedSpot,
+            onSaveSpot = vm::saveSpot,
+            onClearSpot = vm::clearSpot,
             onOpenSettings = { showSettings = true },
             onRequestPermission = { permissionLauncher.launch(LOCATION_PERMISSIONS) },
         )

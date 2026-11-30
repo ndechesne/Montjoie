@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,12 +45,15 @@ import app.montjoie.UiState
 import app.montjoie.astro.LunarPhase
 import app.montjoie.astro.MoonInfo
 import app.montjoie.astro.SunInfo
+import app.montjoie.compass.CompassState
 import app.montjoie.compass.Heading
 import app.montjoie.compass.rememberCompassState
 import app.montjoie.format.Format
 import app.montjoie.location.AltitudeSource
 import app.montjoie.location.GpsFix
 import app.montjoie.location.LocationState
+import app.montjoie.nav.Geo
+import app.montjoie.nav.SavedSpot
 import app.montjoie.settings.AppSettings
 import java.time.Duration
 import java.time.ZoneId
@@ -61,6 +65,9 @@ import java.util.Locale
 fun DashboardScreen(
     state: UiState,
     settings: AppSettings,
+    savedSpot: SavedSpot?,
+    onSaveSpot: (GpsFix) -> Unit,
+    onClearSpot: () -> Unit,
     onOpenSettings: () -> Unit,
     onRequestPermission: () -> Unit,
 ) {
@@ -88,9 +95,23 @@ fun DashboardScreen(
             if (!state.permission.any) {
                 PermissionCard(onRequestPermission)
             } else {
-                PositionCard(state.location, settings, state.permission.fine, tick)
+                // Saving is offered only while no spot is saved; the saved spot card has Replace.
+                PositionCard(
+                    state.location, settings, state.permission.fine, tick,
+                    onSaveSpot = if (savedSpot == null) onSaveSpot else null,
+                )
                 AltitudeCard(state.location?.fix, settings)
-                CompassCard(state.location?.fix)
+                val fix = state.location?.fix
+                val compass = rememberCompassState()
+                val declination = rememberDeclination(fix)
+                val heading = compass.reading?.let { Heading.normalize(it.magneticHeading + (declination ?: 0.0)) }
+                val spotBearing = if (savedSpot != null && fix != null) {
+                    Geo.bearingDeg(fix.latitude, fix.longitude, savedSpot.latitude, savedSpot.longitude)
+                } else {
+                    null
+                }
+                CompassCard(compass, declination, heading, spotBearing)
+                if (savedSpot != null) SavedSpotCard(savedSpot, fix, heading, settings, onSaveSpot, onClearSpot)
                 SpeedCard(state.location?.fix, settings, tick)
             }
             state.astro?.let { astro ->
@@ -116,7 +137,13 @@ private fun PermissionCard(onRequestPermission: () -> Unit) {
 }
 
 @Composable
-private fun PositionCard(location: LocationState?, settings: AppSettings, fine: Boolean, tick: Tick) {
+private fun PositionCard(
+    location: LocationState?,
+    settings: AppSettings,
+    fine: Boolean,
+    tick: Tick,
+    onSaveSpot: ((GpsFix) -> Unit)?,
+) {
     val context = LocalContext.current
     InfoCard(title = stringResource(R.string.position)) {
         if (location != null && !location.locationEnabled) {
@@ -170,6 +197,9 @@ private fun PositionCard(location: LocationState?, settings: AppSettings, fine: 
                 context.launch(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${fix.latLonUs()}?q=${fix.latLonUs()}")))
             }) { Text(stringResource(R.string.map)) }
         }
+        if (onSaveSpot != null) {
+            FilledTonalButton(onClick = { onSaveSpot(fix) }) { Text(stringResource(R.string.save_spot)) }
+        }
     }
 }
 
@@ -206,31 +236,37 @@ private fun AltitudeCard(fix: GpsFix?, settings: AppSettings) {
     }
 }
 
+/** Magnetic declination at [fix], or null without a fix. Recomputed only when we move ~10 km. */
 @Composable
-private fun CompassCard(fix: GpsFix?) {
-    val compass = rememberCompassState()
+private fun rememberDeclination(fix: GpsFix?): Double? {
+    val latKey = fix?.let { Math.round(it.latitude * 10) }
+    val lonKey = fix?.let { Math.round(it.longitude * 10) }
+    return remember(latKey, lonKey) {
+        fix?.let {
+            GeomagneticField(
+                it.latitude.toFloat(), it.longitude.toFloat(),
+                (it.altitudeM ?: 0.0).toFloat(), System.currentTimeMillis(),
+            ).declination.toDouble()
+        }
+    }
+}
+
+/**
+ * @param heading true heading (magnetic when [declination] is unknown), null until the sensor reports.
+ * @param spotBearing direction of the saved spot, shown as a marker on the rose.
+ */
+@Composable
+private fun CompassCard(compass: CompassState, declination: Double?, heading: Double?, spotBearing: Double?) {
     InfoCard(title = stringResource(R.string.compass)) {
         if (!compass.available) {
             Text(stringResource(R.string.compass_unavailable), style = MaterialTheme.typography.bodyMedium)
             return@InfoCard
         }
         val reading = compass.reading
-        if (reading == null) {
+        if (reading == null || heading == null) {
             Text(stringResource(R.string.compass_starting), style = MaterialTheme.typography.bodyMedium)
             return@InfoCard
         }
-        // Declination changes slowly over distance; recompute only when we move ~10 km.
-        val latKey = fix?.let { Math.round(it.latitude * 10) }
-        val lonKey = fix?.let { Math.round(it.longitude * 10) }
-        val declination = remember(latKey, lonKey) {
-            fix?.let {
-                GeomagneticField(
-                    it.latitude.toFloat(), it.longitude.toFloat(),
-                    (it.altitudeM ?: 0.0).toFloat(), System.currentTimeMillis(),
-                ).declination.toDouble()
-            }
-        }
-        val heading = Heading.normalize(reading.magneticHeading + (declination ?: 0.0))
 
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Text(
@@ -239,7 +275,14 @@ private fun CompassCard(fix: GpsFix?) {
             )
         }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            CompassRose(heading.toFloat(), Modifier.size(260.dp))
+            CompassRose(heading.toFloat(), Modifier.size(260.dp), spotBearing?.toFloat())
+        }
+        if (spotBearing != null) {
+            Text(
+                stringResource(R.string.compass_spot_marker),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
         LabeledRow(
             stringResource(R.string.north_reference),

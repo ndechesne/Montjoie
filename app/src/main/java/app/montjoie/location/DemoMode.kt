@@ -3,6 +3,7 @@ package app.montjoie.location
 import android.location.LocationManager
 import android.os.SystemClock
 import app.montjoie.BuildConfig
+import app.montjoie.nav.SavedSpot
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -26,6 +27,10 @@ object DemoMode {
 
     /** Magnetic heading shown by the compass in demo mode (about SE once declination is added). */
     const val COMPASS_MAGNETIC_HEADING = 131.0
+
+    /** Saved spot shown in demo mode instead of the user's own: the Goûter hut, below the summit. */
+    val savedSpot: SavedSpot
+        get() = SavedSpot(45.8507, 6.8329, 3835.0, System.currentTimeMillis() - 3 * 3600_000L)
 
     fun updates(): Flow<LocationState> = flow {
         while (true) {
