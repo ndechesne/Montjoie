@@ -1,15 +1,10 @@
 package app.montjoie.ui
 
-import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.hardware.GeomagneticField
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -413,13 +408,7 @@ private fun LunarPhase.label(): Int = when (this) {
 private fun GpsFix.latLonUs() = String.format(Locale.US, "%.6f,%.6f", latitude, longitude)
 
 private fun copyCoordinates(context: Context, fix: GpsFix) {
-    val text = Format.plainCoordinates(fix.latitude, fix.longitude)
-    context.getSystemService(ClipboardManager::class.java)
-        .setPrimaryClip(ClipData.newPlainText("coordinates", text))
-    // Android 13+ shows its own clipboard confirmation.
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-        Toast.makeText(context, R.string.copied, Toast.LENGTH_SHORT).show()
-    }
+    context.copyToClipboard("coordinates", Format.plainCoordinates(fix.latitude, fix.longitude), R.string.copied)
 }
 
 private fun shareCoordinates(context: Context, fix: GpsFix) {
@@ -429,12 +418,4 @@ private fun shareCoordinates(context: Context, fix: GpsFix) {
         "https://www.openstreetmap.org/?mlat=$lat&mlon=$lon#map=15/$lat/$lon"
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     context.launch(Intent.createChooser(send, null))
-}
-
-private fun Context.launch(intent: Intent) {
-    try {
-        startActivity(intent)
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(this, R.string.no_app_found, Toast.LENGTH_SHORT).show()
-    }
 }

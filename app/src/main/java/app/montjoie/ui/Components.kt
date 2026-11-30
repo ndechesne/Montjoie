@@ -1,6 +1,13 @@
 package app.montjoie.ui
 
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.os.Build
 import android.os.SystemClock
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.montjoie.R
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.format.DateTimeFormatter
@@ -104,5 +112,22 @@ fun BigStat(label: String, value: String, modifier: Modifier = Modifier) {
             text = value,
             style = MaterialTheme.typography.headlineMedium.merge(TabularNumbers),
         )
+    }
+}
+
+/** Starts an activity, or tells the user no app can handle it. */
+fun Context.launch(intent: Intent) {
+    try {
+        startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.no_app_found, Toast.LENGTH_SHORT).show()
+    }
+}
+
+/** Copies text to the clipboard, confirming with a toast where Android doesn't (before 13). */
+fun Context.copyToClipboard(label: String, text: String, confirmation: Int) {
+    getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(label, text))
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(this, confirmation, Toast.LENGTH_SHORT).show()
     }
 }
