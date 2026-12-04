@@ -18,11 +18,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -81,6 +84,7 @@ fun DashboardScreen(
     savedSpot: SavedSpot?,
     onSaveSpot: (GpsFix) -> Unit,
     onClearSpot: () -> Unit,
+    onShowSummits: (Boolean) -> Unit,
     onOpenSettings: () -> Unit,
     onRequestPermission: () -> Unit,
 ) {
@@ -123,7 +127,7 @@ fun DashboardScreen(
                 } else {
                     null
                 }
-                CompassCard(compass, declination, heading, spotBearing, state.astro?.let(::roseSky), state.summits, settings)
+                CompassCard(compass, declination, heading, spotBearing, state.astro?.let(::roseSky), state.summits, settings, onShowSummits)
                 if (savedSpot != null) SavedSpotCard(savedSpot, fix, heading, settings, onSaveSpot, onClearSpot)
                 SpeedCard(state.location?.fix, settings, tick)
             }
@@ -282,7 +286,7 @@ private fun rememberDeclination(fix: GpsFix?): Double? {
 /**
  * @param heading true heading (magnetic when [declination] is unknown), null until the sensor reports.
  * @param spotBearing direction of the saved spot, shown as a marker on the rose.
- * @param summits notable summits around, shown on the rose; the one ahead is named.
+ * @param summits notable summits around, shown on the rose when enabled; the one ahead is named.
  */
 @Composable
 private fun CompassCard(
@@ -291,8 +295,9 @@ private fun CompassCard(
     heading: Double?,
     spotBearing: Double?,
     sky: RoseSky?,
-    summits: List<SeenPeak>,
+    allSummits: List<SeenPeak>,
     settings: AppSettings,
+    onShowSummits: (Boolean) -> Unit,
 ) {
     InfoCard(title = stringResource(R.string.compass)) {
         if (!compass.available) {
@@ -311,6 +316,7 @@ private fun CompassCard(
                 style = MaterialTheme.typography.displaySmall.merge(TabularNumbers),
             )
         }
+        val summits = if (settings.showSummits) allSummits else emptyList()
         var zoom by rememberSaveable { mutableIntStateOf(Summits.DEFAULT_ZOOM) }
         val shown = remember(summits, zoom) { Summits.thin(summits, Summits.ZOOM_SECTORS_DEG[zoom]) }
         val ahead = Summits.facing(summits, heading)
@@ -322,6 +328,21 @@ private fun CompassCard(
                     .pinchSteps { step -> zoom = (zoom + step).coerceIn(Summits.ZOOM_SECTORS_DEG.indices) },
                 spotBearing?.toFloat(), sky, shown, ahead,
             )
+        }
+        // Only offered where there are summits around (the bundled list covers the Alps).
+        if (allSummits.isNotEmpty()) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                FilterChip(
+                    selected = settings.showSummits,
+                    onClick = { onShowSummits(!settings.showSummits) },
+                    label = { Text(stringResource(R.string.show_summits)) },
+                    leadingIcon = if (settings.showSummits) {
+                        { Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) }
+                    } else {
+                        null
+                    },
+                )
+            }
         }
         ahead?.let { ahead ->
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

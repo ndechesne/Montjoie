@@ -17,6 +17,8 @@ data class AppSettings(
     val speedUnit: SpeedUnit = SpeedUnit.AUTO,
     /** Keep the screen on while the app is in the foreground (e.g. following the saved-spot arrow). */
     val keepScreenOn: Boolean = false,
+    /** Show the summits around on the compass. */
+    val showSummits: Boolean = true,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -30,6 +32,7 @@ class SettingsRepository(context: Context) {
             coordinateFormat = enumOrDefault(prefs[COORDINATE_FORMAT], CoordinateFormat.DECIMAL),
             speedUnit = enumOrDefault(prefs[SPEED_UNIT], SpeedUnit.AUTO),
             keepScreenOn = prefs[KEEP_SCREEN_ON] ?: false,
+            showSummits = prefs[SHOW_SUMMITS] ?: true,
         )
     }
 
@@ -49,11 +52,16 @@ class SettingsRepository(context: Context) {
         store.edit { it[KEEP_SCREEN_ON] = on }
     }
 
+    suspend fun setShowSummits(show: Boolean) {
+        store.edit { it[SHOW_SUMMITS] = show }
+    }
+
     private companion object {
         val UNITS = stringPreferencesKey("units")
         val COORDINATE_FORMAT = stringPreferencesKey("coordinate_format")
         val SPEED_UNIT = stringPreferencesKey("speed_unit")
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
+        val SHOW_SUMMITS = booleanPreferencesKey("show_summits")
 
         inline fun <reified T : Enum<T>> enumOrDefault(name: String?, default: T): T =
             name?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default

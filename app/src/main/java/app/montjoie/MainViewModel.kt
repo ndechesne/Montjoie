@@ -136,6 +136,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { settingsRepo.setSpeedUnit(unit) }
     }
 
+    fun setShowSummits(show: Boolean) {
+        viewModelScope.launch { settingsRepo.setShowSummits(show) }
+    }
+
     fun setKeepScreenOn(on: Boolean) {
         viewModelScope.launch { settingsRepo.setKeepScreenOn(on) }
     }

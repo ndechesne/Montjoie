@@ -66,6 +66,7 @@ fun MontjoieApp(vm: MainViewModel = viewModel()) {
             savedSpot = savedSpot,
             onSaveSpot = vm::saveSpot,
             onClearSpot = vm::clearSpot,
+            onShowSummits = vm::setShowSummits,
             onOpenSettings = { showSettings = true },
             onRequestPermission = { permissionLauncher.launch(LOCATION_PERMISSIONS) },
         )

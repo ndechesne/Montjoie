@@ -132,6 +132,7 @@
     <string name="spot_lost">The previously saved spot will be lost.</string>
     <string name="compass_spot_marker">● The dot points to your saved spot</string>
     <string name="compass_sky_legend">Discs show where they are now, arrows where they rise and set today.</string>
+    <string name="show_summits">Show nearby summits</string>
     <string name="summit_details">%1$s · %2$s away</string>
     <string name="compass_summits_legend">Summits within %1$s. Pinch the compass to show more or fewer. Point the phone at one to name it; a ridge may hide it. © OpenStreetMap contributors</string>
     <string name="compass_rise">rise</string>

@@ -133,6 +133,7 @@
     <string name="spot_lost">Le point enregistré précédemment sera perdu.</string>
     <string name="compass_spot_marker">● La pastille indique la direction du point enregistré</string>
     <string name="compass_sky_legend">Les disques indiquent leur position actuelle, les flèches où ils se lèvent et se couchent aujourd\'hui.</string>
+    <string name="show_summits">Afficher les sommets proches</string>
     <string name="summit_details">%1$s · à %2$s</string>
     <string name="compass_summits_legend">Sommets à moins de %1$s. Pincez la boussole pour en afficher plus ou moins. Pointez le téléphone vers l\'un d\'eux pour le nommer ; une crête peut le cacher. © les contributeurs d\'OpenStreetMap</string>
     <string name="compass_rise">lever</string>

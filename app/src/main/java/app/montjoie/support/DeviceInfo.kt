@@ -50,7 +50,8 @@ object DeviceInfo {
             "Compass sensors" to "rotation vector ${yesNo(hasSensor(Sensor.TYPE_ROTATION_VECTOR))}, " +
                 "magnetometer ${yesNo(hasSensor(Sensor.TYPE_MAGNETIC_FIELD))}",
             "Settings" to "units ${settings.units}, speed ${settings.speedUnit}, coordinates ${settings.coordinateFormat}" +
-                if (settings.keepScreenOn) ", keep screen on" else "",
+                (if (settings.keepScreenOn) ", keep screen on" else "") +
+                (if (settings.showSummits) "" else ", summits hidden"),
         )
     }
 
