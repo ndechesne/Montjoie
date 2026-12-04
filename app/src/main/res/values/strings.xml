@@ -117,6 +117,8 @@
     <string name="about">About</string>
     <string name="about_version">Montjoie %1$s</string>
     <string name="about_name_title">Why “Montjoie”?</string>
+    <string name="about_credits_title">Credits</string>
+    <string name="about_credits_body">Summit data © OpenStreetMap contributors, available under the Open Database License (ODbL).</string>
     <string name="about_name_body">A montjoie is an old French name for a cairn, the pile of stones walkers build to mark the trail. Like a cairn, this app is here to always help you find your way.</string>
     <string name="saved_spot">Saved spot</string>
     <string name="save_spot">Save this spot</string>

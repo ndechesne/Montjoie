@@ -18,6 +18,7 @@ COMPASS
 • True north, corrected for the local magnetic declination
 • Works with the phone held flat or upright
 • Shows the sun and moon on the compass: where they are now, and where they rise and set today
+• Names the summits around you (the Alps for now): point the phone at a mountain to see its name, elevation and distance
 • Reminds you when the compass needs calibrating
 
 FIND YOUR WAY BACK
@@ -51,3 +52,4 @@ A montjoie is an old French name for a cairn, the pile of stones walkers build t
 
 Montjoie is free and open source software, released under the Apache 2.0 license:
 https://github.com/ndechesne/Montjoie
+Summit data © OpenStreetMap contributors (ODbL).

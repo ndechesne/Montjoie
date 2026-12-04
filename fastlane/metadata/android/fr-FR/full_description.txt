@@ -18,6 +18,7 @@ BOUSSOLE
 • Nord géographique, corrigé de la déclinaison magnétique locale
 • Fonctionne téléphone à plat ou tenu à la verticale
 • Affiche le soleil et la lune sur la boussole : où ils sont maintenant, et où ils se lèvent et se couchent aujourd'hui
+• Nomme les sommets autour de vous (les Alpes pour l'instant) : pointez le téléphone vers une montagne pour voir son nom, son altitude et sa distance
 • Vous prévient quand la boussole doit être étalonnée
 
 RETROUVER SON CHEMIN
@@ -51,3 +52,4 @@ Une montjoie est un ancien nom français pour un cairn, ce tas de pierres que le
 
 Montjoie est un logiciel libre et open source, publié sous licence Apache 2.0 :
 https://github.com/ndechesne/Montjoie
+Données des sommets © les contributeurs d'OpenStreetMap (ODbL).
