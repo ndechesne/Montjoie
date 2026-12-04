@@ -30,6 +30,10 @@ adds the rules that are easy to miss.
 - Check the phone is unlocked before driving it with adb
   (`adb shell dumpsys window | grep isKeyguardShowing`); input and screenshots fail silently on
   the lock screen.
+- Before any screenshot, confirm demo mode is on: check `uiautomator dump` for a demo value (e.g.
+  `45.83262° N`, or a summit around Mont Blanc). `am start --ez demo true` can be delivered to an
+  instance that's already running (Android can restart it after `adb install`), which ignores the
+  extra and shows the real location; `am force-stop` first, then start again.
 - Prefer `uiautomator dump` (element texts and bounds) over screenshots when checking the real
   app outside demo mode, so the user's location is never captured.
 - `dumpsys window` prints window flags as hex (`fl=…`), not names; e.g. keep-screen-on is bit
