@@ -155,11 +155,33 @@ offline, private and free of Google Play Services (see [CONTRIBUTING.md](CONTRIB
 - **Slope meter**: measure the slope angle, for avalanche terrain when ski touring.
 - **Daylight warning**: optional notification such as "Sunset in 1 hour, last light at 17:23".
 - **Plan another date or place**: sun and moon times for a future trip.
+- **Nearby summits**: names, elevations, distances and directions of the peaks around you, shown
+  on the compass rose and as a list, to name the summit you're looking at. Data from
+  OpenStreetMap (`natural=peak`, ODbL, needs "© OpenStreetMap contributors" credit) or GeoNames
+  (feature code `PK`, CC BY 4.0). The whole world is roughly 10–40 MB, so keep only named
+  peaks with an elevation, or bundle regions.
+  - *Which ones to show*: peaks within a set distance (30–50 km, maybe a setting); drop minor
+    bumps using each peak's isolation (distance to the nearest higher peak, computed when
+    preparing the data); rank by angle above the horizon (corrected for Earth's curvature and
+    refraction); keep one label per 10–15° sector so they don't overlap.
+  - *Visibility without terrain data*: a farther peak that appears lower than a nearer one in
+    almost the same direction is probably hidden. Ridges and valley walls aren't in the peak
+    list, so present markers as "in this direction", not "visible".
+  - *Real visibility (later)*: sample terrain heights along the line of sight to each
+    candidate, every ~100 m. Needs a terrain elevation model: SRTM or Copernicus 90 m
+    (~1–3 MB per 1°×1° tile, the Alps ≈ 20–60 MB) or GMTED2010 250 m (the Alps ≈ a few MB).
+    Too big for the world, so one bundled region, a user-imported file, or separate data packs.
 
 **Sky and night**
 - **Red night mode**: red-on-black display that preserves night vision.
 - **Golden hour and blue hour** times in the Sun card, for photographers.
 - **Stargazing window**: when the sky is truly dark tonight (sun below −18° and moon down).
+- **Night sky view**: point the phone at the sky to name stars, planets, constellations and deep
+  sky objects, using the compass's rotation sensor (best with red night mode). Data, all small:
+  Yale Bright Star Catalogue (9,110 naked-eye stars, public domain), IAU star names,
+  constellation lines and Milky Way outline from d3-celestial (BSD), Messier and OpenNGC
+  (CC BY-SA) objects. Planet positions are computed, e.g. with Astronomy Engine's Kotlin version
+  (MIT). Satellites, the ISS and comets need fresh orbital data, so they can't work offline.
 
 **Convenience**
 - **Home screen widget**: sunrise, sunset and moon phase at a glance.
@@ -173,3 +195,6 @@ offline, private and free of Google Play Services (see [CONTRIBUTING.md](CONTRIB
 **Not planned**
 - **Tides**: they need per-port data, against the offline, data-free design.
 - **Maps**: a different app; the *Map* buttons hand off to the user's map app.
+
+Bundled data under a license that needs credit (ODbL, CC BY, CC BY-SA) must be credited in the
+app and the README; the data files stay separate from the Apache-2.0 code.
