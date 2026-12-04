@@ -75,6 +75,14 @@ object Format {
             else -> scaled(meters / 1000.0, "km", locale)
         }
 
+    /** A range in whole units, e.g. "50 km", "31 mi", "27 NM" (same units as [distance] far away). */
+    fun range(meters: Double, units: UnitSystem, speedUnit: SpeedUnit, locale: Locale = Locale.getDefault()): String =
+        when {
+            speedUnit == SpeedUnit.KNOTS -> String.format(locale, "%,d NM", (meters / 1852.0).roundToLong())
+            units == UnitSystem.IMPERIAL -> String.format(locale, "%,d mi", (meters / 1609.344).roundToLong())
+            else -> String.format(locale, "%,d km", (meters / 1000.0).roundToLong())
+        }
+
     private fun scaled(value: Double, symbol: String, locale: Locale): String = when {
         value < 1 -> String.format(locale, "%.2f %s", value, symbol)
         value < 100 -> String.format(locale, "%.1f %s", value, symbol)

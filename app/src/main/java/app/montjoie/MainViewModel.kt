@@ -13,8 +13,11 @@ import app.montjoie.location.GpsFix
 import app.montjoie.location.LocationState
 import app.montjoie.location.LocationTracker
 import app.montjoie.location.PermissionState
+import app.montjoie.nav.Peak
 import app.montjoie.nav.SavedSpot
 import app.montjoie.nav.SavedSpotRepository
+import app.montjoie.nav.SeenPeak
+import app.montjoie.nav.Summits
 import app.montjoie.settings.AppSettings
 import app.montjoie.settings.SettingsRepository
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +35,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.ZonedDateTime
@@ -41,6 +45,7 @@ data class UiState(
     val permission: PermissionState,
     val location: LocationState? = null,
     val astro: AstroSnapshot? = null,
+    val summits: List<SeenPeak> = emptyList(),
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -77,8 +82,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             pos?.let { (lat, lon) -> Astro.snapshot(lat, lon, now) }
         }.flowOn(Dispatchers.Default)
 
+    /** The bundled summit list (assets/peaks.tsv), read once in the background. */
+    private val peaks: Flow<List<Peak>> = flow {
+        emit(app.assets.open(PEAKS_ASSET).bufferedReader().useLines { Summits.parse(it) })
+    }.flowOn(Dispatchers.IO)
+
+    // Recompute after moving ~100 m or climbing 20 m, not on every GPS update.
+    private val summitPosition = location
+        .map { state ->
+            state?.fix?.let { Triple(round(it.latitude * 1000) / 1000, round(it.longitude * 1000) / 1000, it.altitudeM?.let { a -> round(a / 20) * 20 }) }
+        }
+        .distinctUntilChanged()
+
+    private val summits: Flow<List<SeenPeak>> =
+        combine(peaks, summitPosition) { all, pos ->
+            pos?.let { (lat, lon, alt) -> Summits.around(all, lat, lon, alt) } ?: emptyList()
+        }.flowOn(Dispatchers.Default)
+
     val uiState: StateFlow<UiState> =
-        combine(permission, location, astro) { p, l, a -> UiState(p, l, a) }
+        combine(permission, location, astro, summits.onStart { emit(emptyList()) }) { p, l, a, s -> UiState(p, l, a, s) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState(permission.value))
 
     /** The saved spot; in demo mode a fixed one, so screenshots never show the user's own. */
@@ -116,5 +138,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setKeepScreenOn(on: Boolean) {
         viewModelScope.launch { settingsRepo.setKeepScreenOn(on) }
+    }
+
+    private companion object {
+        const val PEAKS_ASSET = "peaks.tsv"
     }
 }

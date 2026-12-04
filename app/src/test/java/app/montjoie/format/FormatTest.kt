@@ -20,6 +20,13 @@ class FormatTest {
     }
 
     @Test
+    fun ranges() {
+        assertEquals("50 km", Format.range(50_000.0, UnitSystem.METRIC, SpeedUnit.AUTO, us))
+        assertEquals("31 mi", Format.range(50_000.0, UnitSystem.IMPERIAL, SpeedUnit.AUTO, us))
+        assertEquals("27 NM", Format.range(50_000.0, UnitSystem.METRIC, SpeedUnit.KNOTS, us))
+    }
+
+    @Test
     fun distances() {
         assertEquals("350 m", Format.distance(350.4, UnitSystem.METRIC, SpeedUnit.AUTO, us))
         assertEquals("1.3 km", Format.distance(1_250.0, UnitSystem.METRIC, SpeedUnit.AUTO, us))

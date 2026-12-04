@@ -18,6 +18,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.montjoie.format.Format
+import app.montjoie.nav.SeenPeak
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -27,6 +28,8 @@ val SunColor = Color(0xFFFFB300)
 const val RISE = "↑"
 const val SET = "↓"
 val MoonColor = Color(0xFF90A4AE)
+val SummitColor = Color(0xFF8D6E63)
+const val SUMMIT = "▲"
 
 /**
  * Sun and moon on the rose, as north-based directions (same reference as the heading):
@@ -48,9 +51,18 @@ data class RoseSky(
  * A compass card that rotates so the direction under the fixed top pointer is [heading].
  * Labels stay upright for readability. [marker], when set, is a direction (same reference as
  * [heading]) drawn as a line from the centre ending in a dot, e.g. towards a saved spot.
+ * [summits] stand on the outside of the ring like a horizon; the higher a summit looks, the
+ * bigger its triangle. [facing], the summit ahead, is highlighted.
  */
 @Composable
-fun CompassRose(heading: Float, modifier: Modifier = Modifier, marker: Float? = null, sky: RoseSky? = null) {
+fun CompassRose(
+    heading: Float,
+    modifier: Modifier = Modifier,
+    marker: Float? = null,
+    sky: RoseSky? = null,
+    summits: List<SeenPeak> = emptyList(),
+    facing: SeenPeak? = null,
+) {
     val markerColor = MaterialTheme.colorScheme.primary
     val ink = MaterialTheme.colorScheme.onSurface
     val faint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -61,11 +73,23 @@ fun CompassRose(heading: Float, modifier: Modifier = Modifier, marker: Float? = 
     val numberStyle = TextStyle(fontSize = 11.sp)
 
     Canvas(modifier = modifier) {
-        val margin = 14.dp.toPx()
+        // Room outside the ring for the summits, and above them for the pointer.
+        val margin = (if (summits.isEmpty() && facing == null) 14 else 28).dp.toPx()
         val r = min(size.width, size.height) / 2f - margin
         val c = Offset(size.width / 2f, size.height / 2f)
 
         drawCircle(face, radius = r, center = c)
+        val shown = (summits + listOfNotNull(facing)).distinct()
+        if (shown.isNotEmpty()) {
+            val low = shown.minOf { it.elevationDeg }
+            val span = (shown.maxOf { it.elevationDeg } - low).coerceAtLeast(0.1)
+            for (s in shown) {
+                var t = ((s.elevationDeg - low) / span).toFloat()
+                if (s == facing) t = t.coerceAtLeast(0.7f) // big enough to see the highlight
+                val color = if (s == facing) markerColor else SummitColor
+                summitMark(c, r, s.bearingDeg.toFloat() - heading, (6 + 7 * t).dp.toPx(), (3.5f + 3 * t).dp.toPx(), color)
+            }
+        }
         drawCircle(faint, radius = r, center = c, style = Stroke(width = 1.5.dp.toPx()))
 
         // Ticks every 5°, longer every 10° and 30°.
@@ -138,13 +162,14 @@ fun CompassRose(heading: Float, modifier: Modifier = Modifier, marker: Float? = 
         }
 
         // Fixed pointer (lubber line) above the card, and a small centre mark.
-        val tip = c.y - r + 2.dp.toPx()
+        // With summits, it sits above the summit ahead instead of covering it.
+        val tip = c.y - r + (if (margin > 20.dp.toPx()) -14 else 2).dp.toPx()
         val half = 9.dp.toPx()
         drawPath(
             Path().apply {
                 moveTo(c.x, tip)
-                lineTo(c.x - half, tip - margin)
-                lineTo(c.x + half, tip - margin)
+                lineTo(c.x - half, tip - 14.dp.toPx())
+                lineTo(c.x + half, tip - 14.dp.toPx())
                 close()
             },
             pointer,
@@ -152,6 +177,24 @@ fun CompassRose(heading: Float, modifier: Modifier = Modifier, marker: Float? = 
         drawLine(faint, Offset(c.x - 8.dp.toPx(), c.y), Offset(c.x + 8.dp.toPx(), c.y), 1.dp.toPx())
         drawLine(faint, Offset(c.x, c.y - 8.dp.toPx()), Offset(c.x, c.y + 8.dp.toPx()), 1.dp.toPx())
     }
+}
+
+/** A triangle standing on the outside of the ring at [degrees]. */
+private fun DrawScope.summitMark(c: Offset, r: Float, degrees: Float, height: Float, halfBase: Float, color: Color) {
+    val a = Math.toRadians(degrees.toDouble())
+    // Unit vectors pointing outward and along the ring.
+    val out = Offset(sin(a).toFloat(), -cos(a).toFloat())
+    val along = Offset(-out.y, out.x)
+    val base = c + out * r
+    drawPath(
+        Path().apply {
+            moveTo((base + along * halfBase).x, (base + along * halfBase).y)
+            lineTo((base + out * height).x, (base + out * height).y)
+            lineTo((base - along * halfBase).x, (base - along * halfBase).y)
+            close()
+        },
+        color,
+    )
 }
 
 /** A bold vertical arrow centred on [at], pointing up (rise) or down (set) on screen. */

@@ -33,8 +33,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -58,6 +65,8 @@ import app.montjoie.location.GpsFix
 import app.montjoie.location.LocationState
 import app.montjoie.nav.Geo
 import app.montjoie.nav.SavedSpot
+import app.montjoie.nav.SeenPeak
+import app.montjoie.nav.Summits
 import app.montjoie.settings.AppSettings
 import java.time.Duration
 import java.time.ZoneId
@@ -114,7 +123,7 @@ fun DashboardScreen(
                 } else {
                     null
                 }
-                CompassCard(compass, declination, heading, spotBearing, state.astro?.let(::roseSky))
+                CompassCard(compass, declination, heading, spotBearing, state.astro?.let(::roseSky), state.summits, settings)
                 if (savedSpot != null) SavedSpotCard(savedSpot, fix, heading, settings, onSaveSpot, onClearSpot)
                 SpeedCard(state.location?.fix, settings, tick)
             }
@@ -273,6 +282,7 @@ private fun rememberDeclination(fix: GpsFix?): Double? {
 /**
  * @param heading true heading (magnetic when [declination] is unknown), null until the sensor reports.
  * @param spotBearing direction of the saved spot, shown as a marker on the rose.
+ * @param summits notable summits around, shown on the rose; the one ahead is named.
  */
 @Composable
 private fun CompassCard(
@@ -281,6 +291,8 @@ private fun CompassCard(
     heading: Double?,
     spotBearing: Double?,
     sky: RoseSky?,
+    summits: List<SeenPeak>,
+    settings: AppSettings,
 ) {
     InfoCard(title = stringResource(R.string.compass)) {
         if (!compass.available) {
@@ -299,8 +311,39 @@ private fun CompassCard(
                 style = MaterialTheme.typography.displaySmall.merge(TabularNumbers),
             )
         }
+        var zoom by rememberSaveable { mutableIntStateOf(Summits.DEFAULT_ZOOM) }
+        val shown = remember(summits, zoom) { Summits.thin(summits, Summits.ZOOM_SECTORS_DEG[zoom]) }
+        val ahead = Summits.facing(summits, heading)
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            CompassRose(heading.toFloat(), Modifier.size(260.dp), spotBearing?.toFloat(), sky)
+            CompassRose(
+                heading.toFloat(),
+                Modifier
+                    .size(if (summits.isEmpty()) 260.dp else 284.dp)
+                    .pinchSteps { step -> zoom = (zoom + step).coerceIn(Summits.ZOOM_SECTORS_DEG.indices) },
+                spotBearing?.toFloat(), sky, shown, ahead,
+            )
+        }
+        ahead?.let { ahead ->
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) { append("$SUMMIT ") }
+                        append(ahead.peak.name)
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(
+                    stringResource(
+                        R.string.summit_details,
+                        Format.altitude(ahead.peak.elevationM.toDouble(), settings.units),
+                        Format.distance(ahead.distanceM, settings.units, settings.speedUnit),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         if (sky != null && !sky.isEmpty) {
             Text(
@@ -315,6 +358,16 @@ private fun CompassCard(
                     append(stringResource(R.string.compass_set))
                     append("\n")
                     append(stringResource(R.string.compass_sky_legend))
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (summits.isNotEmpty()) {
+            Text(
+                buildAnnotatedString {
+                    withStyle(SpanStyle(color = SummitColor)) { append("$SUMMIT ") }
+                    append(stringResource(R.string.compass_summits_legend, Format.range(Summits.MAX_DISTANCE_M, settings.units, settings.speedUnit)))
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -344,6 +397,33 @@ private fun CompassCard(
         }
     }
 }
+
+/**
+ * Two-finger pinch as discrete steps: spreading the fingers calls [onStep] with +1, pinching
+ * with -1. One-finger drags are left alone, so the screen still scrolls over it.
+ */
+private fun Modifier.pinchSteps(onStep: (Int) -> Unit): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false)
+        var scale = 1f
+        do {
+            val event = awaitPointerEvent()
+            if (event.changes.count { it.pressed } >= 2) {
+                scale *= event.calculateZoom()
+                if (scale > PINCH_STEP) {
+                    onStep(1)
+                    scale = 1f
+                } else if (scale < 1 / PINCH_STEP) {
+                    onStep(-1)
+                    scale = 1f
+                }
+                event.changes.forEach { it.consume() }
+            }
+        } while (event.changes.any { it.pressed })
+    }
+}
+
+private const val PINCH_STEP = 1.3f
 
 @Composable
 private fun SpeedCard(fix: GpsFix?, settings: AppSettings, tick: Tick) {
