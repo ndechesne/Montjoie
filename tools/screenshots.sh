@@ -44,10 +44,28 @@ scroll_to() {
     echo "could not find '$1' on screen" >&2; exit 1
 }
 
+# Stop unless the demo position is on screen: an already running instance of the app ignores
+# the demo extra and would show the real location.
+require_demo() {
+    $ADB exec-out uiautomator dump /dev/tty 2>/dev/null | grep -qE '45[.,]83262' ||
+        { echo "demo mode is not on screen; not recording the real location" >&2; exit 1; }
+}
+
+# Summits are a setting the phone remembers: tap the chip (text $1) if they're hidden. Shown
+# summits come with names and a legend starting with "▲".
+ensure_summits() {
+    $ADB exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q 'text="▲' && return
+    y=$(ypos "$1")
+    [ -n "$y" ] || { echo "could not find the '$1' chip" >&2; exit 1; }
+    $ADB shell input tap 540 $((y + 25)); sleep 1
+    $ADB exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q 'text="▲' ||
+        { echo "summits still hidden" >&2; exit 1; }
+}
+
 # Five screenshots in one language. Arguments: language, fastlane locale, then the compass,
-# saved spot and settings "Units" titles exactly as shown on screen.
+# saved spot and settings "Units" titles and the summits chip exactly as shown on screen.
 capture() {
-    lang=$1; compass=$3; spot=$4; units=$5
+    lang=$1; compass=$3; spot=$4; units=$5; summits=$6
     dir=fastlane/metadata/android/$2/images/phoneScreenshots
     mkdir -p "$dir"
     rm -f "$dir"/*.png
@@ -57,8 +75,10 @@ capture() {
     sleep 2
     # The app may restore a previous scroll position: fling back to the top first.
     fling_top
+    require_demo
     shot "$dir/1.png"                                       # position, altitude
-    scroll_to "$compass" 400; shot "$dir/2.png"             # compass with sun and moon
+    scroll_to "$compass" 400; ensure_summits "$summits"
+    shot "$dir/2.png"                                       # compass with sun, moon and summits
     scroll_to "$spot" 400; shot "$dir/3.png"                # saved spot, speed
     fling_bottom; shot "$dir/4.png"                         # sun, moon
     $ADB shell input tap 1005 187; sleep 1
@@ -66,8 +86,8 @@ capture() {
     $ADB shell input keyevent KEYCODE_BACK
 }
 
-capture en en-US "COMPASS" "SAVED SPOT" "Units"
-capture fr fr-FR "BOUSSOLE" "POINT ENREGISTRÉ" "Unités"
+capture en en-US "COMPASS" "SAVED SPOT" "Units" "Show nearby summits"
+capture fr fr-FR "BOUSSOLE" "POINT ENREGISTRÉ" "Unités" "Afficher les sommets proches"
 
 $ADB shell cmd locale set-app-locales $PKG --locales ""
 python3 tools/crop_screenshot.py "$TOP" "$BOTTOM" fastlane/metadata/android/*/images/phoneScreenshots/*.png

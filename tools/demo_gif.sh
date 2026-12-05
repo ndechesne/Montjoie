@@ -24,10 +24,29 @@ $ADB shell pm grant $PKG android.permission.ACCESS_COARSE_LOCATION
 TOP=$($ADB shell dumpsys window | sed -n 's/.*statusBars.*frame=\[0,0\]\[[0-9]*,\([0-9]*\)\].*/\1/p' | head -1)
 BOTTOM=$($ADB shell dumpsys window | sed -n 's/.*navigationBars.*frame=\[0,\([0-9]*\)\].*/\1/p' | head -1)
 
+# Stop unless the demo position is on screen: an already running instance of the app ignores
+# the demo extra and would show the real location.
+require_demo() {
+    $ADB exec-out uiautomator dump /dev/tty 2>/dev/null | grep -qE '45[.,]83262' ||
+        { echo "demo mode is not on screen; not recording the real location" >&2; exit 1; }
+}
+
 $ADB shell cmd locale set-app-locales $PKG --locales en
 $ADB shell am force-stop $PKG
 $ADB shell am start -n $PKG/$ACT --ez demo true >/dev/null
 sleep 2
+$ADB shell input swipe 540 400 540 2000 100; $ADB shell input swipe 540 400 540 2000 100
+sleep 1
+require_demo
+
+# Summits are a setting the phone remembers: show them (their names and legend start with "▲").
+$ADB shell input swipe 540 1550 540 400 1200; sleep 1
+if ! $ADB exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q 'text="▲'; then
+    y=$($ADB exec-out uiautomator dump /dev/tty 2>/dev/null | tr '>' '\n' | grep -F 'text="Show nearby summits"' |
+        sed -E 's/.*bounds="\[[0-9]+,([0-9]+)\].*/\1/')
+    [ -n "$y" ] || { echo "could not find the summits chip" >&2; exit 1; }
+    $ADB shell input tap 540 $((y + 25)); sleep 1
+fi
 $ADB shell input swipe 540 400 540 2000 100; $ADB shell input swipe 540 400 540 2000 100
 sleep 1
 
@@ -39,7 +58,7 @@ REC=$!
 sleep 1.5
 sleep 2.5                               # position, altitude
 scroll 1550 400;  sleep 3               # compass (swaying) with sun and moon
-scroll 1760 400;  sleep 3               # saved spot, speed
+scroll 2150 450;  sleep 3               # saved spot, speed (below the taller compass card)
 $ADB shell input swipe 540 1900 540 300 100; $ADB shell input swipe 540 1900 540 300 100
 sleep 3                                 # sun, moon (flung to the bottom)
 $ADB shell input tap 1005 187; sleep 2  # settings
