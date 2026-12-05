@@ -147,7 +147,6 @@
     <string name="report_issue">Signaler un problème</string>
     <string name="close">Fermer</string>
     <string name="about_body">GPS, altitude, boussole, vitesse, soleil et lune. Sans pub, hors ligne, privé.</string>
-    <string name="night_sky">Ciel nocturne</string>
     <string name="sky_tap_hint">Touchez une étoile ou une planète pour la nommer. Pincez pour zoomer, touchez deux fois pour voir tout le ciel. La carte tourne avec la boussole.</string>
     <string name="sky_north_up">Nord en haut : pas de boussole</string>
     <string name="sky_needs_position">La carte du ciel a besoin de votre position.</string>
@@ -161,4 +160,16 @@
     <string name="planet_mars">Mars</string>
     <string name="planet_jupiter">Jupiter</string>
     <string name="planet_saturn">Saturne</string>
+    <string name="night_mode">Mode nuit</string>
+    <string name="day_mode">Mode jour</string>
+    <string name="tonight">Cette nuit</string>
+    <string name="full_darkness">Nuit noire</string>
+    <string name="time_range">%1$s – %2$s</string>
+    <string name="dark_until">maintenant, jusqu\'à %1$s</string>
+    <string name="dark_from">à partir de %1$s</string>
+    <string name="dark_all_night">maintenant, toute la nuit</string>
+    <string name="no_darkness">pas cette nuit</string>
+    <string name="planets_up">Planètes visibles</string>
+    <string name="none">aucune</string>
+    <string name="red_light">Lumière rouge</string>
 </resources>

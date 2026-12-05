@@ -19,6 +19,10 @@ data class AppSettings(
     val keepScreenOn: Boolean = false,
     /** Show the summits around on the compass. */
     val showSummits: Boolean = true,
+    /** Night mode: the sky map first, everything in dim red to keep night vision. */
+    val nightMode: Boolean = false,
+    /** Night mode in dim red (the default), or in natural colours. */
+    val nightRed: Boolean = true,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -33,6 +37,8 @@ class SettingsRepository(context: Context) {
             speedUnit = enumOrDefault(prefs[SPEED_UNIT], SpeedUnit.AUTO),
             keepScreenOn = prefs[KEEP_SCREEN_ON] ?: false,
             showSummits = prefs[SHOW_SUMMITS] ?: true,
+            nightMode = prefs[NIGHT_MODE] ?: false,
+            nightRed = prefs[NIGHT_RED] ?: true,
         )
     }
 
@@ -56,12 +62,22 @@ class SettingsRepository(context: Context) {
         store.edit { it[SHOW_SUMMITS] = show }
     }
 
+    suspend fun setNightMode(on: Boolean) {
+        store.edit { it[NIGHT_MODE] = on }
+    }
+
+    suspend fun setNightRed(on: Boolean) {
+        store.edit { it[NIGHT_RED] = on }
+    }
+
     private companion object {
         val UNITS = stringPreferencesKey("units")
         val COORDINATE_FORMAT = stringPreferencesKey("coordinate_format")
         val SPEED_UNIT = stringPreferencesKey("speed_unit")
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
         val SHOW_SUMMITS = booleanPreferencesKey("show_summits")
+        val NIGHT_MODE = booleanPreferencesKey("night_mode")
+        val NIGHT_RED = booleanPreferencesKey("night_red")
 
         inline fun <reified T : Enum<T>> enumOrDefault(name: String?, default: T): T =
             name?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default

@@ -72,6 +72,7 @@ import app.montjoie.nav.SavedSpot
 import app.montjoie.nav.SeenPeak
 import app.montjoie.nav.Summits
 import app.montjoie.settings.AppSettings
+import app.montjoie.sky.SkySnapshot
 import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -87,7 +88,10 @@ fun DashboardScreen(
     onClearSpot: () -> Unit,
     onShowSummits: (Boolean) -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenSky: () -> Unit,
+    night: Boolean,
+    sky: SkySnapshot?,
+    onNightMode: (Boolean) -> Unit,
+    onNightRed: (Boolean) -> Unit,
     onRequestPermission: () -> Unit,
 ) {
     val tick by rememberTick()
@@ -96,8 +100,12 @@ fun DashboardScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
-                    IconButton(onClick = onOpenSky) {
-                        Icon(NightSkyIcon, contentDescription = stringResource(R.string.night_sky))
+                    IconButton(onClick = { onNightMode(!night) }) {
+                        if (night) {
+                            Icon(DaySunIcon, contentDescription = stringResource(R.string.day_mode))
+                        } else {
+                            Icon(NightSkyIcon, contentDescription = stringResource(R.string.night_mode))
+                        }
                     }
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings))
@@ -117,12 +125,6 @@ fun DashboardScreen(
             if (!state.permission.any) {
                 PermissionCard(onRequestPermission)
             } else {
-                // Saving is offered only while no spot is saved; the saved spot card has Replace.
-                PositionCard(
-                    state.location, settings, state.permission.fine, tick,
-                    onSaveSpot = if (savedSpot == null) onSaveSpot else null,
-                )
-                AltitudeCard(state.location?.fix, settings)
                 val fix = state.location?.fix
                 val compass = rememberCompassState()
                 val declination = rememberDeclination(fix)
@@ -132,11 +134,29 @@ fun DashboardScreen(
                 } else {
                     null
                 }
-                CompassCard(compass, declination, heading, spotBearing, state.astro?.let(::roseSky), state.summits, settings, onShowSummits)
-                if (savedSpot != null) SavedSpotCard(savedSpot, fix, heading, settings, onSaveSpot, onClearSpot)
-                SpeedCard(state.location?.fix, settings, tick)
+                // Saving is offered only while no spot is saved; the saved spot card has Replace.
+                val position = @Composable {
+                    PositionCard(
+                        state.location, settings, state.permission.fine, tick,
+                        onSaveSpot = if (savedSpot == null) onSaveSpot else null,
+                    )
+                }
+                val compassCard = @Composable {
+                    CompassCard(compass, declination, heading, spotBearing, state.astro?.let(::roseSky), state.summits, settings, onShowSummits)
+                }
+                if (night) {
+                    // Just the sky and tonight's summary.
+                    SkySection(sky, heading, southern = (fix?.latitude ?: 0.0) < 0, settings.nightRed, onNightRed)
+                    sky?.let { TonightCard(it) }
+                } else {
+                    position()
+                    AltitudeCard(fix, settings)
+                    compassCard()
+                    if (savedSpot != null) SavedSpotCard(savedSpot, fix, heading, settings, onSaveSpot, onClearSpot)
+                    SpeedCard(fix, settings, tick)
+                }
             }
-            state.astro?.let { astro ->
+            if (!night) state.astro?.let { astro ->
                 SunCard(astro.sun, tick)
                 MoonCard(astro.moon, southernHemisphere = (state.location?.fix?.latitude ?: 0.0) < 0, tick)
                 Text(
@@ -597,7 +617,7 @@ internal fun skyPosition(azimuth: Double, altitude: Double): String {
     return if (altitude < 0) "$base (${stringResource(R.string.below_horizon)})" else base
 }
 
-private fun LunarPhase.label(): Int = when (this) {
+internal fun LunarPhase.label(): Int = when (this) {
     LunarPhase.NEW -> R.string.phase_new
     LunarPhase.WAXING_CRESCENT -> R.string.phase_waxing_crescent
     LunarPhase.FIRST_QUARTER -> R.string.phase_first_quarter

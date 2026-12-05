@@ -167,6 +167,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { settingsRepo.setShowSummits(show) }
     }
 
+    fun setNightMode(on: Boolean) {
+        viewModelScope.launch { settingsRepo.setNightMode(on) }
+    }
+
+    fun setNightRed(on: Boolean) {
+        viewModelScope.launch { settingsRepo.setNightRed(on) }
+    }
+
     fun setKeepScreenOn(on: Boolean) {
         viewModelScope.launch { settingsRepo.setKeepScreenOn(on) }
     }

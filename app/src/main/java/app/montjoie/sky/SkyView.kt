@@ -1,6 +1,11 @@
 package app.montjoie.sky
 
 import app.montjoie.astro.Astro
+import app.montjoie.astro.Darkness
+import app.montjoie.astro.MoonInfo
+import org.shredzone.commons.suncalc.MoonPosition
+import org.shredzone.commons.suncalc.MoonTimes
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -54,6 +59,14 @@ class SkySnapshot(
     val planets: List<SkyObject.PlanetObject>,
     val moon: SkyObject.MoonObject,
     val sun: SkyObject.SunObject,
+    /** For the "tonight" summary, at the sky's time. */
+    val darkness: Darkness,
+    val moonInfo: MoonInfo,
+    /** The next moonrise and moonset within a day, null when there's none. */
+    val nextMoonrise: ZonedDateTime?,
+    val nextMoonset: ZonedDateTime?,
+    /** Where the Moon will rise next (degrees from north), shown while it's down. */
+    val nextMoonriseAzimuth: Double?,
 ) {
     /** Objects that can be tapped: those above the horizon. */
     val tappable: List<SkyObject>
@@ -87,10 +100,16 @@ object SkyView {
         val zoned = ZonedDateTime.ofInstant(instant, ZoneId.systemDefault())
         val moon = Astro.moon(latitude, longitude, zoned)
         val sun = Astro.sun(latitude, longitude, zoned)
+        val nextMoon = MoonTimes.compute().on(zoned).at(latitude, longitude).limit(Duration.ofDays(1)).execute()
         return SkySnapshot(
             instant, stars, lines, labels, planets,
             SkyObject.MoonObject(Horizontal(moon.azimuth, moon.altitude), moon.illumination, moon.waxing),
             SkyObject.SunObject(Horizontal(sun.azimuth, sun.altitude)),
+            Astro.darkness(latitude, longitude, zoned),
+            moon,
+            nextMoon.rise,
+            nextMoon.set,
+            nextMoon.rise?.let { MoonPosition.compute().on(it).at(latitude, longitude).execute().azimuth },
         )
     }
 

@@ -57,6 +57,13 @@ data class MoonInfo(
     val setAzimuth: Double?,
 )
 
+/**
+ * Astronomical night, when the sun is more than 18° below the horizon and the sky fully dark.
+ * Either [darkNow] with [end] its end, or the next night from [start] to [end]; both null when
+ * there's no full darkness within a day (summer nights at high latitudes).
+ */
+data class Darkness(val darkNow: Boolean, val start: ZonedDateTime?, val end: ZonedDateTime?)
+
 data class AstroSnapshot(val sun: SunInfo, val moon: MoonInfo, val computedAt: ZonedDateTime)
 
 /**
@@ -101,6 +108,18 @@ object Astro {
             riseAzimuth = rise?.let { SunPosition.compute().on(it).at(lat, lon).execute().azimuth },
             setAzimuth = set?.let { SunPosition.compute().on(it).at(lat, lon).execute().azimuth },
         )
+    }
+
+    fun darkness(lat: Double, lon: Double, now: ZonedDateTime): Darkness {
+        val darkNow = SunPosition.compute().on(now).at(lat, lon).execute().altitude < -18
+        val times = SunTimes.compute().on(now).at(lat, lon)
+            .twilight(SunTimes.Twilight.ASTRONOMICAL).limit(Duration.ofDays(1)).execute()
+        if (darkNow) return Darkness(true, null, times.rise)
+        val start = times.set ?: return Darkness(false, null, null)
+        // Dawn after that dusk, looking a day ahead from it.
+        val end = SunTimes.compute().on(start).at(lat, lon)
+            .twilight(SunTimes.Twilight.ASTRONOMICAL).limit(Duration.ofDays(1)).execute().rise
+        return Darkness(false, start, end)
     }
 
     fun moon(lat: Double, lon: Double, now: ZonedDateTime): MoonInfo {

@@ -3,23 +3,11 @@ package app.montjoie.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -29,6 +17,17 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.offset
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -49,10 +48,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.montjoie.R
-import app.montjoie.compass.Heading
-import app.montjoie.compass.rememberCompassState
 import app.montjoie.format.Format
-import app.montjoie.location.GpsFix
 import app.montjoie.sky.Horizontal
 import app.montjoie.sky.Planet
 import app.montjoie.sky.SkyObject
@@ -69,51 +65,83 @@ private val SkyLine = Color(0x9980A0E0)
 private val SkyLabel = Color(0xCCA8BCEA)
 private val SkyCardinal = Color(0xFFE0E6FF)
 private val SelectedRing = Color(0xFFFFC107)
-private val DOME_MARGIN = 22.dp
+private val DOME_MARGIN = 30.dp
 
 /**
  * The night sky over the current position: a round map with the zenith in the centre and the
- * horizon on the edge, turned so the direction faced is at the top.
+ * horizon on the edge, turned so the direction faced ([heading], north when null) is at the top.
+ * It runs a little into the screen's side margins, to be as large as possible.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SkyScreen(sky: SkySnapshot?, fix: GpsFix?, onBack: () -> Unit) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.night_sky)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (sky == null) {
-                Text(stringResource(if (fix == null) R.string.sky_needs_position else R.string.waiting_for_fix))
-                return@Column
-            }
-            val compass = rememberCompassState()
-            val declination = rememberDeclination(fix)
-            val heading = compass.reading?.let { Heading.normalize(it.magneticHeading + (declination ?: 0.0)) }
-            var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
-            val selected = sky.tappable.firstOrNull { it.key == selectedKey }
-            val southern = (fix?.latitude ?: 0.0) < 0
+fun SkySection(sky: SkySnapshot?, heading: Double?, southern: Boolean, red: Boolean, onRed: (Boolean) -> Unit) {
+    if (sky == null) {
+        Text(stringResource(R.string.sky_needs_position), style = MaterialTheme.typography.bodyMedium)
+        return
+    }
+    var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val selected = sky.tappable.firstOrNull { it.key == selectedKey }
+    Box(Modifier.bleed(12.dp)) {
+        SkyDome(sky, heading ?: 0.0, selected, southern, onTap = { selectedKey = it?.key })
+    }
+    Text(
+        stringResource(if (heading == null) R.string.sky_north_up else R.string.sky_tap_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        FilterChip(
+            selected = red,
+            onClick = { onRed(!red) },
+            label = { Text(stringResource(R.string.red_light)) },
+            leadingIcon = if (red) {
+                { Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) }
+            } else {
+                null
+            },
+        )
+    }
+    selected?.let { SkyDetails(it) }
+}
 
-            SkyDome(sky, heading ?: 0.0, selected, southern, onTap = { selectedKey = it?.key })
-            Text(
-                stringResource(if (heading == null) R.string.sky_north_up else R.string.sky_tap_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
-            selected?.let { Column(Modifier.padding(horizontal = 8.dp)) { SkyDetails(it) } }
+/** Lets content spread [amount] beyond its parent's padding on both sides. */
+private fun Modifier.bleed(amount: Dp) = layout { measurable, constraints ->
+    val extra = amount.roundToPx()
+    val placeable = measurable.measure(constraints.offset(horizontal = 2 * extra))
+    layout(placeable.width - 2 * extra, placeable.height) { placeable.place(-extra, 0) }
+}
+
+/** When it's fully dark tonight, the Moon, and the planets up now. */
+@Composable
+fun TonightCard(sky: SkySnapshot) {
+    val time = rememberTimeFormatter()
+    InfoCard(stringResource(R.string.tonight)) {
+        val d = sky.darkness
+        val darkness = when {
+            d.darkNow && d.end != null -> stringResource(R.string.dark_until, d.end.format(time))
+            d.darkNow -> stringResource(R.string.dark_all_night)
+            d.start != null && d.end != null -> stringResource(R.string.time_range, d.start.format(time), d.end.format(time))
+            d.start != null -> stringResource(R.string.dark_from, d.start.format(time))
+            else -> stringResource(R.string.no_darkness)
         }
+        LabeledRow(stringResource(R.string.full_darkness), darkness)
+        val moon = sky.moonInfo
+        LabeledRow(
+            stringResource(R.string.moon),
+            stringResource(moon.phase.label()) + " · " + String.format(Locale.getDefault(), "%.0f %%", moon.illumination * 100),
+        )
+        // In time order, next first.
+        listOfNotNull(
+            sky.nextMoonrise?.let { R.string.moonrise to it },
+            sky.nextMoonset?.let { R.string.moonset to it },
+        ).sortedBy { it.second }.forEach { (label, at) ->
+            val where = if (label == R.string.moonrise) sky.nextMoonriseAzimuth?.let { " · " + Format.heading(it) } else null
+            LabeledRow(stringResource(label), at.format(time) + (where ?: ""))
+        }
+        val up = sky.planets.filter { it.position.altitude > 0 }.sortedBy { it.magnitude }
+        LabeledRow(
+            stringResource(R.string.planets_up),
+            if (up.isEmpty()) stringResource(R.string.none) else up.map { stringResource(it.planet.planet.label()) }.joinToString(", "),
+        )
     }
 }
 
@@ -286,6 +314,18 @@ private fun SkyDome(
                 place(sky.moon.position), 7.dp.toPx() * sizeBoost, sky.moon.illumination, sky.moon.waxing != southern,
                 darkColor = Color(0xFF3A3F55), litColor = Color(0xFFF4EBC8), outline = Color(0x66F4EBC8),
             )
+        } else {
+            // Down: a dimmer moon just outside the horizon, where it will rise.
+            sky.nextMoonriseAzimuth?.let { az ->
+                val dir = place(Horizontal(az, 0.0)) - domeCentre
+                val at = domeCentre + dir * ((scale + 7.5.dp.toPx()) / scale)
+                val m = 8.dp.toPx()
+                drawMoonPhase(
+                    Offset(at.x.coerceIn(m, size.width - m), at.y.coerceIn(m, size.height - m)),
+                    5.5.dp.toPx(), sky.moon.illumination, sky.moon.waxing != southern,
+                    darkColor = Color(0xFF2A2E40), litColor = Color(0xB3F4EBC8), outline = Color(0x55F4EBC8),
+                )
+            }
         }
         if (sky.sun.position.altitude > -0.5) drawCircle(Color(0xFFFFD54F), 8.dp.toPx() * sizeBoost, place(sky.sun.position))
 
@@ -310,7 +350,7 @@ private fun SkyDome(
         // Cardinal points just outside the horizon; zoomed in, they wait at the edge of the view.
         for (az in listOf(0.0, 90.0, 180.0, 270.0)) {
             val onHorizon = place(Horizontal(az, 0.0))
-            val out = (onHorizon - domeCentre) * ((scale + margin * 0.55f) / scale)
+            val out = (onHorizon - domeCentre) * ((scale + margin * 0.7f) / scale)
             val at = domeCentre + out
             val m = margin * 0.6f
             drawLabel(
