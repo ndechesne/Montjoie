@@ -6,7 +6,7 @@ Montjoie puts the outdoor data you check most on one clean screen: where you are
 which way you're facing, how fast you're going, and what the sun and moon are doing.
 No ads, no account, no tracking, and it works fully offline, in the mountains or at sea.
 
-<p><img src="docs/demo.gif" width="300" alt="Animated demo: position and altitude, the compass with the sun and moon, the saved spot, speed, sun and moon, then switching the language to French"></p>
+<p><img src="docs/demo.gif" width="300" alt="Animated demo: position and altitude, the compass with the sun, moon and nearby summits, the saved spot, speed, sun and moon, then switching the language to French"></p>
 
 ## Features
 
@@ -39,7 +39,7 @@ No ads, no account, no tracking, and it works fully offline, in the mountains or
 
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="160" alt="Position and altitude">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="160" alt="Compass showing the sun, the moon and the saved spot">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="160" alt="Compass showing the sun, the moon, the nearby summits and the saved spot">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="160" alt="Saved spot and speed">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="160" alt="Sun and moon">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="160" alt="Settings">
