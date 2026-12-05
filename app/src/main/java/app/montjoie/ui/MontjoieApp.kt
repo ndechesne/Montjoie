@@ -28,6 +28,7 @@ fun MontjoieApp(vm: MainViewModel = viewModel()) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val savedSpot by vm.savedSpot.collectAsStateWithLifecycle()
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showSky by rememberSaveable { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -59,6 +60,10 @@ fun MontjoieApp(vm: MainViewModel = viewModel()) {
             onKeepScreenOnChange = vm::setKeepScreenOn,
             onBack = { showSettings = false },
         )
+    } else if (showSky) {
+        BackHandler { showSky = false }
+        val sky by vm.sky.collectAsStateWithLifecycle()
+        SkyScreen(sky = sky, fix = state.location?.fix, onBack = { showSky = false })
     } else {
         DashboardScreen(
             state = state,
@@ -68,6 +73,7 @@ fun MontjoieApp(vm: MainViewModel = viewModel()) {
             onClearSpot = vm::clearSpot,
             onShowSummits = vm::setShowSummits,
             onOpenSettings = { showSettings = true },
+            onOpenSky = { showSky = true },
             onRequestPermission = { permissionLauncher.launch(LOCATION_PERMISSIONS) },
         )
     }

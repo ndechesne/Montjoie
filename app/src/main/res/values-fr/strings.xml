@@ -147,4 +147,18 @@
     <string name="report_issue">Signaler un problème</string>
     <string name="close">Fermer</string>
     <string name="about_body">GPS, altitude, boussole, vitesse, soleil et lune. Sans pub, hors ligne, privé.</string>
+    <string name="night_sky">Ciel nocturne</string>
+    <string name="sky_tap_hint">Touchez une étoile ou une planète pour la nommer. Pincez pour zoomer, touchez deux fois pour voir tout le ciel. La carte tourne avec la boussole.</string>
+    <string name="sky_north_up">Nord en haut : pas de boussole</string>
+    <string name="sky_needs_position">La carte du ciel a besoin de votre position.</string>
+    <string name="sky_star_number">Étoile HR %1$d</string>
+    <string name="sky_constellation">Constellation</string>
+    <string name="sky_magnitude">Magnitude</string>
+    <string name="sky_distance">Distance</string>
+    <string name="sky_distance_au">%1$s ua</string>
+    <string name="planet_mercury">Mercure</string>
+    <string name="planet_venus">Vénus</string>
+    <string name="planet_mars">Mars</string>
+    <string name="planet_jupiter">Jupiter</string>
+    <string name="planet_saturn">Saturne</string>
 </resources>

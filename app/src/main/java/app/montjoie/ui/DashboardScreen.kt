@@ -87,6 +87,7 @@ fun DashboardScreen(
     onClearSpot: () -> Unit,
     onShowSummits: (Boolean) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenSky: () -> Unit,
     onRequestPermission: () -> Unit,
 ) {
     val tick by rememberTick()
@@ -95,6 +96,9 @@ fun DashboardScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
+                    IconButton(onClick = onOpenSky) {
+                        Icon(NightSkyIcon, contentDescription = stringResource(R.string.night_sky))
+                    }
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings))
                     }
@@ -271,7 +275,7 @@ private fun roseSky(astro: AstroSnapshot): RoseSky {
 
 /** Magnetic declination at [fix], or null without a fix. Recomputed only when we move ~10 km. */
 @Composable
-private fun rememberDeclination(fix: GpsFix?): Double? {
+internal fun rememberDeclination(fix: GpsFix?): Double? {
     val latKey = fix?.let { Math.round(it.latitude * 10) }
     val lonKey = fix?.let { Math.round(it.longitude * 10) }
     return remember(latKey, lonKey) {
@@ -583,7 +587,7 @@ private fun MoonCard(moon: MoonInfo, southernHemisphere: Boolean, tick: Tick) {
 }
 
 @Composable
-private fun skyPosition(azimuth: Double, altitude: Double): String {
+internal fun skyPosition(azimuth: Double, altitude: Double): String {
     val base = stringResource(
         R.string.sky_position,
         Format.compass(azimuth),

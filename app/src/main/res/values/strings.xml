@@ -146,4 +146,18 @@
     <string name="report_issue">Report an issue</string>
     <string name="close">Close</string>
     <string name="about_body">Ad-free GPS, altitude, compass, speed, sun &amp; moon times. Offline, no tracking.</string>
+    <string name="night_sky">Night sky</string>
+    <string name="sky_tap_hint">Tap a star or planet to name it. Pinch to zoom, double-tap to see the whole sky. The map turns with the compass.</string>
+    <string name="sky_north_up">North at the top: no compass</string>
+    <string name="sky_needs_position">The sky map needs your position.</string>
+    <string name="sky_star_number">Star HR %1$d</string>
+    <string name="sky_constellation">Constellation</string>
+    <string name="sky_magnitude">Magnitude</string>
+    <string name="sky_distance">Distance</string>
+    <string name="sky_distance_au">%1$s au</string>
+    <string name="planet_mercury">Mercury</string>
+    <string name="planet_venus">Venus</string>
+    <string name="planet_mars">Mars</string>
+    <string name="planet_jupiter">Jupiter</string>
+    <string name="planet_saturn">Saturn</string>
 </resources>

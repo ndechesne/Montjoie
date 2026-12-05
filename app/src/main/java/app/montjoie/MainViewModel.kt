@@ -19,8 +19,13 @@ import app.montjoie.nav.SavedSpotRepository
 import app.montjoie.nav.SeenPeak
 import app.montjoie.nav.Summits
 import app.montjoie.settings.AppSettings
+import app.montjoie.sky.SkyCatalog
+import app.montjoie.sky.SkyData
+import app.montjoie.sky.SkySnapshot
+import app.montjoie.sky.SkyView
 import app.montjoie.settings.SettingsRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -98,6 +103,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         combine(peaks, summitPosition) { all, pos ->
             pos?.let { (lat, lon, alt) -> Summits.around(all, lat, lon, alt) } ?: emptyList()
         }.flowOn(Dispatchers.Default)
+
+    /** The bundled star catalogue (assets/sky), read once in the background when first needed. */
+    private val skyData by lazy {
+        viewModelScope.async(Dispatchers.IO) {
+            fun lines(name: String) = app.assets.open("sky/$name").bufferedReader().readLines().asSequence()
+            SkyData(SkyCatalog.stars(lines("stars.tsv")), SkyCatalog.constellations(lines("constellations.tsv")), SkyCatalog.lines(lines("lines.tsv")))
+        }
+    }
+
+    /** The night sky clock: emits now, then every 30 s (the sky turns 1° in 4 minutes). */
+    private val skyTicker: Flow<java.time.Instant> = flow {
+        while (true) {
+            emit(AppClock.skyInstant())
+            delay(30_000)
+        }
+    }
+
+    /** The sky for the current position, computed only while the night sky screen is shown. */
+    val sky: StateFlow<SkySnapshot?> =
+        combine(astroPosition, skyTicker) { pos, now -> pos?.let { (lat, lon) -> SkyView.snapshot(skyData.await(), lat, lon, now) } }
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val uiState: StateFlow<UiState> =
         combine(permission, location, astro, summits.onStart { emit(emptyList()) }) { p, l, a, s -> UiState(p, l, a, s) }

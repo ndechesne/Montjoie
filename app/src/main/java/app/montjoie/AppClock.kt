@@ -10,4 +10,7 @@ object AppClock {
     fun millis(): Long = System.currentTimeMillis() + DemoMode.clockOffsetMillis
     fun instant(): Instant = Instant.ofEpochMilli(millis())
     fun zoned(): ZonedDateTime = ZonedDateTime.ofInstant(instant(), ZoneId.systemDefault())
+
+    /** The time shown on the night sky: real time, or a night-time demo clock in demo mode. */
+    fun skyInstant(): Instant = Instant.ofEpochMilli(System.currentTimeMillis() + DemoMode.skyClockOffsetMillis)
 }

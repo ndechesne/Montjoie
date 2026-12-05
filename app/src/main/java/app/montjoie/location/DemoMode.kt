@@ -21,7 +21,8 @@ object DemoMode {
     var enabled = false
         set(value) {
             field = value && BuildConfig.DEBUG
-            clockOffsetMillis = if (field) demoClockOffset() else 0
+            clockOffsetMillis = if (field) demoClockOffset(14, 30) else 0
+            skyClockOffsetMillis = if (field) demoClockOffset(22, 30) else 0
         }
 
     /**
@@ -32,8 +33,13 @@ object DemoMode {
     var clockOffsetMillis = 0L
         private set
 
-    private fun demoClockOffset(): Long {
-        val start = LocalDate.now().atTime(14, 30).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    /** The night sky's demo clock starts at 22:30 today, so its screenshots show the stars. */
+    @Volatile
+    var skyClockOffsetMillis = 0L
+        private set
+
+    private fun demoClockOffset(hour: Int, minute: Int): Long {
+        val start = LocalDate.now().atTime(hour, minute).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         return start - System.currentTimeMillis()
     }
 

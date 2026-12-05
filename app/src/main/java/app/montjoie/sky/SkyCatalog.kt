@@ -7,6 +7,8 @@ data class Star(
     val magnitude: Double,
     /** B–V colour index (negative: bluish, above ~1: orange to red), null when unknown. */
     val colorIndex: Double?,
+    /** Constellation abbreviation (e.g. "Ori"), known for named stars only. */
+    val constellation: String,
     /** IAU name and its French spelling (empty when the star has no proper name). */
     val name: String,
     val frenchName: String,
@@ -37,6 +39,7 @@ object SkyCatalog {
             j2000 = Equatorial(f[1].toDoubleOrNull() ?: return@mapNotNull null, f[2].toDoubleOrNull() ?: return@mapNotNull null),
             magnitude = f[3].toDoubleOrNull() ?: return@mapNotNull null,
             colorIndex = f[4].toDoubleOrNull(),
+            constellation = f[5],
             name = f[6],
             frenchName = f[7],
         )
