@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import app.montjoie.R
@@ -316,7 +317,10 @@ private fun CompassCard(
                 style = MaterialTheme.typography.displaySmall.merge(TabularNumbers),
             )
         }
-        val summits = if (settings.showSummits) allSummits else emptyList()
+        // The layout depends only on the setting, not on what's ahead, so the card keeps its size
+        // while turning: room for the summit band around the rose and for the name below.
+        val summitsOn = settings.showSummits && allSummits.isNotEmpty()
+        val summits = if (summitsOn) allSummits else emptyList()
         var zoom by rememberSaveable { mutableIntStateOf(Summits.DEFAULT_ZOOM) }
         val shown = remember(summits, zoom) { Summits.thin(summits, Summits.ZOOM_SECTORS_DEG[zoom]) }
         val ahead = Summits.facing(summits, heading)
@@ -324,9 +328,9 @@ private fun CompassCard(
             CompassRose(
                 heading.toFloat(),
                 Modifier
-                    .size(if (summits.isEmpty()) 260.dp else 284.dp)
+                    .size(if (summitsOn) 284.dp else 260.dp)
                     .pinchSteps { step -> zoom = (zoom + step).coerceIn(Summits.ZOOM_SECTORS_DEG.indices) },
-                spotBearing?.toFloat(), sky, shown, ahead,
+                spotBearing?.toFloat(), sky, shown, ahead, summitBand = summitsOn,
             )
         }
         // Only offered where there are summits around (the bundled list covers the Alps).
@@ -344,25 +348,33 @@ private fun CompassCard(
                 )
             }
         }
-        ahead?.let { ahead ->
+        if (summitsOn) {
+            // Two single lines, blank when no summit is ahead.
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text(
                     buildAnnotatedString {
-                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) { append("$SUMMIT ") }
-                        append(ahead.peak.name)
+                        if (ahead != null) {
+                            withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) { append("$SUMMIT ") }
+                            append(ahead.peak.name)
+                        }
                     },
                     style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text(
-                    stringResource(
-                        R.string.summit_details,
-                        Format.altitude(ahead.peak.elevationM.toDouble(), settings.units),
-                        Format.distance(ahead.distanceM, settings.units, settings.speedUnit),
-                    ),
+                    ahead?.let {
+                        stringResource(
+                            R.string.summit_details,
+                            Format.altitude(it.peak.elevationM.toDouble(), settings.units),
+                            Format.distance(it.distanceM, settings.units, settings.speedUnit),
+                        )
+                    } ?: "",
                     style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
                 )
             }
         }

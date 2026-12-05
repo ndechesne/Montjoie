@@ -52,7 +52,8 @@ data class RoseSky(
  * Labels stay upright for readability. [marker], when set, is a direction (same reference as
  * [heading]) drawn as a line from the centre ending in a dot, e.g. towards a saved spot.
  * [summits] stand on the outside of the ring like a horizon; the higher a summit looks, the
- * bigger its triangle. [facing], the summit ahead, is highlighted.
+ * bigger its triangle. [facing], the summit ahead, is highlighted. [summitBand] keeps room for
+ * them outside the ring (with the pointer above), whether or not there are any to draw.
  */
 @Composable
 fun CompassRose(
@@ -62,6 +63,7 @@ fun CompassRose(
     sky: RoseSky? = null,
     summits: List<SeenPeak> = emptyList(),
     facing: SeenPeak? = null,
+    summitBand: Boolean = summits.isNotEmpty(),
 ) {
     val markerColor = MaterialTheme.colorScheme.primary
     val ink = MaterialTheme.colorScheme.onSurface
@@ -74,7 +76,7 @@ fun CompassRose(
 
     Canvas(modifier = modifier) {
         // Room outside the ring for the summits, and above them for the pointer.
-        val margin = (if (summits.isEmpty() && facing == null) 14 else 28).dp.toPx()
+        val margin = (if (summitBand) 28 else 14).dp.toPx()
         val r = min(size.width, size.height) / 2f - margin
         val c = Offset(size.width / 2f, size.height / 2f)
 
