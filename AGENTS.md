@@ -19,10 +19,15 @@ adds the rules that are easy to miss.
 
 ## Translations and store texts
 - The app is described in four places that must stay in step: the README, the store
-  descriptions (`fastlane/metadata/android/<locale>/`), the GitHub Pages home page
-  (`docs/index.html`, short English and French tagline, the demo GIFs and a download link) and,
-  for anything stored or shared, the privacy policy. When a feature is added or a file in `docs/`
-  is renamed (such as the demo GIFs), update all of them in the same change.
+  descriptions (`fastlane/metadata/android/<locale>/`), the GitHub Pages home pages and, for
+  anything stored or shared, the privacy policy (`docs/privacy.html`). When a feature is added
+  or a file in `docs/` is renamed (such as the demo GIFs), update all of them in the same change.
+- The home pages are `docs/index.html` (English) and `docs/fr/index.html` (French), switched by
+  the flags at the top, with `docs/style.css`. Each carries the README's intro, features,
+  "Private and offline by design" and "Why Montjoie" sections, in its language, the demo GIFs
+  and the credits. The feature graphic and screenshots load from `main` on
+  raw.githubusercontent.com (each page its locale's), so regenerating them updates the pages.
+  There is no download link: the app is meant to be installed from the store.
 - Every user-facing string exists in `res/values/` and `res/values-fr/`. Check both files have
   the same keys before building.
 - French typography uses a no-break space (U+00A0) before `:` `;` `?` `!` in store texts and

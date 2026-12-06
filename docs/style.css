@@ -1,0 +1,37 @@
+/* The home pages (index.html, fr/index.html). The privacy policy keeps its own styles. */
+:root { --bg: #ffffff; --fg: #1d2b22; --muted: #4f6155; --accent: #2f4f3a; --line: rgba(79, 97, 85, .25); }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #15201a; --fg: #e3ece5; --muted: #a9bbae; --accent: #a1d39a; --line: rgba(169, 187, 174, .25); }
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 17px/1.6 system-ui, sans-serif; margin: 0; padding: 0 16px; }
+main { max-width: 760px; margin: 0 auto 48px; }
+h1, h2 { color: var(--accent); line-height: 1.25; }
+h2 { margin-top: 2.2em; }
+a { color: var(--accent); }
+img { max-width: 100%; height: auto; }
+.muted { color: var(--muted); }
+
+/* Language switch, top right. */
+.lang { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 0; }
+.lang a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line);
+  border-radius: 999px; text-decoration: none; color: var(--fg); font-size: 15px; }
+.lang a[aria-current] { border-color: var(--accent); font-weight: 600; }
+.lang svg { width: 22px; height: 15px; border-radius: 2px; box-shadow: 0 0 0 1px var(--line); }
+
+h1 { margin: 8px 0 16px; }
+.banner { display: block; width: 100%; border-radius: 12px; }
+.lead { font-size: 19px; }
+
+.demo { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 24px 0; }
+.demo img { width: 300px; border-radius: 12px; }
+
+.features { padding-left: 1.1em; }
+.features li { margin: .5em 0; }
+
+/* Screenshots scroll sideways inside their strip, never the page. */
+.shots { display: flex; gap: 12px; overflow-x: auto; padding: 4px 0 12px; scroll-snap-type: x proximity; }
+.shots img { flex: 0 0 auto; width: 170px; border-radius: 10px; scroll-snap-align: start; box-shadow: 0 0 0 1px var(--line); }
+
+footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 16px; font-size: 15px; }
+footer ul { padding-left: 1.1em; }

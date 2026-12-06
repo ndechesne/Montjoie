@@ -4,34 +4,95 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Montjoie</title>
-<style>
-  :root { --bg: #ffffff; --fg: #1d2b22; --muted: #4f6155; --accent: #2f4f3a; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #15201a; --fg: #e3ece5; --muted: #a9bbae; --accent: #a1d39a; } }
-  body { background: var(--bg); color: var(--fg); font: 17px/1.6 system-ui, sans-serif; margin: 0; padding: 0 16px; }
-  main { max-width: 720px; margin: 40px auto; }
-  h1 { color: var(--accent); }
-  .muted { color: var(--muted); }
-  a { color: var(--accent); }
-  .demo { display: flex; flex-wrap: wrap; gap: 16px; }
-  .demo img { width: 300px; max-width: 100%; height: auto; }
-</style>
+<meta name="description" content="Ad-free, offline outdoor app for Android: GPS position, altitude, compass with the summits around you, speed, sun and moon times and a night sky map. No tracking.">
+<link rel="alternate" hreflang="en" href="https://ndechesne.github.io/Montjoie/">
+<link rel="alternate" hreflang="fr" href="https://ndechesne.github.io/Montjoie/fr/">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <h1>Montjoie</h1>
-  <p>Ad-free GPS, altitude, compass with the summits around you, speed, sun &amp; moon times and a
-    night sky map. Offline, no tracking.</p>
-  <p lang="fr" class="muted">GPS, altitude, boussole avec les sommets alentour, vitesse, soleil et
-    lune, carte du ciel. Sans pub, hors ligne, privé.</p>
+  <nav class="lang" aria-label="Language">
+    <a href="./" hreflang="en" lang="en" aria-current="page"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="uk-s"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="uk-t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#uk-s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uk-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>English</a>
+    <a href="fr/" hreflang="fr" lang="fr"><svg viewBox="0 0 3 2" aria-hidden="true"><path fill="#002654" d="M0,0h1v2h-1z"/><path fill="#fff" d="M1,0h1v2h-1z"/><path fill="#CE1126" d="M2,0h1v2h-1z"/></svg>Français</a>
+  </nav>
+
+  <h1><img class="banner" src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/en-US/images/featureGraphic.png" width="1024" height="500" alt="Montjoie: GPS, altitude, compass, speed, sun &amp; moon times, night sky map. Offline. No ads. No tracking."></h1>
+  <p class="lead">Montjoie puts the outdoor data you check most on one clean screen: where you are, how
+    high, which way you're facing, how fast you're going, and what the sun and moon are doing. No ads,
+    no account, no tracking, and it works fully offline, in the mountains or at sea.</p>
+
   <div class="demo">
-    <img src="demo-day.gif" width="300" alt="Day mode: position and altitude, the compass with the sun, moon and nearby summits, the saved spot, speed, sun and moon">
-    <img src="demo-night.gif" width="300" alt="Night mode: the sky map with the Milky Way, the pointing view naming a star, then red light">
+    <img src="demo-day.gif" width="300" height="587" alt="Day mode: position and altitude, the compass with the sun, moon and nearby summits, the saved spot, speed, sun and moon">
+    <img src="demo-night.gif" width="300" height="587" alt="Night mode: the sky map with the Milky Way, the pointing view naming a star, then red light">
   </div>
-  <ul>
-    <li><a href="https://github.com/ndechesne/Montjoie/releases/latest">Download the latest version / Télécharger la dernière version</a></li>
-    <li><a href="privacy.html">Privacy policy / Politique de confidentialité</a></li>
-    <li><a href="https://github.com/ndechesne/Montjoie">Source code</a></li>
+
+  <h2>Features</h2>
+  <ul class="features">
+    <li><strong>Position</strong>: GPS coordinates in decimal degrees, degrees and decimal minutes, or
+      degrees, minutes and seconds, or the UTM and MGRS grids printed on hiking maps, with accuracy,
+      satellites in use and the age of the last fix. Copy your coordinates, share them with an
+      OpenStreetMap link, or open them in your map app.</li>
+    <li><strong>Altitude</strong>: above mean sea level when your phone provides it, with vertical
+      accuracy; clearly labelled when only raw GPS height is available.</li>
+    <li><strong>Compass</strong>: a compass rose and heading (e.g. "NE 47°"), corrected to true north for
+      the local magnetic declination. Shows where the sun and moon are, and where they rise and set
+      today. Works with the phone flat or upright, and tells you when it needs calibrating.</li>
+    <li><strong>Summits</strong>: the summits around you appear on the compass, anywhere in the world.
+      Point the phone at a mountain to see its name, elevation and distance. Pinch the compass to show
+      more or fewer, or hide them.</li>
+    <li><strong>Find your way back</strong>: save a spot (your car, tent or mooring) with one tap, then
+      follow the arrow: distance, direction and height difference back to it. The spot is also marked
+      on the compass, and you can open it in your map app.</li>
+    <li><strong>Speed</strong>: ground speed and course over ground, in km/h, mph or knots.</li>
+    <li><strong>Sun</strong>: sunrise, sunset, first and last light, solar noon, day length, a countdown
+      to the next sunrise or sunset, and where the sun is in the sky. Handles midnight sun and polar
+      night.</li>
+    <li><strong>Moon</strong>: the current phase, drawn as you see it (mirrored in the southern
+      hemisphere), illumination, age, moonrise, moonset, where it is in the sky, and the next full and
+      new moon.</li>
+    <li><strong>Night sky</strong>: a night mode with a map of the sky above you (stars, constellations,
+      the Milky Way, planets and the moon) that turns with the compass. Tap a star or planet to name it,
+      pinch to zoom in on fainter stars. Raise the phone towards the sky and it shows the sky behind it,
+      full screen, and names what you aim at. A <em>Tonight</em> card says when the sky is fully dark,
+      when the moon rises and sets, and which planets are up. Dim red to keep your night vision, or in
+      natural colours.</li>
+    <li><strong>Settings</strong>: metric (default) or imperial units, speed unit, coordinate format,
+      language (English or French), and keeping the screen on while the app is open.</li>
   </ul>
+
+  <h2>Screenshots</h2>
+  <div class="shots">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="170" height="332" alt="Position and altitude">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="170" height="332" alt="Compass showing the sun, the moon, the nearby summits and the saved spot">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="170" height="332" alt="Saved spot and speed">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="170" height="332" alt="Sun and moon">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="170" height="332" alt="Settings">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="170" height="332" alt="Night mode: the sky map with tonight's darkness, moon and planets">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="170" height="332" alt="Pointing view naming Betelgeuse in Orion">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" width="170" height="332" alt="Night mode in red light">
+  </div>
+
+  <h2>Private and offline by design</h2>
+  <p>Montjoie doesn't even request internet access. Your location is used only on your phone to compute
+    what you see, and is never collected or shared. The only position it keeps is a spot you choose to
+    save, which stays on your phone (it's even left out of Android cloud backups). Sun, moon and star
+    positions are calculated on the device, and the app doesn't need Google Play Services, so it also
+    works on de-Googled phones. See the <a href="privacy.html">privacy policy</a>.</p>
+
+  <h2>Why "Montjoie"?</h2>
+  <p>A <em>montjoie</em> is an old French name for a cairn, the pile of stones walkers build to mark the
+    trail. Like a cairn, this app is here to always help you find your way.</p>
+
+  <footer class="muted">
+    <ul>
+      <li><a href="privacy.html">Privacy policy</a></li>
+      <li><a href="https://github.com/ndechesne/Montjoie">Source code</a>, free and open source under the
+        Apache License 2.0</li>
+    </ul>
+    <p>Summit data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors
+      (ODbL). Stars from the Yale Bright Star Catalogue (NASA HEASARC), with names from the IAU Catalog
+      of Star Names. Constellations © 2015 Olaf Frohn, from d3-celestial (BSD 3-Clause).</p>
+  </footer>
 </main>
 </body>
 </html>

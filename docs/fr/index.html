@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montjoie</title>
+<meta name="description" content="Application de plein air pour Android, sans publicité et hors ligne : position GPS, altitude, boussole avec les sommets alentour, vitesse, soleil et lune, carte du ciel. Sans pistage.">
+<link rel="alternate" hreflang="en" href="https://ndechesne.github.io/Montjoie/">
+<link rel="alternate" hreflang="fr" href="https://ndechesne.github.io/Montjoie/fr/">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+  <nav class="lang" aria-label="Langue">
+    <a href="../" hreflang="en" lang="en"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="uk-s"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="uk-t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#uk-s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uk-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>English</a>
+    <a href="./" hreflang="fr" lang="fr" aria-current="page"><svg viewBox="0 0 3 2" aria-hidden="true"><path fill="#002654" d="M0,0h1v2h-1z"/><path fill="#fff" d="M1,0h1v2h-1z"/><path fill="#CE1126" d="M2,0h1v2h-1z"/></svg>Français</a>
+  </nav>
+
+  <h1><img class="banner" src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/fr-FR/images/featureGraphic.png" width="1024" height="500" alt="Montjoie : GPS, altitude, boussole, vitesse, soleil, lune et carte du ciel. Hors ligne. Sans pub. Sans pistage."></h1>
+  <p class="lead">Montjoie réunit sur un seul écran épuré les données que vous consultez le plus en
+    extérieur&nbsp;: où vous êtes, à quelle altitude, dans quelle direction vous regardez, à quelle
+    vitesse vous avancez, et ce que font le soleil et la lune. Sans publicité, sans compte, sans pistage,
+    et entièrement hors ligne, en montagne comme en mer.</p>
+
+  <div class="demo">
+    <img src="../demo-day.gif" width="300" height="587" alt="Mode jour : position et altitude, la boussole avec le soleil, la lune et les sommets alentour, le point enregistré, la vitesse, le soleil et la lune">
+    <img src="../demo-night.gif" width="300" height="587" alt="Mode nuit : la carte du ciel avec la Voie lactée, la vue pointée qui nomme une étoile, puis la lumière rouge">
+  </div>
+
+  <h2>Fonctionnalités</h2>
+  <ul class="features">
+    <li><strong>Position</strong>&nbsp;: coordonnées GPS en degrés décimaux, en degrés et minutes
+      décimales, ou en degrés, minutes et secondes, ou dans les grilles UTM et MGRS imprimées sur les
+      cartes de randonnée, avec la précision, les satellites utilisés et l'ancienneté de la dernière
+      position. Copiez vos coordonnées, partagez-les avec un lien OpenStreetMap ou ouvrez-les dans votre
+      application de cartes.</li>
+    <li><strong>Altitude</strong>&nbsp;: au-dessus du niveau moyen de la mer lorsque votre téléphone la
+      fournit, avec la précision verticale&nbsp;; indiquée clairement lorsque seule la hauteur GPS brute
+      est disponible.</li>
+    <li><strong>Boussole</strong>&nbsp;: rose des vents et cap (par exemple «&nbsp;NE 47°&nbsp;»),
+      corrigé vers le nord géographique selon la déclinaison magnétique locale. Montre où sont le soleil
+      et la lune, et où ils se lèvent et se couchent aujourd'hui. Fonctionne téléphone à plat ou à la
+      verticale, et vous prévient quand elle doit être étalonnée.</li>
+    <li><strong>Sommets</strong>&nbsp;: les sommets autour de vous apparaissent sur la boussole, partout
+      dans le monde. Pointez le téléphone vers une montagne pour voir son nom, son altitude et sa
+      distance. Pincez la boussole pour en afficher plus ou moins, ou masquez-les.</li>
+    <li><strong>Retrouver son chemin</strong>&nbsp;: enregistrez un point (votre voiture, votre tente, un
+      mouillage) d'un seul geste, puis suivez la flèche&nbsp;: distance, direction et dénivelé pour y
+      revenir. Le point est aussi indiqué sur la boussole, et vous pouvez l'ouvrir dans votre application
+      de cartes.</li>
+    <li><strong>Vitesse</strong>&nbsp;: vitesse sur le fond et cap suivi, en km/h, mph ou nœuds.</li>
+    <li><strong>Soleil</strong>&nbsp;: lever, coucher, premières et dernières lueurs, midi solaire, durée
+      du jour, compte à rebours jusqu'au prochain lever ou coucher, et position du soleil dans le ciel.
+      Gère le soleil de minuit et la nuit polaire.</li>
+    <li><strong>Lune</strong>&nbsp;: phase actuelle, dessinée telle que vous la voyez (inversée dans
+      l'hémisphère sud), illumination, âge, lever, coucher, position dans le ciel, et prochaines pleine
+      lune et nouvelle lune.</li>
+    <li><strong>Ciel nocturne</strong>&nbsp;: un mode nuit avec la carte du ciel au-dessus de vous
+      (étoiles, constellations, Voie lactée, planètes et lune) qui tourne avec la boussole. Touchez une
+      étoile ou une planète pour la nommer, pincez pour zoomer sur les étoiles plus faibles. Levez le
+      téléphone vers le ciel&nbsp;: il montre le ciel derrière lui, en plein écran, et nomme ce que vous
+      visez. La carte <em>Cette nuit</em> indique quand le ciel est complètement noir, quand la lune se
+      lève et se couche, et quelles planètes sont visibles. En rouge tamisé pour préserver votre vision
+      nocturne, ou en couleurs naturelles.</li>
+    <li><strong>Paramètres</strong>&nbsp;: unités métriques (par défaut) ou impériales, unité de vitesse,
+      format des coordonnées, langue (français ou anglais), et écran allumé tant que l'application est
+      ouverte.</li>
+  </ul>
+
+  <h2>Captures d'écran</h2>
+  <div class="shots">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/fr-FR/images/phoneScreenshots/1.png" width="170" height="332" alt="Position et altitude">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/fr-FR/images/phoneScreenshots/2.png" width="170" height="332" alt="Boussole avec le soleil, la lune, les sommets alentour et le point enregistré">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/fr-FR/images/phoneScreenshots/3.png" width="170" height="332" alt="Point enregistré et vitesse">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/fr-FR/images/phoneScreenshots/4.png" width="170" height="332" alt="Soleil et lune">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/fr-FR/images/phoneScreenshots/5.png" width="170" height="332" alt="Paramètres">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/fr-FR/images/phoneScreenshots/6.png" width="170" height="332" alt="Mode nuit : la carte du ciel avec la nuit noire, la lune et les planètes de cette nuit">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/fr-FR/images/phoneScreenshots/7.png" width="170" height="332" alt="Vue pointée nommant Bételgeuse dans Orion">
+    <img src="https://raw.githubusercontent.com/ndechesne/Montjoie/main/fastlane/metadata/android/fr-FR/images/phoneScreenshots/8.png" width="170" height="332" alt="Mode nuit en lumière rouge">
+  </div>
+
+  <h2>Privée et hors ligne par conception</h2>
+  <p>Montjoie ne demande même pas l'accès à Internet. Votre position sert uniquement, sur votre
+    téléphone, à calculer ce que vous voyez&nbsp;; elle n'est jamais collectée ni partagée. La seule
+    position que Montjoie conserve est un point que vous choisissez d'enregistrer, et il reste sur votre
+    téléphone (il est même exclu des sauvegardes Android dans le cloud). Les positions du soleil, de la
+    lune et des étoiles sont calculées sur l'appareil, et l'application n'a pas besoin des services Google
+    Play, elle fonctionne donc aussi sur les téléphones sans Google. Voir la
+    <a href="../privacy.html#fr">politique de confidentialité</a>.</p>
+
+  <h2>Pourquoi «&nbsp;Montjoie&nbsp;»&nbsp;?</h2>
+  <p>Une <em>montjoie</em> est un ancien nom français pour un cairn, ce tas de pierres que les marcheurs
+    élèvent pour baliser le sentier. Comme un cairn, cette application est là pour toujours vous aider à
+    trouver votre chemin.</p>
+
+  <footer class="muted">
+    <ul>
+      <li><a href="../privacy.html#fr">Politique de confidentialité</a></li>
+      <li><a href="https://github.com/ndechesne/Montjoie">Code source</a>, logiciel libre et open source
+        sous licence Apache 2.0</li>
+    </ul>
+    <p>Données des sommets © les contributeurs d'<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
+      (ODbL). Étoiles du Yale Bright Star Catalogue (NASA HEASARC), avec les noms du catalogue des noms
+      d'étoiles de l'UAI. Constellations © 2015 Olaf Frohn, d'après d3-celestial (BSD 3-Clause).</p>
+  </footer>
+</main>
+</body>
+</html>
