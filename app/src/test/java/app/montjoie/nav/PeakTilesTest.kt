@@ -15,6 +15,7 @@ class PeakTilesTest {
         read = { offset, length ->
             RandomAccessFile(file, "r").use { f -> ByteArray(length).also { f.seek(offset); f.readFully(it) } }
         },
+        inflate = Zlib::inflate,
         name = { local, english, french -> PeakTiles.pickName(local, english, french, language) { "latin:$it" } },
     )
 
@@ -69,5 +70,7 @@ class PeakTilesTest {
         assertEquals("latin:Казбек", PeakTiles.pickName("Казбек", "", "", "en", latin))
         assertTrue(PeakTiles.isLatin("Dôme du Goûter / Ödenwinkel 3"))
         assertTrue(!PeakTiles.isLatin("Кукуртли-Колбаши"))
+        assertTrue(PeakTiles.isLatin("Loma El Chivo\uD83D\uDC10")) // an emoji isn't a letter
+        assertTrue(!PeakTiles.isLatin("\uD840\uDC0B岳")) // a CJK letter beyond the BMP
     }
 }

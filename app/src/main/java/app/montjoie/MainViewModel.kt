@@ -18,6 +18,7 @@ import app.montjoie.location.LocationState
 import app.montjoie.location.LocationTracker
 import app.montjoie.location.PermissionState
 import app.montjoie.nav.PeakTiles
+import app.montjoie.nav.Zlib
 import app.montjoie.nav.Latin
 import app.montjoie.nav.SavedSpot
 import app.montjoie.nav.SavedSpotRepository
@@ -110,6 +111,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             },
+            inflate = Zlib::inflate,
             name = { local, english, french -> PeakTiles.pickName(local, english, french, Locale.getDefault().language, Latin::spell) },
         )
     }
