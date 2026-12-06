@@ -117,13 +117,14 @@ any terms, so it isn't used.
   of the plane in Sagittarius, and dust taken away along the Great Rift (Cygnus to Ophiuchus,
   bending north) and in the Coalsack. Tune it by eye on the phone; the tests only check its
   broad shape.
-- `MilkyWay.levels()` samples it every 2° of longitude and 0.25° of latitude, and for each
-  brightness level joins the latitude ranges above it in neighbouring columns into quads (about
-  2,400 points in all, built once with the catalogue). Galactic to J2000 uses the Hipparcos
-  rotation matrix.
-- Each level is filled as one path, so its overlapping quads merge without seams, in a faint
-  colour (`MilkyWayGlow`); the nine levels add up where the band is bright. Pieces wholly below
-  the horizon are skipped, and the dome clips the rest at its edge.
+- `MilkyWay.texturedBrightness` multiplies that by a fixed fractal value noise (four octaves,
+  computed on the unit sphere so it has no seam), so the band breaks into clumps and gaps.
+- `MilkyWay.clouds()` samples it on a jittered grid every 1.25° (wider steps in longitude away
+  from the plane), about 5,400 clouds of 1.9° radius whose strength follows the brightness;
+  galactic to J2000 uses the Hipparcos rotation matrix. They're built once with the catalogue.
+- Each cloud is drawn as a soft round glow (`softDot`, a small bitmap tinted with
+  `MilkyWayGlow`), so the overlapping clouds make one hazy band without edges. An earlier version
+  filled brightness contours as paths; it looked flat and banded.
 
 **The pointing view** (`Pointing.kt`, `compass/Orientation.kt`, `ui/SkyPointing.kt`):
 - The rotation vector sensor gives a device-to-east-north-up matrix (magnetic north), remapped

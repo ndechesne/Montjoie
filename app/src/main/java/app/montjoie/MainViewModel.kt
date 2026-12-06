@@ -111,7 +111,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             fun lines(name: String) = app.assets.open("sky/$name").bufferedReader().readLines().asSequence()
             SkyData(
                 SkyCatalog.stars(lines("stars.tsv")), SkyCatalog.constellations(lines("constellations.tsv")),
-                SkyCatalog.lines(lines("lines.tsv")), MilkyWay.levels(),
+                SkyCatalog.lines(lines("lines.tsv")), MilkyWay.clouds(),
             )
         }
     }

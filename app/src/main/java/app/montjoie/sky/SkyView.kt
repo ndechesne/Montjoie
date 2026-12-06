@@ -19,8 +19,8 @@ class SkyData(
     val stars: List<Star>,
     val constellations: List<Constellation>,
     val lines: List<ConstellationLine>,
-    /** See [MilkyWay.levels]; empty to leave it out. */
-    val milkyWay: List<MilkyWayLevel<Equatorial>> = emptyList(),
+    /** See [MilkyWay.clouds]; empty to leave it out. */
+    val milkyWay: List<MilkyWayCloud<Equatorial>> = emptyList(),
 )
 
 /** What can be shown and identified on the sky map. */
@@ -58,8 +58,8 @@ class SkySnapshot(
     /** Constellation lines as polylines, including points below the horizon (the map clips them). */
     val lines: List<List<Horizontal>>,
     val constellationLabels: List<SkyLabel>,
-    /** The Milky Way's brightness levels, faintest first, including points below the horizon. */
-    val milkyWay: List<MilkyWayLevel<Horizontal>>,
+    /** The Milky Way's clouds above, or just below, the horizon. */
+    val milkyWay: List<MilkyWayCloud<Horizontal>>,
     val planets: List<SkyObject.PlanetObject>,
     val moon: SkyObject.MoonObject,
     val sun: SkyObject.SunObject,
@@ -97,8 +97,9 @@ object SkyView {
         }
         val lines = data.lines.map { line -> line.points.map { SkyMath.see(it, latitude, longitude, jd) } }
         val labels = data.constellations.map { SkyLabel(it, SkyMath.see(it.label, latitude, longitude, jd)) }
-        val milkyWay = data.milkyWay.map { level ->
-            MilkyWayLevel(level.points.map { SkyMath.see(it, latitude, longitude, jd) }, level.quads)
+        val milkyWay = data.milkyWay.mapNotNull { cloud ->
+            val h = SkyMath.see(cloud.position, latitude, longitude, jd)
+            if (h.altitude < -cloud.radius) null else MilkyWayCloud(h, cloud.radius, cloud.alpha)
         }
         val planets = Planet.entries.map { p ->
             val pos = Planets.position(p, jd)

@@ -62,6 +62,7 @@ fun SkyPointingView(
     val horizonStyle = TextStyle(color = SkyCardinal, fontSize = 15.sp, fontWeight = FontWeight.Bold, shadow = halo)
     val planetNames = sky.planets.associate { it.planet.planet to stringResource(it.planet.planet.label()) }
     val currentFov by androidx.compose.runtime.rememberUpdatedState(fov)
+    val dot = androidx.compose.runtime.remember { softDot() }
 
     Canvas(
         modifier = modifier
@@ -83,7 +84,7 @@ fun SkyPointingView(
         val namedUpTo = 1.6 + 1.3 * steps
         val sizeBoost = 1.3f + 0.2f * steps
 
-        drawMilkyWay(sky) { level, point -> at(sky.milkyWay[level].points[point]) }
+        drawMilkyWay(sky, dot, { focal * Math.toRadians(it.radius).toFloat() }) { at(sky.milkyWay[it].position) }
         // The horizon, every 2°, broken where it goes behind the camera.
         val horizon = (0..180).map { at(Horizontal(it * 2.0, 0.0)) }
         for (i in 1 until horizon.size) {

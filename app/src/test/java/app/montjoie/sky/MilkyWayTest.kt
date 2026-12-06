@@ -21,25 +21,23 @@ class MilkyWayTest {
         val cygnus = MilkyWay.brightness(75.0, -2.0)
         val anticentre = MilkyWay.brightness(180.0, 0.0)
         assertTrue(centre > cygnus && cygnus > anticentre)
-        assertTrue(MilkyWay.brightness(0.0, 40.0) < MilkyWay.LEVELS.first())
+        assertTrue(MilkyWay.brightness(0.0, 40.0) < 0.01)
         assertTrue(MilkyWay.brightness(301.5, -1.0) < MilkyWay.brightness(310.0, -1.0) / 2)
     }
 
     @Test
-    fun levelsNarrowAsTheyBrighten() {
-        val levels = MilkyWay.levels()
-        assertEquals(MilkyWay.LEVELS.size, levels.size)
-        for (level in levels) {
-            assertEquals(0, level.quads.size % 4)
-            assertTrue(level.quads.isNotEmpty())
-            assertTrue(level.quads.all { it in level.points.indices })
-        }
-        // The faintest level goes all the way round; the brightest only in the centre's clouds.
-        assertTrue(levels.first().points.size > levels.last().points.size)
+    fun cloudsFollowTheBand() {
+        val clouds = MilkyWay.clouds()
+        assertTrue(clouds.size in 1000..20000)
+        assertTrue(clouds.all { it.alpha > 0f && it.alpha <= 0.5f })
+        // All within the band, and the strongest one near the centre.
+        val pole = Pointing.direction(Horizontal(192.859, 27.128))
+        fun dir(p: Equatorial) = Pointing.direction(Horizontal(p.ra, p.dec))
+        fun deg(a: Vec3, b: Vec3) = Math.toDegrees(kotlin.math.acos((a dot b).coerceIn(-1.0, 1.0)))
+        assertTrue(clouds.all { kotlin.math.abs(90 - deg(dir(it.position), pole)) < 36 })
         val gc = Pointing.direction(Horizontal(266.405, -28.936))
-        for (p in levels.last().points) {
-            val v = Pointing.direction(Horizontal(p.ra, p.dec))
-            assertTrue(Math.toDegrees(kotlin.math.acos(v dot gc)) < 40)
-        }
+        assertTrue(deg(dir(clouds.maxBy { it.alpha }.position), gc) < 25)
+        // The noise is fixed: the same clouds every time.
+        assertEquals(clouds.map { it.alpha }, MilkyWay.clouds().map { it.alpha })
     }
 }

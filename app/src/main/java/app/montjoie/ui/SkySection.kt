@@ -72,14 +72,22 @@ import app.montjoie.sky.SkySnapshot
 import app.montjoie.sky.SkyView
 import java.util.Locale
 import kotlin.math.cos
+import kotlin.math.exp
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import app.montjoie.sky.MilkyWayCloud
 import kotlin.math.log2
 import kotlin.math.sin
 
 internal val SkyBackground = Color(0xFF0B1026)
 internal val SkyGrid = Color(0x33A0B4FF)
 internal val SkyLine = Color(0x9980A0E0)
-/** One level of the Milky Way; the levels add up where it's bright. */
-private val MilkyWayGlow = Color(0x0AC8D4FF)
+/** The Milky Way's colour; each cloud's strength sets how much of it shows. */
+private val MilkyWayGlow = Color(0xFFE8EDFF)
 internal val SkyLabel = Color(0xCCA8BCEA)
 internal val SkyCardinal = Color(0xFFE0E6FF)
 internal val SelectedRing = Color(0xFFFFC107)
@@ -282,27 +290,40 @@ internal const val FAINTEST_MAGNITUDE = 5.0
 /** Dot radius in dp for a [magnitude]: Sirius about 4.5 dp, the faintest stars shown 0.7 dp. */
 internal fun starRadius(magnitude: Double): Float = (0.6 * (6.2 - magnitude)).coerceIn(0.7, 4.5).toFloat()
 
+/** A soft round glow, white, fading to nothing at its edge: one cloud of the Milky Way. */
+internal fun softDot(size: Int = 64): ImageBitmap {
+    val pixels = IntArray(size * size) { i ->
+        val x = (i % size + 0.5) / size * 2 - 1
+        val y = (i / size + 0.5) / size * 2 - 1
+        val r2 = (x * x + y * y).coerceAtMost(1.0)
+        val alpha = (255 * exp(-3.5 * r2) * (1 - r2)).toInt()
+        (alpha shl 24) or 0xFFFFFF
+    }
+    return android.graphics.Bitmap.createBitmap(pixels, size, size, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+}
+
+private val MilkyWayTint = ColorFilter.tint(MilkyWayGlow, BlendMode.Modulate)
+
 /**
- * The Milky Way, one faint layer per brightness level, with [at] placing point [point] of level
- * [level] on screen (null when it can't be shown). Pieces wholly below the horizon are left out.
+ * The Milky Way: each cloud a [dot] of [radius] pixels at [at] (null when it can't be shown), so
+ * the overlapping clouds make one soft glow.
  */
-internal fun DrawScope.drawMilkyWay(sky: SkySnapshot, at: (level: Int, point: Int) -> Offset?) {
-    sky.milkyWay.forEachIndexed { li, level ->
-        val path = Path()
-        val q = level.quads
-        for (i in q.indices step 4) {
-            if ((0 until 4).all { level.points[q[i + it]].altitude < 0 }) continue
-            val a = at(li, q[i]) ?: continue
-            val b = at(li, q[i + 1]) ?: continue
-            val c = at(li, q[i + 2]) ?: continue
-            val d = at(li, q[i + 3]) ?: continue
-            path.moveTo(a.x, a.y)
-            path.lineTo(b.x, b.y)
-            path.lineTo(c.x, c.y)
-            path.lineTo(d.x, d.y)
-            path.close()
-        }
-        drawPath(path, MilkyWayGlow)
+internal fun DrawScope.drawMilkyWay(
+    sky: SkySnapshot,
+    dot: ImageBitmap,
+    radius: (MilkyWayCloud<Horizontal>) -> Float,
+    at: (index: Int) -> Offset?,
+) {
+    val src = IntSize(dot.width, dot.height)
+    sky.milkyWay.forEachIndexed { i, cloud ->
+        val o = at(i) ?: return@forEachIndexed
+        val r = radius(cloud)
+        if (o.x < -r || o.y < -r || o.x > size.width + r || o.y > size.height + r) return@forEachIndexed
+        val d = (2 * r).toInt().coerceAtLeast(1)
+        drawImage(
+            dot, IntOffset.Zero, src, IntOffset((o.x - r).toInt(), (o.y - r).toInt()), IntSize(d, d),
+            alpha = cloud.alpha, colorFilter = MilkyWayTint,
+        )
     }
 }
 
@@ -333,7 +354,8 @@ private fun SkyDome(
     // Projections depend on the snapshot only; the heading just turns them.
     val stars = remember(sky) { sky.stars.map { unit(it.position) to it } }
     val lines = remember(sky) { sky.lines.map { line -> line.map { unit(it) to (it.altitude > 0) } } }
-    val milkyWay = remember(sky) { sky.milkyWay.map { level -> level.points.map(::unit) } }
+    val milkyWay = remember(sky) { sky.milkyWay.map { unit(it.position) } }
+    val dot = remember { softDot() }
 
     // The view: zoom factor, and the point of the north-up unit dome shown in the middle. Keeping
     // the centre in sky coordinates means the patch you zoomed on stays put as you turn.
@@ -399,7 +421,7 @@ private fun SkyDome(
         drawCircle(SkyBackground, scale, domeCentre)
         val dome = Path().apply { addOval(Rect(domeCentre, scale)) }
         clipPath(dome) {
-            drawMilkyWay(sky) { level, point -> place(milkyWay[level][point]) }
+            drawMilkyWay(sky, dot, { (it.radius / 90 * scale).toFloat() }) { place(milkyWay[it]) }
             for (alt in listOf(30f, 60f)) drawCircle(SkyGrid, scale * (90 - alt) / 90, domeCentre, style = Stroke(1f))
             for (line in lines) {
                 for (i in 1 until line.size) {

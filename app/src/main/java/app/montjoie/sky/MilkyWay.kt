@@ -4,26 +4,25 @@ import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.floor
 import kotlin.math.sin
 
-/**
- * One brightness level of the Milky Way: [points] on the sky, and [quads], four indices into
- * [points] per piece, in the same turning order so that filling them all at once gives their union.
- */
-class MilkyWayLevel<P>(val points: List<P>, val quads: IntArray)
+/** A soft cloud of the Milky Way at [position], [radius] degrees across its glow, of strength [alpha]. */
+class MilkyWayCloud<P>(val position: P, val radius: Double, val alpha: Float)
 
 /**
  * A drawn model of the Milky Way, not a survey: a band along the galactic equator, wider and
  * brighter towards the centre in Sagittarius, with the bright clouds of Scutum, Cygnus and Carina,
- * and darkened by the Great Rift and the Coalsack. Its brightness is cut into [LEVELS] contours,
- * each drawn as a faint layer, so the layers add up where the band is bright.
+ * darkened by the Great Rift and the Coalsack, and broken up by a fixed noise into clumps and
+ * gaps. It's drawn as many overlapping soft clouds, so it has no hard edges.
  */
 object MilkyWay {
-    /** Brightness thresholds of the levels, faintest first. */
-    val LEVELS = doubleArrayOf(0.07, 0.11, 0.16, 0.22, 0.3, 0.4, 0.52, 0.66, 0.82)
-    private const val STEP_L = 2.0
-    private const val STEP_B = 0.25
-    private const val MAX_B = 40.0
+    /** Spacing of the clouds, and their radius, in degrees: they overlap into a smooth glow. */
+    private const val STEP = 1.25
+    private const val CLOUD_RADIUS = 1.9
+    private const val MAX_B = 35.0
+    /** Below this, no cloud. */
+    private const val FAINTEST = 0.035
 
     /** J2000 equatorial to galactic rotation (Hipparcos, ESA 1997, vol. 1 §1.5.3). */
     private val T = arrayOf(
@@ -34,17 +33,22 @@ object MilkyWay {
 
     /** J2000 position of galactic longitude [l] and latitude [b], in degrees. */
     fun equatorial(l: Double, b: Double): Equatorial {
-        val lr = Math.toRadians(l)
-        val br = Math.toRadians(b)
-        val g = doubleArrayOf(cos(br) * cos(lr), cos(br) * sin(lr), sin(br))
+        val g = galactic(l, b)
         // The transpose takes galactic back to equatorial.
-        val x = T[0][0] * g[0] + T[1][0] * g[1] + T[2][0] * g[2]
-        val y = T[0][1] * g[0] + T[1][1] * g[1] + T[2][1] * g[2]
-        val z = T[0][2] * g[0] + T[1][2] * g[1] + T[2][2] * g[2]
+        val x = T[0][0] * g.e + T[1][0] * g.n + T[2][0] * g.u
+        val y = T[0][1] * g.e + T[1][1] * g.n + T[2][1] * g.u
+        val z = T[0][2] * g.e + T[1][2] * g.n + T[2][2] * g.u
         return Equatorial(SkyMath.norm(Math.toDegrees(atan2(y, x))), Math.toDegrees(asin(z.coerceIn(-1.0, 1.0))))
     }
 
-    /** Model brightness at galactic [l], [b] (degrees): about 1 in the brightest clouds. */
+    /** Unit vector of galactic [l], [b] (x to the centre, z to the north galactic pole). */
+    private fun galactic(l: Double, b: Double): Vec3 {
+        val lr = Math.toRadians(l)
+        val br = Math.toRadians(b)
+        return Vec3(cos(br) * cos(lr), cos(br) * sin(lr), sin(br))
+    }
+
+    /** Smooth model brightness at galactic [l], [b] (degrees): about 1 in the brightest clouds. */
     fun brightness(l: Double, b: Double): Double {
         // Along the plane: faint all round, brighter towards the centre and in the star clouds.
         val along = 0.33 + 0.45 * bump(l, 0.0, 35.0) + 0.3 * bump(l, 75.0, 12.0) +
@@ -62,48 +66,72 @@ object MilkyWay {
         return v * (1 - rift - coalsack).coerceAtLeast(0.0)
     }
 
-    /** The levels, computed once: columns of galactic longitude, joined where they overlap. */
-    fun levels(): List<MilkyWayLevel<Equatorial>> {
-        val columns = (0 until (360 / STEP_L).toInt()).map { it * STEP_L }
-        val bs = generateSequence(-MAX_B) { it + STEP_B }.takeWhile { it <= MAX_B }.toList()
-        val profiles = columns.map { l -> bs.map { b -> brightness(l, b) } }
-        return LEVELS.map { threshold ->
-            val points = mutableListOf<Equatorial>()
-            // Per column, the latitude ranges above the threshold, as indices of their two ends.
-            val ranges = columns.mapIndexed { i, l ->
-                spans(bs, profiles[i], threshold).map { (lo, hi) ->
-                    points += equatorial(l, lo)
-                    points += equatorial(l, hi)
-                    Triple(lo, hi, points.size - 2)
-                }
-            }
-            val quads = mutableListOf<Int>()
-            for (i in columns.indices) {
-                val next = ranges[(i + 1) % columns.size]
-                for ((alo, ahi, a) in ranges[i]) for ((blo, bhi, b) in next) {
-                    if (alo < bhi && blo < ahi) quads += listOf(a, a + 1, b + 1, b)
-                }
-            }
-            MilkyWayLevel(points, quads.toIntArray())
-        }
-    }
+    /** [brightness] broken up by a fixed noise: between about a third and one and a half of it. */
+    fun texturedBrightness(l: Double, b: Double): Double =
+        brightness(l, b) * (0.3 + 1.3 * fbm(galactic(l, b) * 9.0))
 
-    /** Latitude ranges where [values] (sampled at [bs]) exceed [threshold], ends interpolated. */
-    private fun spans(bs: List<Double>, values: List<Double>, threshold: Double): List<Pair<Double, Double>> {
-        val out = mutableListOf<Pair<Double, Double>>()
-        var start: Double? = null
-        for (i in bs.indices) {
-            val above = values[i] > threshold
-            val wasAbove = i > 0 && values[i - 1] > threshold
-            if (above && !wasAbove) start = if (i == 0) bs[0] else cross(bs, values, i - 1, threshold)
-            if (!above && wasAbove) out += start!! to cross(bs, values, i - 1, threshold)
+    /** The clouds, computed once: a jittered grid over the band, fainter where it's faint. */
+    fun clouds(): List<MilkyWayCloud<Equatorial>> {
+        val out = mutableListOf<MilkyWayCloud<Equatorial>>()
+        var i = 0
+        var b = -MAX_B
+        while (b <= MAX_B) {
+            // Fewer columns away from the plane's equator, so the clouds stay evenly spread.
+            val step = STEP / cos(Math.toRadians(b))
+            var l = 0.0
+            while (l < 360) {
+                val jl = l + (hash(i, 1, 7) - 0.5) * step
+                val jb = b + (hash(i, 2, 7) - 0.5) * STEP
+                i++
+                val v = texturedBrightness(jl, jb)
+                if (v > FAINTEST) {
+                    out += MilkyWayCloud(equatorial(jl, jb), CLOUD_RADIUS, (0.32 * v).coerceAtMost(0.5).toFloat())
+                }
+                l += step
+            }
+            b += STEP
         }
-        if (values.last() > threshold) out += start!! to bs.last()
         return out
     }
 
-    private fun cross(bs: List<Double>, v: List<Double>, i: Int, t: Double) =
-        bs[i] + (bs[i + 1] - bs[i]) * (t - v[i]) / (v[i + 1] - v[i])
+    /** Fractal value noise in 0..1 (four octaves), seamless on the sphere. */
+    private fun fbm(p: Vec3): Double {
+        var sum = 0.0
+        var amp = 0.5
+        var f = 1.0
+        repeat(4) {
+            sum += amp * noise(p.e * f, p.n * f, p.u * f)
+            amp *= 0.5
+            f *= 2.0
+        }
+        return sum / 0.9375
+    }
+
+    private fun noise(x: Double, y: Double, z: Double): Double {
+        val xi = floor(x).toInt()
+        val yi = floor(y).toInt()
+        val zi = floor(z).toInt()
+        val fx = fade(x - xi)
+        val fy = fade(y - yi)
+        val fz = fade(z - zi)
+        fun h(dx: Int, dy: Int, dz: Int) = hash(xi + dx, yi + dy, zi + dz)
+        fun lerp(a: Double, b: Double, t: Double) = a + (b - a) * t
+        return lerp(
+            lerp(lerp(h(0, 0, 0), h(1, 0, 0), fx), lerp(h(0, 1, 0), h(1, 1, 0), fx), fy),
+            lerp(lerp(h(0, 0, 1), h(1, 0, 1), fx), lerp(h(0, 1, 1), h(1, 1, 1), fx), fy),
+            fz,
+        )
+    }
+
+    private fun fade(t: Double) = t * t * (3 - 2 * t)
+
+    /** A fixed pseudo-random value in 0..1 for an integer point. */
+    private fun hash(x: Int, y: Int, z: Int): Double {
+        var h = x * 374761393 + y * 668265263 + z * 1274126177
+        h = (h xor (h ushr 13)) * 1274126177
+        h = h xor (h ushr 16)
+        return (h and 0xffff) / 65535.0
+    }
 
     /** Signed difference [l] − [centre] in degrees, in −180..180. */
     private fun delta(l: Double, centre: Double) = ((l - centre) % 360 + 540) % 360 - 180
