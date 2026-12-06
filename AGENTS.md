@@ -133,8 +133,8 @@ any terms, so it isn't used.
   camera axis is up × right (out of the back), all turned to true north by the declination.
 - Perspective (gnomonic) projection: x = f (v·right)/(v·forward), y = −f (v·up)/(v·forward), with
   f = (width / 2) / tan(fov / 2); points less than 0.2 deep (over ~78° off axis) aren't drawn.
-- Switching by tilt, with hysteresis: the camera axis above −15° shows the pointing view, below
-  −60° (nearly flat) the dashboard and dome again. The pointing view replaces the whole screen.
+- Switching by tilt, with hysteresis: the camera axis above 0° (phone upright) shows the pointing
+  view, below −60° (nearly flat) the dashboard and dome again. The pointing view replaces the whole screen.
 - The sensor state is read in the draw phase only; the picked object comes from a
   `derivedStateOf`, so following the sensor redraws without recomposing.
 - Text stays readable when the screen doesn't rotate (auto-rotate off): `Camera.roll` is the

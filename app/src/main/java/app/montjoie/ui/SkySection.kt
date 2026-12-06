@@ -98,7 +98,7 @@ internal val SelectedRing = Color(0xFFFFC107)
 private val DOME_MARGIN = 30.dp
 
 /**
- * Where the phone points, and whether it's raised towards the sky. Raised above −15°, the night
+ * Where the phone points, and whether it's raised towards the sky. Raised to upright, the night
  * sky becomes the pointing view; it goes back to the map only once nearly flat (below −60°), so
  * looking at the horizon or just under it keeps the pointing view.
  */
@@ -229,7 +229,7 @@ fun SkySection(
     selected?.let { SkyDetails(it) }
 }
 
-private const val POINTING_ENTER_DEG = -15.0
+private const val POINTING_ENTER_DEG = 0.0
 private const val POINTING_LEAVE_DEG = -60.0
 
 /** Lets content spread [amount] beyond its parent's padding on both sides. */
