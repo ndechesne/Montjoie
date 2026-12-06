@@ -80,9 +80,12 @@ adds the rules that are easy to miss.
   Elbrus, Fuji, Etna) come from one Overpass query, retried while the server is busy. After one
   full download, Geofabrik throttled further downloads that day to ~1 KB/s, so keep the work
   folder.
-- It keeps named summits with an elevation and at least 1 km of isolation (distance to the
-  nearest higher one, computed over the whole world, capped at 100 km): about 403,000 summits,
-  6.8 MB.
+- It keeps named summits with an elevation and at least 500 m of isolation (distance to the
+  nearest higher one, computed over the whole world, capped at 100 km): about 490,000 summits,
+  8.0 MB. 1 km dropped local landmarks such as the Baou de la Gaude (645 m from a higher
+  summit) and only saved 1.2 MB; keeping every summit would add just 0.5 MB more, but crowds
+  dense ranges. The compass also asks for more isolation the farther a summit is
+  (`Summits.isNotable`), so the small ones only show nearby.
 - The extracts behind the committed `peaks.bin` are archived on GitHub as a data release, not in
   git: currently `summit-data-2026-12-06` (`peaks-<region>.osm.pbf`, `volcanoes.osm` and a README
   with sources, dates and the ODbL credit). Unzip it and run `tools/peaks.py <folder>` to rebuild

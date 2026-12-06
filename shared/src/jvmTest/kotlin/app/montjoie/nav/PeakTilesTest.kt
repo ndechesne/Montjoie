@@ -31,8 +31,8 @@ class PeakTilesTest {
         // The Alps have thousands of summits within 50 km of Chamonix, across four tiles.
         assertTrue(chamonix.size > 1000)
         assertTrue(chamonix.any { it.longitude >= 7 } && chamonix.any { it.latitude >= 46 })
-        // Isolation is in 10 m steps and at least the 1 km kept by tools/peaks.py.
-        assertTrue(chamonix.all { it.isolationM == null || (it.isolationM!! >= 1000 && it.isolationM!! % 10 == 0) })
+        // Isolation is in 10 m steps and at least the 500 m kept by tools/peaks.py.
+        assertTrue(chamonix.all { it.isolationM == null || (it.isolationM!! >= 500 && it.isolationM!! % 10 == 0) })
     }
 
     @Test

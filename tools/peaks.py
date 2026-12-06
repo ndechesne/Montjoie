@@ -11,7 +11,7 @@ app/src/main/assets/peaks.bin.
 
 Peak data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright).
 
-Usage: tools/peaks.py WORK_DIR [--osmium PATH] [--min-isolation 1000]
+Usage: tools/peaks.py WORK_DIR [--osmium PATH] [--min-isolation 500]
 
 peaks.bin, all integers little-endian:
     "MJPK", version (u8 = 1), credit (u16 length + UTF-8), tile count (u32)
@@ -251,7 +251,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("work", type=Path, help="folder for the downloads and extracted peaks")
     ap.add_argument("--osmium", default="osmium", help="osmium-tool command (default: osmium)")
-    ap.add_argument("--min-isolation", type=float, default=1000, help="metres (default 1000)")
+    ap.add_argument("--min-isolation", type=float, default=500, help="metres (default 500)")
     args = ap.parse_args()
 
     args.work.mkdir(parents=True, exist_ok=True)
