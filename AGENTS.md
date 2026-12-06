@@ -48,3 +48,67 @@ adds the rules that are easy to miss.
 - Commit only once the user has approved the change, and push or tag only when asked.
 - The release keystore and its passwords live outside the repo (`montjoie.release.*` Gradle
   properties); never commit them.
+
+## Night sky: data and algorithms
+Everything is offline and computed on the phone; code in `app/src/main/java/app/montjoie/sky/`.
+
+**Data** (`tools/sky.py` → `app/src/main/assets/sky/`, about 140 KB compressed). The script
+downloads its sources into a temporary folder, or reuses one with `--input DIR`:
+- Stars: Yale Bright Star Catalogue, 5th revised edition, from NASA HEASARC
+  (`bsc5p.tdat.gz`; CDS mirrors the same catalogue). 9,096 stars with a position: J2000 RA/Dec,
+  V magnitude, B–V colour. Public domain.
+- Star names: IAU Catalog of Star Names, via E. Mamajek's `IAU-CSN.txt`, matched on the HR
+  number (333 named). Parse its columns by splitting, not by fixed offsets.
+- Constellations: d3-celestial (© 2015 Olaf Frohn, BSD 3-Clause): `constellations.json`
+  (names, French names, label positions, rank 1–3), `constellations.lines.json` and French star
+  names from `starnames.json`. d3 longitudes run −180..180°: RA = `lon % 360`. Names use
+  typographic spaces (U+2005); `clean()` turns them into plain ones. The BSD licence must ship
+  with the app: `assets/licenses/d3-celestial.txt`, shown from Settings → About.
+- Files are tab-separated, `#` comments, all angles in degrees, J2000: `stars.tsv` (hr, ra, dec,
+  vmag, b−v, constellation, name, French name; sorted by magnitude; constellation known for named
+  stars only), `constellations.tsv` (abbr, name, French, label ra, label dec, rank), `lines.tsv`
+  (abbr, then space-separated `ra,dec` points of one polyline).
+
+**Positions** (`SkyMath.kt`, `Planets.kt`):
+- Julian day from the instant; GMST with the IAU 1982 formula.
+- Precession J2000 → date with the IAU 1976 angles ζ, z, θ. Nutation and aberration (< 1′) are
+  left out.
+- Horizontal: hour angle H = GMST + longitude − RA, then altitude from
+  sin a = sin δ sin φ + cos δ cos φ cos H and azimuth from north, clockwise:
+  atan2(−cos δ sin H, sin δ cos φ − cos δ sin φ cos H).
+- Refraction (Sæmundsson): R = 1.02′ / tan(a + 10.3 / (a + 5.11)), added to the true altitude;
+  about 0.5° at the horizon, none below −1.5°.
+- Planets, Mercury to Saturn: JPL "Keplerian Elements for Approximate Positions of the Major
+  Planets" (Standish, Table 1, valid 1800–2050). Elements at T centuries from J2000, Kepler's
+  equation by Newton's method, heliocentric ecliptic J2000 coordinates, minus the Earth–Moon
+  barycentre, rotated to equatorial with ε = 23.43928°, then precessed like a star. Magnitudes
+  from the classic formulas in Meeus, *Astronomical Algorithms* (Saturn without its rings).
+  Astronomy Engine would be more precise but isn't on Maven Central.
+- Sun and Moon come from commons-suncalc, as on the dashboard (`astro/Astro.kt`). Full darkness
+  is astronomical night, the sun 18° below the horizon (`Astro.darkness`).
+- Tests compare with astropy 8.0 (stars within 0.03°, planets within 0.1° from 1990 to 2045).
+  To regenerate reference values, install astropy in a scratch folder, set
+  `iers.conf.auto_download = False`, use `solar_system_ephemeris.set("builtin")` and `AltAz(...,
+  pressure=0)` (no refraction). On this aarch64 machine numpy's OpenBLAS crashes with "Illegal
+  instruction" unless run with `OPENBLAS_CORETYPE=ARMV8`.
+
+**The sky map** (`SkyView.kt`, `ui/SkySection.kt`):
+- Azimuthal equidistant projection: zenith in the centre, horizon on the edge,
+  r = R (90 − altitude) / 90. East is to the right of north, as on the compass rose, so the map
+  reads like the rose: the direction faced is at the top, what's behind you at the bottom.
+- Positions are computed every 30 s for the place and time (`SkyView.snapshot`); between those,
+  the heading only rotates the precomputed north-up points.
+- Zoom keeps a view centre in north-up dome coordinates, so the patch you zoomed on stays put as
+  you turn. Zooming in shows fainter stars (5 → 6), more names and smaller constellations.
+- Taps pick the nearest object within reach, each magnitude brighter counting as 15% of the
+  reach closer, so a tap near Sirius doesn't pick a faint neighbour.
+- Labels are placed by priority (planets, bright stars, constellations); one that would overlap
+  a label already placed is left out.
+- Night mode's red comes from a colour filter over the whole app (`ui/NightFilter.kt`): output red
+  = luminance, green and blue = 0, so every colour keeps its contrast. Dialogs are separate
+  windows and the status bar belongs to Android, so neither is filtered.
+- In demo mode, night mode uses its own clock starting at 22:30 today (`AppClock.skyInstant`).
+
+**Pointing view (to do)**: the map only uses the heading. To name what the phone points at, use
+the full rotation vector: the camera axis (−Z in device coordinates) in east-north-up gives an
+azimuth and altitude; match it against `SkySnapshot` positions as for taps.
