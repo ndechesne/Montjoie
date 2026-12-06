@@ -39,7 +39,6 @@ import app.montjoie.nav.SavedSpot
 import app.montjoie.settings.AppSettings
 import java.time.Instant
 import java.time.ZoneId
-import java.util.Locale
 import kotlin.math.max
 
 private enum class SpotDialog { REPLACE, CLEAR }
@@ -104,7 +103,7 @@ fun SavedSpotCard(
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = {
-                val latLon = String.format(Locale.US, "%.6f,%.6f", spot.latitude, spot.longitude)
+                val latLon = Format.plainDegrees(spot.latitude) + "," + Format.plainDegrees(spot.longitude)
                 context.launch(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$latLon?q=$latLon")))
             }) { Text(stringResource(R.string.map)) }
             OutlinedButton(onClick = { dialog = SpotDialog.REPLACE }, enabled = fix != null) {

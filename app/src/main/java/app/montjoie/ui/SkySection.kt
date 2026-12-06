@@ -249,7 +249,7 @@ fun TonightCard(sky: SkySnapshot) {
         val moon = sky.moonInfo
         LabeledRow(
             stringResource(R.string.moon),
-            stringResource(moon.phase.label()) + " · " + String.format(Locale.getDefault(), "%.0f %%", moon.illumination * 100),
+            stringResource(moon.phase.label()) + " · " + Format.percent(moon.illumination),
         )
         // In time order, next first.
         listOfNotNull(
@@ -514,15 +514,14 @@ internal fun DrawScope.drawLabel(
 /** A few lines on [o] for the pointing view: name, then what kind of object and where. */
 @Composable
 private fun CompactDetails(o: SkyObject, modifier: Modifier = Modifier) {
-    val locale = Locale.getDefault()
     val about = when (o) {
         is SkyObject.StarObject -> listOfNotNull(
             o.constellation?.name(french),
-            stringResource(R.string.sky_magnitude) + " " + String.format(locale, "%.1f", o.magnitude),
+            stringResource(R.string.sky_magnitude) + " " + Format.decimal(o.magnitude, 1),
         ).joinToString(" · ")
-        is SkyObject.PlanetObject -> stringResource(R.string.sky_magnitude) + " " + String.format(locale, "%.1f", o.magnitude) +
-            " · " + stringResource(R.string.sky_distance_au, String.format(locale, "%.2f", o.planet.distanceAu))
-        is SkyObject.MoonObject -> stringResource(R.string.illumination) + " " + String.format(locale, "%.0f %%", o.illumination * 100)
+        is SkyObject.PlanetObject -> stringResource(R.string.sky_magnitude) + " " + Format.decimal(o.magnitude, 1) +
+            " · " + stringResource(R.string.sky_distance_au, Format.decimal(o.planet.distanceAu, 2))
+        is SkyObject.MoonObject -> stringResource(R.string.illumination) + " " + Format.percent(o.illumination)
         is SkyObject.SunObject -> null
     }
     Column(
@@ -547,15 +546,15 @@ internal fun SkyDetails(o: SkyObject) {
             o.constellation?.let { LabeledRow(stringResource(R.string.sky_constellation), it.name(french)) }
         }
         if (o !is SkyObject.SunObject && o !is SkyObject.MoonObject) {
-            LabeledRow(stringResource(R.string.sky_magnitude), String.format(Locale.getDefault(), "%.1f", o.magnitude))
+            LabeledRow(stringResource(R.string.sky_magnitude), Format.decimal(o.magnitude, 1))
         }
         if (o is SkyObject.MoonObject) {
-            LabeledRow(stringResource(R.string.illumination), String.format(Locale.getDefault(), "%.0f %%", o.illumination * 100))
+            LabeledRow(stringResource(R.string.illumination), Format.percent(o.illumination))
         }
         if (o is SkyObject.PlanetObject) {
             LabeledRow(
                 stringResource(R.string.sky_distance),
-                stringResource(R.string.sky_distance_au, String.format(Locale.getDefault(), "%.2f", o.planet.distanceAu)),
+                stringResource(R.string.sky_distance_au, Format.decimal(o.planet.distanceAu, 2)),
             )
         }
         LabeledRow(stringResource(R.string.position_now), skyPosition(o.position.azimuth, o.position.altitude))

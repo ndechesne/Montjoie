@@ -81,7 +81,7 @@ object Utm {
         val rows = "ABCDEFGHJKLMNPQRSTUV"
         val column = columns[((e / 100_000).toInt() - 1).coerceIn(0, 7)]
         val row = rows[((north / 100_000).toInt() + if (utm.zone % 2 == 0) 5 else 0) % 20]
-        return "${utm.zone}${utm.band} $column$row" to String.format(java.util.Locale.ROOT, "%05d %05d", e % 100_000, north % 100_000)
+        return "${utm.zone}${utm.band} $column$row" to (e % 100_000).toString().padStart(5, '0') + " " + (north % 100_000).toString().padStart(5, '0')
     }
 
     private fun atanh(x: Double) = 0.5 * kotlin.math.ln((1 + x) / (1 - x))

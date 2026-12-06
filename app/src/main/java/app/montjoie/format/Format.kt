@@ -1,7 +1,6 @@
 package app.montjoie.format
 
 import java.time.Duration
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -40,71 +39,71 @@ object Format {
         west = "O", day = "j", knots = "nd",
     )
 
-    private fun symbols(locale: Locale) = if (locale.language == "fr") FRENCH else ENGLISH
+    private fun symbols(style: NumberStyle) = if (style.language == "fr") FRENCH else ENGLISH
 
-    fun altitude(meters: Double, units: UnitSystem, locale: Locale = Locale.getDefault()): String =
+    fun altitude(meters: Double, units: UnitSystem, style: NumberStyle = NumberStyle.current()): String =
         when (units) {
-            UnitSystem.METRIC -> String.format(locale, "%,d m", meters.roundToLong())
-            UnitSystem.IMPERIAL -> String.format(locale, "%,d ft", (meters * FEET_PER_METER).roundToLong())
+            UnitSystem.METRIC -> style.grouped(meters.roundToLong()) + " m"
+            UnitSystem.IMPERIAL -> style.grouped((meters * FEET_PER_METER).roundToLong()) + " ft"
         }
 
     /** Signed altitude difference like "+350 m" or "−120 m" (true minus sign). */
-    fun altitudeDifference(meters: Double, units: UnitSystem, locale: Locale = Locale.getDefault()): String {
+    fun altitudeDifference(meters: Double, units: UnitSystem, style: NumberStyle = NumberStyle.current()): String {
         val value = if (units == UnitSystem.IMPERIAL) meters * FEET_PER_METER else meters
         val sign = when {
             value.roundToLong() > 0 -> "+"
             value.roundToLong() < 0 -> "\u2212"
             else -> ""
         }
-        return sign + altitude(abs(meters), units, locale)
+        return sign + altitude(abs(meters), units, style)
     }
 
     /**
      * Distance to a place: metres then kilometres, feet then miles, or nautical miles when the
      * speed unit is knots (at sea).
      */
-    fun distance(meters: Double, units: UnitSystem, speedUnit: SpeedUnit, locale: Locale = Locale.getDefault()): String =
+    fun distance(meters: Double, units: UnitSystem, speedUnit: SpeedUnit, style: NumberStyle = NumberStyle.current()): String =
         when {
-            speedUnit == SpeedUnit.KNOTS -> scaled(meters / 1852.0, "NM", locale)
+            speedUnit == SpeedUnit.KNOTS -> scaled(meters / 1852.0, "NM", style)
             units == UnitSystem.IMPERIAL -> {
                 val feet = meters * FEET_PER_METER
-                if (feet < 1000) String.format(locale, "%,d ft", feet.roundToLong())
-                else scaled(meters / 1609.344, "mi", locale)
+                if (feet < 1000) style.grouped(feet.roundToLong()) + " ft"
+                else scaled(meters / 1609.344, "mi", style)
             }
-            meters < 1000 -> String.format(locale, "%,d m", meters.roundToLong())
-            else -> scaled(meters / 1000.0, "km", locale)
+            meters < 1000 -> style.grouped(meters.roundToLong()) + " m"
+            else -> scaled(meters / 1000.0, "km", style)
         }
 
     /** A range in whole units, e.g. "50 km", "31 mi", "27 NM" (same units as [distance] far away). */
-    fun range(meters: Double, units: UnitSystem, speedUnit: SpeedUnit, locale: Locale = Locale.getDefault()): String =
+    fun range(meters: Double, units: UnitSystem, speedUnit: SpeedUnit, style: NumberStyle = NumberStyle.current()): String =
         when {
-            speedUnit == SpeedUnit.KNOTS -> String.format(locale, "%,d NM", (meters / 1852.0).roundToLong())
-            units == UnitSystem.IMPERIAL -> String.format(locale, "%,d mi", (meters / 1609.344).roundToLong())
-            else -> String.format(locale, "%,d km", (meters / 1000.0).roundToLong())
+            speedUnit == SpeedUnit.KNOTS -> style.grouped((meters / 1852.0).roundToLong()) + " NM"
+            units == UnitSystem.IMPERIAL -> style.grouped((meters / 1609.344).roundToLong()) + " mi"
+            else -> style.grouped((meters / 1000.0).roundToLong()) + " km"
         }
 
-    private fun scaled(value: Double, symbol: String, locale: Locale): String = when {
-        value < 1 -> String.format(locale, "%.2f %s", value, symbol)
-        value < 100 -> String.format(locale, "%.1f %s", value, symbol)
-        else -> String.format(locale, "%,d %s", value.roundToLong(), symbol)
+    private fun scaled(value: Double, symbol: String, style: NumberStyle): String = when {
+        value < 1 -> style.fixed(value, 2) + " " + symbol
+        value < 100 -> style.fixed(value, 1) + " " + symbol
+        else -> style.grouped(value.roundToLong()) + " " + symbol
     }
 
-    fun accuracy(meters: Double, units: UnitSystem, locale: Locale = Locale.getDefault()): String =
-        "±" + altitude(meters, units, locale)
+    fun accuracy(meters: Double, units: UnitSystem, style: NumberStyle = NumberStyle.current()): String =
+        "±" + altitude(meters, units, style)
 
     /** Speed with one decimal, e.g. "12.3 km/h", "6.5 kn". */
     fun speed(
         metersPerSecond: Double,
         units: UnitSystem,
         speedUnit: SpeedUnit,
-        locale: Locale = Locale.getDefault(),
+        style: NumberStyle = NumberStyle.current(),
     ): String {
         val (factor, symbol) = when {
-            speedUnit == SpeedUnit.KNOTS -> KNOTS_PER_MPS to symbols(locale).knots
+            speedUnit == SpeedUnit.KNOTS -> KNOTS_PER_MPS to symbols(style).knots
             units == UnitSystem.IMPERIAL -> MPH_PER_MPS to "mph"
             else -> KMH_PER_MPS to "km/h"
         }
-        return String.format(locale, "%.1f %s", metersPerSecond * factor, symbol)
+        return style.fixed(metersPerSecond * factor, 1) + " " + symbol
     }
 
     /**
@@ -112,7 +111,7 @@ object Format {
      * ("32T 334199 mE", "5077667 mN") and ("32T LR", "34198 77667"). Grids fall back to decimal
      * degrees near the poles, where UTM doesn't apply.
      */
-    fun coordinates(lat: Double, lon: Double, format: CoordinateFormat, locale: Locale = Locale.getDefault()): Pair<String, String> {
+    fun coordinates(lat: Double, lon: Double, format: CoordinateFormat, style: NumberStyle = NumberStyle.current()): Pair<String, String> {
         when (format) {
             CoordinateFormat.UTM -> Utm.fromLatLon(lat, lon)?.let {
                 return "${it.zone}${it.band} ${it.easting.roundToLong()} mE" to "${it.northing.roundToLong()} mN"
@@ -121,26 +120,26 @@ object Format {
             else -> {}
         }
         val degrees = if (format == CoordinateFormat.UTM || format == CoordinateFormat.MGRS) CoordinateFormat.DECIMAL else format
-        return latitude(lat, degrees, locale) to longitude(lon, degrees, locale)
+        return latitude(lat, degrees, style) to longitude(lon, degrees, style)
     }
 
-    fun latitude(lat: Double, format: CoordinateFormat, locale: Locale = Locale.getDefault()): String =
-        coordinate(lat, if (lat >= 0) "N" else "S", format, locale)
+    fun latitude(lat: Double, format: CoordinateFormat, style: NumberStyle = NumberStyle.current()): String =
+        coordinate(lat, if (lat >= 0) "N" else "S", format, style)
 
-    fun longitude(lon: Double, format: CoordinateFormat, locale: Locale = Locale.getDefault()): String =
-        coordinate(lon, if (lon >= 0) "E" else symbols(locale).west, format, locale)
+    fun longitude(lon: Double, format: CoordinateFormat, style: NumberStyle = NumberStyle.current()): String =
+        coordinate(lon, if (lon >= 0) "E" else symbols(style).west, format, style)
 
-    private fun coordinate(value: Double, hemisphere: String, format: CoordinateFormat, locale: Locale): String {
+    private fun coordinate(value: Double, hemisphere: String, format: CoordinateFormat, style: NumberStyle): String {
         val a = abs(value)
         return when (format) {
             CoordinateFormat.DECIMAL, CoordinateFormat.UTM, CoordinateFormat.MGRS ->
-                String.format(locale, "%.5f° %s", a, hemisphere)
+                style.fixed(a, 5) + "° " + hemisphere
             CoordinateFormat.DDM -> {
                 // Round once on an integer grid so 59.9996′ never shows up as 60.000′.
                 val thousandthsOfMinute = (a * 60_000).roundToLong()
                 val deg = thousandthsOfMinute / 60_000
                 val min = (thousandthsOfMinute % 60_000) / 1000.0
-                String.format(locale, "%d° %06.3f′ %s", deg, min, hemisphere)
+                "$deg° " + style.fixed(min, 3, intDigits = 2) + "′ " + hemisphere
             }
             CoordinateFormat.DMS -> {
                 val tenthsOfSecond = (a * 36_000).roundToLong()
@@ -148,45 +147,55 @@ object Format {
                 val rem = tenthsOfSecond % 36_000
                 val min = rem / 600
                 val sec = (rem % 600) / 10.0
-                String.format(locale, "%d° %02d′ %04.1f″ %s", deg, min, sec, hemisphere)
+                "$deg° " + min.toString().padStart(2, '0') + "′ " + style.fixed(sec, 1, intDigits = 2) + "″ " + hemisphere
             }
         }
     }
 
     /** Signed decimal "lat, lon" that pastes cleanly into any map app or search box. */
-    fun plainCoordinates(lat: Double, lon: Double): String =
-        String.format(Locale.US, "%.6f, %.6f", lat, lon)
+    fun plainCoordinates(lat: Double, lon: Double): String = plainDegrees(lat) + ", " + plainDegrees(lon)
 
     /** Compact countdown: "42 min", "3 h 05 min", "4 d 7 h" ("4 j 7 h" in French). */
-    fun duration(d: Duration, locale: Locale = Locale.getDefault()): String {
+    fun duration(d: Duration, style: NumberStyle = NumberStyle.current()): String {
         val totalMinutes = d.toMinutes()
         if (totalMinutes < 1) return "< 1 min"
         val days = totalMinutes / (24 * 60)
         val hours = (totalMinutes / 60) % 24
         val minutes = totalMinutes % 60
         return when {
-            days > 0 -> "$days ${symbols(locale).day} $hours h"
-            hours > 0 -> String.format(Locale.ROOT, "%d h %02d min", hours, minutes)
+            days > 0 -> "$days ${symbols(style).day} $hours h"
+            hours > 0 -> "$hours h " + minutes.toString().padStart(2, '0') + " min"
             else -> "$minutes min"
         }
     }
 
     /** 16-point compass rose name for an azimuth in degrees (0 = north, clockwise). */
-    fun compass(azimuth: Double, locale: Locale = Locale.getDefault()): String {
+    fun compass(azimuth: Double, style: NumberStyle = NumberStyle.current()): String {
         val normalized = ((azimuth % 360) + 360) % 360
-        return symbols(locale).compassPoints[((normalized / 22.5) + 0.5).toInt() % 16]
+        return symbols(style).compassPoints[((normalized / 22.5) + 0.5).toInt() % 16]
     }
 
     /** Heading like "NE 47°", rounded so 359.7° shows as "N 0°". */
-    fun heading(degrees: Double, locale: Locale = Locale.getDefault()): String {
-        val rounded = ((Math.round(degrees) % 360) + 360) % 360
-        return "${compass(rounded.toDouble(), locale)} $rounded°"
+    fun heading(degrees: Double, style: NumberStyle = NumberStyle.current()): String {
+        val rounded = ((degrees.roundToLong() % 360) + 360) % 360
+        return "${compass(rounded.toDouble(), style)} $rounded°"
     }
 
     /** Magnetic declination like "2.1° E" (east positive). */
-    fun declination(degrees: Double, locale: Locale = Locale.getDefault()): String =
-        String.format(locale, "%.1f° %s", abs(degrees), if (degrees >= 0) "E" else symbols(locale).west)
+    fun declination(degrees: Double, style: NumberStyle = NumberStyle.current()): String =
+        style.fixed(abs(degrees), 1) + "° " + (if (degrees >= 0) "E" else symbols(style).west)
 
-    fun degrees(value: Double, locale: Locale = Locale.getDefault()): String =
-        String.format(locale, "%.0f°", value)
+    /** [value] with [decimals] digits after the mark, e.g. a magnitude "−1.5" or distance in AU. */
+    fun decimal(value: Double, decimals: Int, style: NumberStyle = NumberStyle.current()): String =
+        style.fixed(value, decimals)
+
+    /** A [fraction] of 1 as a whole percentage: "42 %". */
+    fun percent(fraction: Double, style: NumberStyle = NumberStyle.current()): String =
+        style.fixed(fraction * 100, 0) + " %"
+
+    /** Signed decimal degrees with six places, for links and other apps: "45.832622". */
+    fun plainDegrees(value: Double): String = NumberStyle.PLAIN.fixed(value, 6)
+
+    fun degrees(value: Double, style: NumberStyle = NumberStyle.current()): String =
+        style.fixed(value, 0) + "°"
 }

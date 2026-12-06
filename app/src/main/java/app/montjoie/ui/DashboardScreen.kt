@@ -76,7 +76,6 @@ import app.montjoie.sky.SkySnapshot
 import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -453,7 +452,7 @@ private fun CompassCard(
         )
         declination?.let { LabeledRow(stringResource(R.string.declination), Format.declination(it)) }
         reading.accuracyDeg?.let {
-            LabeledRow(stringResource(R.string.accuracy), String.format(Locale.getDefault(), "±%.0f°", it))
+            LabeledRow(stringResource(R.string.accuracy), "±" + Format.degrees(it))
         }
         if (compass.needsCalibration) {
             Text(
@@ -580,7 +579,7 @@ private fun MoonCard(moon: MoonInfo, southernHemisphere: Boolean, tick: Tick) {
                 Text(stringResource(moon.phase.label()), style = MaterialTheme.typography.titleLarge)
                 Text(
                     "${stringResource(R.string.illumination)} " +
-                        String.format(Locale.getDefault(), "%.0f %%", moon.illumination * 100),
+                        Format.percent(moon.illumination),
                     style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers),
                 )
                 Text(
@@ -632,15 +631,15 @@ internal fun LunarPhase.label(): Int = when (this) {
     LunarPhase.WANING_CRESCENT -> R.string.phase_waning_crescent
 }
 
-private fun GpsFix.latLonUs() = String.format(Locale.US, "%.6f,%.6f", latitude, longitude)
+private fun GpsFix.latLonUs() = Format.plainDegrees(latitude) + "," + Format.plainDegrees(longitude)
 
 private fun copyCoordinates(context: Context, fix: GpsFix) {
     context.copyToClipboard("coordinates", Format.plainCoordinates(fix.latitude, fix.longitude), R.string.copied)
 }
 
 private fun shareCoordinates(context: Context, fix: GpsFix) {
-    val lat = String.format(Locale.US, "%.6f", fix.latitude)
-    val lon = String.format(Locale.US, "%.6f", fix.longitude)
+    val lat = Format.plainDegrees(fix.latitude)
+    val lon = Format.plainDegrees(fix.longitude)
     val text = "${Format.plainCoordinates(fix.latitude, fix.longitude)}\n" +
         "https://www.openstreetmap.org/?mlat=$lat&mlon=$lon#map=15/$lat/$lon"
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)

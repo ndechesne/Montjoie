@@ -3,17 +3,17 @@ package app.montjoie.format
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Duration
-import java.util.Locale
 
 class FormatTest {
-    private val us = Locale.US
+    private val us = NumberStyle("en", '.', ",")
+    private val fr = NumberStyle("fr", ',', "\u202F")
 
     @Test
     fun gridCoordinates() {
         assertEquals("32T 334199 mE" to "5077667 mN", Format.coordinates(45.832622, 6.865175, CoordinateFormat.UTM, us))
         assertEquals("32T LR" to "34198 77667", Format.coordinates(45.832622, 6.865175, CoordinateFormat.MGRS, us))
         // No digit grouping or locale separators in grid references.
-        assertEquals("32T 334199 mE" to "5077667 mN", Format.coordinates(45.832622, 6.865175, CoordinateFormat.UTM, Locale.FRANCE))
+        assertEquals("32T 334199 mE" to "5077667 mN", Format.coordinates(45.832622, 6.865175, CoordinateFormat.UTM, fr))
         // Beyond 84° N, UTM doesn't apply: fall back to degrees.
         assertEquals("85.00000° N" to "10.00000° E", Format.coordinates(85.0, 10.0, CoordinateFormat.UTM, us))
         assertEquals("45.83262° N" to "6.86518° E", Format.coordinates(45.832622, 6.865175, CoordinateFormat.DECIMAL, us))
@@ -35,7 +35,7 @@ class FormatTest {
         assertEquals("0.31 mi", Format.distance(500.0, UnitSystem.IMPERIAL, SpeedUnit.AUTO, us))
         assertEquals("0.27 NM", Format.distance(500.0, UnitSystem.METRIC, SpeedUnit.KNOTS, us))
         assertEquals("12.0 NM", Format.distance(22_224.0, UnitSystem.METRIC, SpeedUnit.KNOTS, us))
-        assertEquals("1,3 km", Format.distance(1_250.0, UnitSystem.METRIC, SpeedUnit.AUTO, Locale.FRANCE))
+        assertEquals("1,3 km", Format.distance(1_250.0, UnitSystem.METRIC, SpeedUnit.AUTO, fr))
     }
 
     @Test
@@ -71,7 +71,7 @@ class FormatTest {
 
     @Test
     fun localeAffectsDecimalSeparator() {
-        assertEquals("45,83262° N", Format.latitude(45.832622, CoordinateFormat.DECIMAL, Locale.FRANCE))
+        assertEquals("45,83262° N", Format.latitude(45.832622, CoordinateFormat.DECIMAL, fr))
         // Plain coordinates are for pasting elsewhere and always use a dot.
         assertEquals("45.832622, -6.500000", Format.plainCoordinates(45.832622, -6.5))
     }
@@ -93,7 +93,7 @@ class FormatTest {
         assertEquals("19.4 kn", Format.speed(10.0, UnitSystem.IMPERIAL, SpeedUnit.KNOTS, us))
         // 1 knot is exactly 1852 m/h.
         assertEquals("1.0 kn", Format.speed(1852.0 / 3600.0, UnitSystem.METRIC, SpeedUnit.KNOTS, us))
-        assertEquals("0,0 km/h", Format.speed(0.0, UnitSystem.METRIC, SpeedUnit.AUTO, Locale.FRANCE))
+        assertEquals("0,0 km/h", Format.speed(0.0, UnitSystem.METRIC, SpeedUnit.AUTO, fr))
     }
 
     @Test
@@ -115,7 +115,6 @@ class FormatTest {
 
     @Test
     fun frenchSymbols() {
-        val fr = Locale.FRANCE
         assertEquals("SO", Format.compass(225.0, fr))
         assertEquals("ONO", Format.compass(292.5, fr))
         assertEquals("O 270°", Format.heading(270.0, fr))
