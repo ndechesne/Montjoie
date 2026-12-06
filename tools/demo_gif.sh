@@ -1,13 +1,13 @@
 #!/bin/sh
-# Record an animated GIF of the app in demo mode (fake Mont Blanc position, see DemoMode.kt)
-# from a connected phone, in English: scroll through the cards, then show night mode: the sky
-# map, the pointing view and red light. The demo clock starts at 14:30, so the
-# sun is up on the compass; night mode has its own clock at 22:30.
+# Record two animated GIFs of the app in demo mode (fake Mont Blanc position, see DemoMode.kt)
+# from a connected phone, in English: day mode, scrolling through the cards, and night mode: the
+# sky map, the pointing view and red light. The demo clock starts at 14:30, so the sun is up on
+# the compass; night mode has its own clock at 22:30.
 #
 # Usage: tools/demo_gif.sh   (phone unlocked and flat, USB debugging on; needs ffmpeg and
 # gifsicle). When the phone buzzes once, raise it upright towards the sky and look around for a
 # few seconds; when it buzzes twice, lay it flat again.
-# Writes docs/demo.gif
+# Writes docs/demo-day.gif and docs/demo-night.gif
 set -eu
 cd "$(dirname "$0")/.."
 TC=$HOME/Android/toolchain/bin
@@ -96,38 +96,50 @@ tap "Night mode"; sleep 2
 set_chip "Red light" false
 tap "Day mode"; sleep 1
 
-$ADB shell rm -f /sdcard/montjoie-demo.mp4
-$ADB shell screenrecord --bit-rate 12000000 --time-limit 90 /sdcard/montjoie-demo.mp4 &
-REC=$!
-START=$(date +%s.%N)
-sleep 1.5
+# Screen recordings: start one, run the steps, then stop it and pull it as $TMP/<name>.mp4.
+start_recording() {
+    $ADB shell rm -f /sdcard/montjoie-demo.mp4
+    $ADB shell screenrecord --bit-rate 12000000 --time-limit 90 /sdcard/montjoie-demo.mp4 &
+    REC=$!
+    sleep 1.5
+}
+stop_recording() {
+    $ADB shell pkill -INT screenrecord || true
+    wait $REC || true
+    sleep 1
+    $ADB pull /sdcard/montjoie-demo.mp4 "$TMP/$1.mp4" >/dev/null
+    $ADB shell rm -f /sdcard/montjoie-demo.mp4
+}
+
+start_recording
 sleep 2.5                               # position, altitude
 scroll 1550 400;  sleep 3               # compass (swaying) with sun and moon
 scroll 2150 450;  sleep 3               # saved spot, speed (below the taller compass card)
 $ADB shell input swipe 540 1900 540 300 100; $ADB shell input swipe 540 1900 540 300 100
 sleep 3                                 # sun, moon (flung to the bottom)
-NIGHT=$(date +%s.%N)
-tap "Night mode"; sleep 2               # night sky map
+stop_recording day
+
+tap "Night mode"; sleep 2
+start_recording
+sleep 2.5                               # night sky map
 buzz; wait_for "Details" 120            # raised: the pointing view
 set_chip "Details" true; sleep 5
 buzz; sleep 0.5; buzz; wait_for "Day mode" 120; sleep 1
 tap "Red light"; sleep 3                # red light
-$ADB shell pkill -INT screenrecord || true
+stop_recording night
 tap "Day mode"
-wait $REC || true
-sleep 1
-$ADB pull /sdcard/montjoie-demo.mp4 "$TMP/demo.mp4" >/dev/null
-$ADB shell rm -f /sdcard/montjoie-demo.mp4
 $ADB shell cmd locale set-app-locales $PKG --locales ""
 $ADB shell am force-stop $PKG
 
 # Skip the first second (recording start), crop the bars, 360 px wide, optimized palette. Day
 # mode at 12 fps; night mode at 6 fps, as the turning star field changes every pixel of a frame.
 H=$((BOTTOM - TOP))
-T=$(echo "$NIGHT - $START - 1" | bc)
-$FFMPEG -v error -y -ss 1 -i "$TMP/demo.mp4" \
-    -filter_complex "[0]crop=iw:$H:0:$TOP,scale=360:-2:flags=lanczos,split[d][n];[d]trim=end=$T,fps=12[day];[n]trim=start=$T,setpts=PTS-STARTPTS,fps=6[night];[day][night]concat=n=2,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
-    "$TMP/demo.gif"
 mkdir -p docs
-$GIFSICLE -O3 --lossy=30 "$TMP/demo.gif" -o docs/demo.gif
-ls -l docs/demo.gif
+for part in day:12 night:6; do
+    name=${part%:*}
+    $FFMPEG -v error -y -ss 1 -i "$TMP/$name.mp4" \
+        -vf "crop=iw:$H:0:$TOP,fps=${part#*:},scale=360:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" \
+        "$TMP/$name.gif"
+    $GIFSICLE -O3 --lossy=30 "$TMP/$name.gif" -o "docs/demo-$name.gif"
+done
+ls -l docs/demo-day.gif docs/demo-night.gif

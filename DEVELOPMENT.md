@@ -109,7 +109,8 @@ With the phone unlocked and connected:
   `fastlane/metadata/android/<locale>/images/phoneScreenshots/`, cropping off the status and
   navigation bars (they show the real clock and notifications, and would break Play's 2:1 limit).
   It finds each card by its title on screen, so it keeps working when cards change size.
-- `tools/demo_gif.sh` records the animated demo `docs/demo.gif` (needs `ffmpeg` and `gifsicle`).
+- `tools/demo_gif.sh` records the animated demos `docs/demo-day.gif` and `docs/demo-night.gif`
+  (needs `ffmpeg` and `gifsicle`). The phone buzzes when to raise it for the pointing view.
 - `tools/store_graphics.py` renders the store icon and feature graphics (needs pycairo).
 
 The scripts use `~/Android/toolchain/bin/adb` by default; set `ADB` (and `FFMPEG`, `GIFSICLE`) to
