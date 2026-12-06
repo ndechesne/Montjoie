@@ -44,8 +44,8 @@ MOON
 
 NIGHT SKY
 • A night mode with a map of the sky above you: stars, constellations, planets and the moon, turning with the compass
-• Tap a star or planet to name it, pinch to zoom in
-• Tonight: when the sky is fully dark, moonrise and moonset, and which planets are up
+• Tap a star or planet to name it, or raise the phone to aim at the sky
+• Tonight: hours of full darkness, moonrise and moonset, planets up
 • Dim red display to keep your night vision, or natural colours
 
 PRIVATE AND OFFLINE BY DESIGN

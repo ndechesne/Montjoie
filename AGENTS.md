@@ -109,6 +109,16 @@ downloads its sources into a temporary folder, or reuses one with `--input DIR`:
   windows and the status bar belongs to Android, so neither is filtered.
 - In demo mode, night mode uses its own clock starting at 22:30 today (`AppClock.skyInstant`).
 
-**Pointing view (to do)**: the map only uses the heading. To name what the phone points at, use
-the full rotation vector: the camera axis (−Z in device coordinates) in east-north-up gives an
-azimuth and altitude; match it against `SkySnapshot` positions as for taps.
+**The pointing view** (`Pointing.kt`, `compass/Orientation.kt`, `ui/SkyPointing.kt`):
+- The rotation vector sensor gives a device-to-east-north-up matrix (magnetic north), remapped
+  for the screen's rotation and low-pass filtered (factor 0.15 per event at SENSOR_DELAY_GAME).
+  `Pointing.camera` re-orthonormalises it: screen right and up are its first two columns, the
+  camera axis is up × right (out of the back), all turned to true north by the declination.
+- Perspective (gnomonic) projection: x = f (v·right)/(v·forward), y = −f (v·up)/(v·forward), with
+  f = (width / 2) / tan(fov / 2); points less than 0.2 deep (over ~78° off axis) aren't drawn.
+- Switching by tilt, with hysteresis: the camera axis above −15° shows the pointing view, below
+  −60° (nearly flat) the dashboard and dome again. The pointing view replaces the whole screen.
+- The sensor state is read in the draw phase only; the picked object comes from a
+  `derivedStateOf`, so following the sensor redraws without recomposing.
+- With Details on (a saved setting), the object picked near the cross (within fov / 15, bright
+  ones favoured as for taps) gets a ring and a small box.

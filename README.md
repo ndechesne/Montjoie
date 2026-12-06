@@ -32,7 +32,8 @@ No ads, no account, no tracking, and it works fully offline, in the mountains or
   illumination, age, moonrise, moonset, where it is in the sky, and the next full and new moon.
 - **Night sky**: a night mode with a map of the sky above you (stars, constellations, planets
   and the moon) that turns with the compass. Tap a star or planet to name it, pinch to zoom in on
-  fainter stars. A *Tonight* card says when the sky is fully dark, when the moon rises and sets,
+  fainter stars. Raise the phone towards the sky and it shows the sky behind it, full screen, and
+  names what you aim at. A *Tonight* card says when the sky is fully dark, when the moon rises and sets,
   and which planets are up. Dim red by default to keep your night vision, or in natural colours.
 - **Settings**: metric (default) or imperial units, speed unit, coordinate format, language, and
   keeping the screen on while the app is open.

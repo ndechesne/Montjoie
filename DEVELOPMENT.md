@@ -177,9 +177,6 @@ offline, private and free of Google Play Services (see [CONTRIBUTING.md](CONTRIB
 - **Golden hour and blue hour** times in the Sun card, for photographers.
 - **Stargazing window**: when the sky is dark *and* the moon is down tonight (the Tonight card
   gives darkness and moon times separately).
-- **Night sky pointing view**: point the phone at the sky to name what's in front of the camera,
-  using the full rotation sensor (the sky map only uses the heading). See AGENTS.md for the sky
-  data and algorithms already in place.
 - **More in the night sky**: the Milky Way outline (d3-celestial, BSD), Messier and OpenNGC
   (CC BY-SA) objects. Satellites, the ISS and comets need fresh orbital data, so they can't work
   offline.
