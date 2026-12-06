@@ -145,7 +145,7 @@
     <string name="device_info_copied">Device information copied</string>
     <string name="report_issue">Report an issue</string>
     <string name="close">Close</string>
-    <string name="about_body">Ad-free GPS, altitude, compass, speed, sun &amp; moon times. Offline, no tracking.</string>
+    <string name="about_body">GPS, altitude, compass, summits, sun, moon &amp; stars. No ads, offline, private.</string>
     <string name="sky_tap_hint">Tap a star or planet to name it. Pinch to zoom, double-tap to see the whole sky. The map turns with the compass; raise the phone to point at the sky. While the moon is down, the moon outside the circle shows where it will rise.</string>
     <string name="sky_north_up">North at the top: no compass</string>
     <string name="sky_needs_position">The sky map needs your position.</string>
