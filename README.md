@@ -1,6 +1,6 @@
 # Montjoie
 
-![Montjoie: GPS, altitude, compass, speed, sun & moon times. Offline. No ads. No tracking.](fastlane/metadata/android/en-US/images/featureGraphic.png)
+![Montjoie: GPS, altitude, compass, summits, sun & moon times, night sky map. Offline. No ads. No tracking.](fastlane/metadata/android/en-US/images/featureGraphic.png)
 
 Montjoie puts the outdoor data you check most on one clean screen: where you are, how high,
 which way you're facing, how fast you're going, and what the sun and moon are doing.

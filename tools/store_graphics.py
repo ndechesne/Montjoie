@@ -85,8 +85,8 @@ def feature(path, tagline):
     s.write_to_png(path)
 
 TAGLINES = {
-    "en-US": ["GPS, altitude, compass, speed,", "sun & moon times, night sky map.", "Offline. No ads. No tracking."],
-    "fr-FR": ["GPS, altitude, boussole, vitesse,", "soleil, lune et carte du ciel.", "Hors ligne. Sans pub. Privé."],
+    "en-US": ["GPS, altitude, compass, summits,", "sun & moon times, night sky map.", "Offline. No ads. No tracking."],
+    "fr-FR": ["GPS, altitude, boussole, sommets,", "soleil, lune et carte du ciel.", "Hors ligne. Sans pub. Privé."],
 }
 
 if __name__ == "__main__":
