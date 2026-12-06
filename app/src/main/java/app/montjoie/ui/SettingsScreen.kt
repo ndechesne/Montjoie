@@ -187,6 +187,7 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            LicenseButton(R.string.about_d3_license, "licenses/d3-celestial.txt")
             DeviceInfoButton(settings)
         }
     }
@@ -295,5 +296,23 @@ private fun RadioOption(selected: Boolean, label: String, supporting: String?, o
                 )
             }
         }
+    }
+}
+
+/** Shows a bundled licence text (assets/[asset]), as some of the data's licences require. */
+@Composable
+private fun LicenseButton(label: Int, asset: String) {
+    val context = LocalContext.current
+    var text by remember { mutableStateOf<String?>(null) }
+    TextButton(onClick = { text = context.assets.open(asset).bufferedReader().use { it.readText() } }) {
+        Text(stringResource(label))
+    }
+    text?.let {
+        AlertDialog(
+            onDismissRequest = { text = null },
+            confirmButton = { TextButton(onClick = { text = null }) { Text(stringResource(R.string.close)) } },
+            title = { Text(stringResource(label)) },
+            text = { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.verticalScroll(rememberScrollState())) },
+        )
     }
 }

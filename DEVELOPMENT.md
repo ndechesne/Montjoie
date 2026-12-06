@@ -95,7 +95,8 @@ Launched with the `demo` extra, debug builds replace the GPS position with a fix
 Mont Blanc summit (walking south-east), show a swaying compass heading and a fixed saved spot (the
 Goûter hut), so screenshots never reveal where you are. The clock starts at 14:30 today, so the
 sun is up and screenshots look the same whenever they're taken; sun and moon data are computed for
-real for that place and time. Release builds ignore the extra.
+real for that place and time. Night mode has its own clock, starting at 22:30 today, so its sky
+is dark. Release builds ignore the extra.
 
 ```sh
 ./gradlew installDebug
@@ -173,15 +174,15 @@ offline, private and free of Google Play Services (see [CONTRIBUTING.md](CONTRIB
     Too big for the world, so one bundled region, a user-imported file, or separate data packs.
 
 **Sky and night**
-- **Red night mode**: red-on-black display that preserves night vision.
 - **Golden hour and blue hour** times in the Sun card, for photographers.
-- **Stargazing window**: when the sky is truly dark tonight (sun below −18° and moon down).
-- **Night sky view**: point the phone at the sky to name stars, planets, constellations and deep
-  sky objects, using the compass's rotation sensor (best with red night mode). Data, all small:
-  Yale Bright Star Catalogue (9,110 naked-eye stars, public domain), IAU star names,
-  constellation lines and Milky Way outline from d3-celestial (BSD), Messier and OpenNGC
-  (CC BY-SA) objects. Planet positions are computed, e.g. with Astronomy Engine's Kotlin version
-  (MIT). Satellites, the ISS and comets need fresh orbital data, so they can't work offline.
+- **Stargazing window**: when the sky is dark *and* the moon is down tonight (the Tonight card
+  gives darkness and moon times separately).
+- **Night sky pointing view**: point the phone at the sky to name what's in front of the camera,
+  using the full rotation sensor (the sky map only uses the heading). See AGENTS.md for the sky
+  data and algorithms already in place.
+- **More in the night sky**: the Milky Way outline (d3-celestial, BSD), Messier and OpenNGC
+  (CC BY-SA) objects. Satellites, the ISS and comets need fresh orbital data, so they can't work
+  offline.
 
 **Convenience**
 - **Home screen widget**: sunrise, sunset and moon phase at a glance.

@@ -42,8 +42,14 @@ MOON
 • Moonrise, moonset and current position
 • Dates of the next full moon and new moon
 
+NIGHT SKY
+• A night mode with a map of the sky above you: stars, constellations, planets and the moon, turning with the compass
+• Tap a star or planet to name it, pinch to zoom in
+• Tonight: when the sky is fully dark, moonrise and moonset, and which planets are up
+• Dim red display to keep your night vision, or natural colours
+
 PRIVATE AND OFFLINE BY DESIGN
-Montjoie does not even request internet access. Your location is used only on your phone to compute what you see, and is never collected or shared. The only position Montjoie keeps is a spot you choose to save, and it stays on your phone. Sun and moon data is calculated on the device, so everything works in the mountains or at sea, far from any network.
+Montjoie does not even request internet access. Your location is used only on your phone to compute what you see, and is never collected or shared. The only position Montjoie keeps is a spot you choose to save, and it stays on your phone. Sun, moon and star positions are calculated on the device, so everything works in the mountains or at sea, far from any network.
 
 Metric by default, with imperial units available in the settings, and an option to keep the screen on while the app is open.
 
@@ -53,3 +59,4 @@ A montjoie is an old French name for a cairn, the pile of stones walkers build t
 Montjoie is free and open source software, released under the Apache 2.0 license:
 https://github.com/ndechesne/Montjoie
 Summit data © OpenStreetMap contributors (ODbL).
+Stars: Yale Bright Star Catalogue (NASA HEASARC) and IAU star names. Constellations © 2015 Olaf Frohn (d3-celestial, BSD licence).

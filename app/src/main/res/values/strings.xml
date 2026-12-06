@@ -118,7 +118,8 @@
     <string name="about_version">Montjoie %1$s</string>
     <string name="about_name_title">Why “Montjoie”?</string>
     <string name="about_credits_title">Credits</string>
-    <string name="about_credits_body">Summit data © OpenStreetMap contributors, available under the Open Database License (ODbL).</string>
+    <string name="about_credits_body">Summit data © OpenStreetMap contributors, available under the Open Database License (ODbL). Stars from the Yale Bright Star Catalogue (NASA HEASARC), with names from the IAU Catalog of Star Names. Constellation lines and names © 2015 Olaf Frohn (d3-celestial), under the BSD 3-Clause licence.</string>
+    <string name="about_d3_license">d3-celestial licence</string>
     <string name="about_name_body">A montjoie is an old French name for a cairn, the pile of stones walkers build to mark the trail. Like a cairn, this app is here to always help you find your way.</string>
     <string name="saved_spot">Saved spot</string>
     <string name="save_spot">Save this spot</string>

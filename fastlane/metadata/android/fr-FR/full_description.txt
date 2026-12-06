@@ -42,8 +42,14 @@ LUNE
 • Lever, coucher et position actuelle
 • Dates de la prochaine pleine lune et de la prochaine nouvelle lune
 
+CIEL NOCTURNE
+• Un mode nuit avec la carte du ciel au-dessus de vous : étoiles, constellations, planètes et lune, qui tourne avec la boussole
+• Touchez une étoile ou une planète pour la nommer, pincez pour zoomer
+• Cette nuit : quand le ciel est complètement noir, lever et coucher de la lune, et les planètes visibles
+• Affichage rouge tamisé pour préserver la vision nocturne, ou couleurs naturelles
+
 PRIVÉE ET HORS LIGNE PAR CONCEPTION
-Montjoie ne demande même pas l'accès à Internet. Votre position sert uniquement, sur votre téléphone, à calculer ce que vous voyez ; elle n'est jamais collectée ni partagée. La seule position que Montjoie conserve est un point que vous choisissez d'enregistrer, et il reste sur votre téléphone. Les données du soleil et de la lune sont calculées sur l'appareil : tout fonctionne en montagne ou en mer, loin de tout réseau.
+Montjoie ne demande même pas l'accès à Internet. Votre position sert uniquement, sur votre téléphone, à calculer ce que vous voyez ; elle n'est jamais collectée ni partagée. La seule position que Montjoie conserve est un point que vous choisissez d'enregistrer, et il reste sur votre téléphone. Les positions du soleil, de la lune et des étoiles sont calculées sur l'appareil : tout fonctionne en montagne ou en mer, loin de tout réseau.
 
 Unités métriques par défaut, unités impériales disponibles dans les paramètres, et une option pour garder l'écran allumé tant que l'application est ouverte.
 
@@ -53,3 +59,4 @@ Une montjoie est un ancien nom français pour un cairn, ce tas de pierres que le
 Montjoie est un logiciel libre et open source, publié sous licence Apache 2.0 :
 https://github.com/ndechesne/Montjoie
 Données des sommets © les contributeurs d'OpenStreetMap (ODbL).
+Étoiles : Yale Bright Star Catalogue (NASA HEASARC) et noms d'étoiles de l'UAI. Constellations © 2015 Olaf Frohn (d3-celestial, licence BSD).

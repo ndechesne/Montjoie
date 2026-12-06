@@ -119,7 +119,8 @@
     <string name="about_version">Montjoie %1$s</string>
     <string name="about_name_title">Pourquoi « Montjoie » ?</string>
     <string name="about_credits_title">Crédits</string>
-    <string name="about_credits_body">Données des sommets © les contributeurs d\'OpenStreetMap, disponibles sous licence Open Database License (ODbL).</string>
+    <string name="about_credits_body">Données des sommets © les contributeurs d\'OpenStreetMap, disponibles sous licence Open Database License (ODbL). Étoiles du Yale Bright Star Catalogue (NASA HEASARC), avec les noms du catalogue des noms d\'étoiles de l\'UAI. Lignes et noms des constellations © 2015 Olaf Frohn (d3-celestial), sous licence BSD à 3 clauses.</string>
+    <string name="about_d3_license">Licence de d3-celestial</string>
     <string name="about_name_body">Une montjoie est un ancien nom français pour un cairn, ce tas de pierres que les marcheurs élèvent pour baliser le sentier. Comme un cairn, cette application est là pour toujours vous aider à trouver votre chemin.</string>
     <string name="saved_spot">Point enregistré</string>
     <string name="save_spot">Enregistrer ce point</string>
