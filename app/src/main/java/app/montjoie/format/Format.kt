@@ -1,6 +1,6 @@
 package app.montjoie.format
 
-import java.time.Duration
+import kotlin.time.Duration
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -157,7 +157,7 @@ object Format {
 
     /** Compact countdown: "42 min", "3 h 05 min", "4 d 7 h" ("4 j 7 h" in French). */
     fun duration(d: Duration, style: NumberStyle = NumberStyle.current()): String {
-        val totalMinutes = d.toMinutes()
+        val totalMinutes = d.inWholeMinutes
         if (totalMinutes < 1) return "< 1 min"
         val days = totalMinutes / (24 * 60)
         val hours = (totalMinutes / 60) % 24

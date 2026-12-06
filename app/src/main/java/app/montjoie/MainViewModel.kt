@@ -1,5 +1,7 @@
 package app.montjoie
 
+import kotlinx.datetime.TimeZone
+import kotlin.time.Instant
 import android.app.Application
 import java.nio.ByteBuffer
 import java.util.Locale
@@ -47,7 +49,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.ZonedDateTime
 import kotlin.math.round
 
 data class UiState(
@@ -74,9 +75,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Emits now, then at the top of every minute. */
-    private val minuteTicker: Flow<ZonedDateTime> = flow {
+    private val minuteTicker: Flow<Instant> = flow {
         while (true) {
-            emit(AppClock.zoned())
+            emit(AppClock.instant())
             delay(60_000 - AppClock.millis() % 60_000)
         }
     }
@@ -88,7 +89,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val astro: Flow<AstroSnapshot?> =
         combine(astroPosition, minuteTicker) { pos, now ->
-            pos?.let { (lat, lon) -> Astro.snapshot(lat, lon, now) }
+            pos?.let { (lat, lon) -> Astro.snapshot(lat, lon, now, TimeZone.currentSystemDefault()) }
         }.flowOn(Dispatchers.Default)
 
     /**
@@ -137,7 +138,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** The night sky clock: emits now, then every 30 s (the sky turns 1° in 4 minutes). */
-    private val skyTicker: Flow<java.time.Instant> = flow {
+    private val skyTicker: Flow<Instant> = flow {
         while (true) {
             emit(AppClock.skyInstant())
             delay(30_000)
@@ -146,7 +147,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The sky for the current position, computed only while the night sky screen is shown. */
     val sky: StateFlow<SkySnapshot?> =
-        combine(astroPosition, skyTicker) { pos, now -> pos?.let { (lat, lon) -> SkyView.snapshot(skyData.await(), lat, lon, now) } }
+        combine(astroPosition, skyTicker) { pos, now -> pos?.let { (lat, lon) -> SkyView.snapshot(skyData.await(), lat, lon, now, TimeZone.currentSystemDefault()) } }
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

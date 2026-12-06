@@ -3,7 +3,7 @@ package app.montjoie.sky
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Instant
+import kotlin.time.Instant
 import kotlin.math.abs
 import kotlin.math.cos
 

@@ -30,8 +30,10 @@ import androidx.compose.ui.unit.dp
 import app.montjoie.AppClock
 import app.montjoie.R
 import kotlinx.coroutines.delay
-import java.time.Instant
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import kotlin.time.Instant
 
 /** Tabular (fixed-width) digits so live-updating numbers don't jitter. */
 val TabularNumbers = TextStyle(fontFeatureSettings = "tnum")
@@ -50,6 +52,12 @@ fun rememberTick(): State<Tick> = produceState(Tick.current()) {
         value = Tick.current()
     }
 }
+
+/** [this] in the phone's time zone, for display. */
+fun Instant.local(): ZonedDateTime = java.time.Instant.ofEpochMilli(toEpochMilliseconds()).atZone(ZoneId.systemDefault())
+
+/** [instant] in the phone's time zone, formatted. */
+fun DateTimeFormatter.format(instant: Instant): String = format(instant.local())
 
 @Composable
 fun rememberTimeFormatter(): DateTimeFormatter {

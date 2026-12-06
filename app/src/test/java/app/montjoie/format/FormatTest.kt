@@ -2,7 +2,9 @@ package app.montjoie.format
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 class FormatTest {
     private val us = NumberStyle("en", '.', ",")
@@ -98,10 +100,10 @@ class FormatTest {
 
     @Test
     fun durations() {
-        assertEquals("< 1 min", Format.duration(Duration.ofSeconds(30), us))
-        assertEquals("42 min", Format.duration(Duration.ofMinutes(42), us))
-        assertEquals("3 h 05 min", Format.duration(Duration.ofMinutes(185), us))
-        assertEquals("4 d 7 h", Format.duration(Duration.ofHours(103).plusMinutes(20), us))
+        assertEquals("< 1 min", Format.duration(30.seconds, us))
+        assertEquals("42 min", Format.duration(42.minutes, us))
+        assertEquals("3 h 05 min", Format.duration(185.minutes, us))
+        assertEquals("4 d 7 h", Format.duration(103.hours + 20.minutes, us))
     }
 
     @Test
@@ -121,8 +123,8 @@ class FormatTest {
         assertEquals("6° 30,000′ O", Format.longitude(-6.5, CoordinateFormat.DDM, fr))
         assertEquals("13,5° O", Format.declination(-13.5, fr))
         assertEquals("19,4 nd", Format.speed(10.0, UnitSystem.METRIC, SpeedUnit.KNOTS, fr))
-        assertEquals("4 j 7 h", Format.duration(Duration.ofHours(103), fr))
-        assertEquals("3 h 05 min", Format.duration(Duration.ofMinutes(185), fr))
+        assertEquals("4 j 7 h", Format.duration(103.hours, fr))
+        assertEquals("3 h 05 min", Format.duration(185.minutes, fr))
         // French groups thousands with a narrow no-break space.
         assertEquals("4\u202F809 m", Format.altitude(4808.7, UnitSystem.METRIC, fr))
     }

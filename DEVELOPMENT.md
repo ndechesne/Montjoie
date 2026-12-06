@@ -3,8 +3,10 @@
 ## Stack
 
 Kotlin, Jetpack Compose (Material 3, dynamic colour), DataStore for settings, AppCompat for the
-in-app language. Sun and moon times come from `astro/SunCalc.kt`, a plain Kotlin port of
-[commons-suncalc](https://shredzone.org/maven/commons-suncalc/) (Apache-2.0, © Richard Körber). No Google Play Services: location comes from the platform `LocationManager`.
+in-app language, and kotlinx-datetime for times in the logic, so it doesn't depend on `java.time`.
+Sun and moon times come from `astro/SunCalc.kt`, a plain Kotlin port of
+[commons-suncalc](https://shredzone.org/maven/commons-suncalc/) (Apache-2.0, © Richard Körber).
+No Google Play Services: location comes from the platform `LocationManager`.
 minSdk 26 (Android 8.0), target/compile SDK 36.
 
 Design principles: everything works offline (the app has no `INTERNET` permission), no ads,

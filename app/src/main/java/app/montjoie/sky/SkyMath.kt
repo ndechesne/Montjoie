@@ -1,6 +1,6 @@
 package app.montjoie.sky
 
-import java.time.Instant
+import kotlin.time.Instant
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -22,7 +22,7 @@ object SkyMath {
     private const val J2000 = 2_451_545.0
 
     fun julianDay(instant: Instant): Double =
-        instant.epochSecond / 86_400.0 + instant.nano / 86_400e9 + 2_440_587.5
+        instant.epochSeconds / 86_400.0 + instant.nanosecondsOfSecond / 86_400e9 + 2_440_587.5
 
     /** Greenwich mean sidereal time in degrees (IAU 1982). */
     fun greenwichSiderealDeg(jd: Double): Double {

@@ -4,9 +4,8 @@ import app.montjoie.astro.Astro
 import app.montjoie.astro.Darkness
 import app.montjoie.astro.MoonInfo
 import app.montjoie.astro.SunCalc
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZonedDateTime
+import kotlinx.datetime.TimeZone
+import kotlin.time.Instant
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -74,8 +73,8 @@ class SkySnapshot(
     val darkness: Darkness,
     val moonInfo: MoonInfo,
     /** The next moonrise and moonset within a day, null when there's none. */
-    val nextMoonrise: ZonedDateTime?,
-    val nextMoonset: ZonedDateTime?,
+    val nextMoonrise: Instant?,
+    val nextMoonset: Instant?,
     /** Where the Moon will rise next (degrees from north), shown while it's down. */
     val nextMoonriseAzimuth: Double?,
 ) {
@@ -93,7 +92,7 @@ object SkyView {
     /** Stars further below the horizon than this are dropped. */
     private const val BELOW_HORIZON_DEG = -3.0
 
-    fun snapshot(data: SkyData, latitude: Double, longitude: Double, instant: Instant): SkySnapshot {
+    fun snapshot(data: SkyData, latitude: Double, longitude: Double, instant: Instant, zone: TimeZone): SkySnapshot {
         val jd = SkyMath.julianDay(instant)
         val byAbbreviation = data.constellations.associateBy { it.abbreviation }
         val stars = data.stars.mapNotNull { star ->
@@ -112,18 +111,17 @@ object SkyView {
             val pos = Planets.position(p, jd)
             SkyObject.PlanetObject(pos, SkyMath.see(pos.j2000, latitude, longitude, jd))
         }
-        val zoned = ZonedDateTime.ofInstant(instant, ZoneId.systemDefault())
-        val moon = Astro.moon(latitude, longitude, zoned)
-        val sun = Astro.sun(latitude, longitude, zoned)
-        val nextMoon = SunCalc.moonTimes(instant.toEpochMilli(), latitude, longitude, SunCalc.DAY_MS)
+        val moon = Astro.moon(latitude, longitude, instant, zone)
+        val sun = Astro.sun(latitude, longitude, instant, zone)
+        val nextMoon = SunCalc.moonTimes(instant.toEpochMilliseconds(), latitude, longitude, SunCalc.DAY_MS)
         return SkySnapshot(
             instant, stars, lines, labels, milkyWay, planets,
             SkyObject.MoonObject(Horizontal(moon.azimuth, moon.altitude), moon.illumination, moon.waxing),
             SkyObject.SunObject(Horizontal(sun.azimuth, sun.altitude)),
-            Astro.darkness(latitude, longitude, zoned),
+            Astro.darkness(latitude, longitude, instant),
             moon,
-            nextMoon.rise?.let { ZonedDateTime.ofInstant(Instant.ofEpochMilli(it), zoned.zone) },
-            nextMoon.set?.let { ZonedDateTime.ofInstant(Instant.ofEpochMilli(it), zoned.zone) },
+            nextMoon.rise?.let { Instant.fromEpochMilliseconds(it) },
+            nextMoon.set?.let { Instant.fromEpochMilliseconds(it) },
             nextMoon.rise?.let { SunCalc.moonPosition(it, latitude, longitude).azimuth },
         )
     }

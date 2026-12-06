@@ -72,10 +72,13 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
+        // kotlin.time.Instant, used with kotlinx-datetime, is stable from Kotlin 2.3.
+        optIn.add("kotlin.time.ExperimentalTime")
     }
 }
 
 dependencies {
+    implementation(libs.kotlinx.datetime)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)

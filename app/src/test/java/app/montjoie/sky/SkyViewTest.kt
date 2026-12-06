@@ -6,7 +6,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import java.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlin.time.Instant
 
 class SkyViewTest {
     private val data by lazy {
@@ -33,7 +34,7 @@ class SkyViewTest {
 
     @Test
     fun snapshotFromChamonixOnAWinterNight() {
-        val sky = SkyView.snapshot(data, 45.83, 6.87, Instant.parse("2026-01-15T22:00:00Z"))
+        val sky = SkyView.snapshot(data, 45.83, 6.87, Instant.parse("2026-01-15T22:00:00Z"), TimeZone.of("Europe/Paris"))
         val polaris = sky.stars.single { it.star.name == "Polaris" }
         // Polaris stands at about the latitude, due north.
         assertEquals(45.83, polaris.position.altitude, 1.0)
@@ -48,7 +49,7 @@ class SkyViewTest {
 
     @Test
     fun tapFavoursBrightObjects() {
-        val sky = SkyView.snapshot(data, 45.83, 6.87, Instant.parse("2026-01-15T22:00:00Z"))
+        val sky = SkyView.snapshot(data, 45.83, 6.87, Instant.parse("2026-01-15T22:00:00Z"), TimeZone.of("Europe/Paris"))
         val sirius = sky.stars.single { it.star.name == "Sirius" }
         val (x, y) = SkyView.project(sirius.position, 0.0, 500f)
         val hit = SkyView.objectAt(sky, x + 8, y + 8, 0.0, 500f, reach = 40f)

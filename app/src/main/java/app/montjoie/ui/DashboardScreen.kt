@@ -73,9 +73,8 @@ import app.montjoie.nav.SeenPeak
 import app.montjoie.nav.Summits
 import app.montjoie.settings.AppSettings
 import app.montjoie.sky.SkySnapshot
-import java.time.Duration
+import kotlin.time.Instant
 import java.time.ZoneId
-import java.time.ZonedDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -528,7 +527,7 @@ private const val COURSE_MIN_MPS = 1.0f
 @Composable
 private fun SunCard(sun: SunInfo, tick: Tick) {
     val time = rememberTimeFormatter()
-    fun ZonedDateTime?.fmt() = this?.format(time) ?: "—"
+    fun Instant?.fmt() = this?.let { time.format(it) } ?: "—"
 
     InfoCard(title = stringResource(R.string.sun)) {
         when {
@@ -555,7 +554,7 @@ private fun SunCard(sun: SunInfo, tick: Tick) {
 @Composable
 private fun nextSunEvent(sun: SunInfo, tick: Tick): String? {
     val event = sun.nextEvent ?: return null
-    val left = Format.duration(Duration.between(tick.now, event.time.toInstant()))
+    val left = Format.duration(event.time - tick.now)
     return stringResource(if (event.rise) R.string.sunrise_in else R.string.sunset_in, left)
 }
 
@@ -564,7 +563,7 @@ private fun MoonCard(moon: MoonInfo, southernHemisphere: Boolean, tick: Tick) {
     val time = rememberTimeFormatter()
     val date = rememberDateFormatter()
     val noneToday = stringResource(R.string.none_today)
-    fun ZonedDateTime?.fmt() = this?.format(time) ?: noneToday
+    fun Instant?.fmt() = this?.let { time.format(it) } ?: noneToday
 
     InfoCard(title = stringResource(R.string.moon)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -600,11 +599,11 @@ private fun MoonCard(moon: MoonInfo, southernHemisphere: Boolean, tick: Tick) {
         LabeledRow(stringResource(R.string.position_now), skyPosition(moon.azimuth, moon.altitude))
         LabeledRow(
             stringResource(R.string.next_full_moon),
-            stringResource(R.string.date_in, moon.nextFull.format(date), Format.duration(Duration.between(tick.now, moon.nextFull.toInstant()))),
+            stringResource(R.string.date_in, date.format(moon.nextFull), Format.duration(moon.nextFull - tick.now)),
         )
         LabeledRow(
             stringResource(R.string.next_new_moon),
-            stringResource(R.string.date_in, moon.nextNew.format(date), Format.duration(Duration.between(tick.now, moon.nextNew.toInstant()))),
+            stringResource(R.string.date_in, date.format(moon.nextNew), Format.duration(moon.nextNew - tick.now)),
         )
     }
 }

@@ -239,10 +239,10 @@ fun TonightCard(sky: SkySnapshot) {
     InfoCard(stringResource(R.string.tonight)) {
         val d = sky.darkness
         val darkness = when {
-            d.darkNow && d.end != null -> stringResource(R.string.dark_until, d.end.format(time))
+            d.darkNow && d.end != null -> stringResource(R.string.dark_until, time.format(d.end))
             d.darkNow -> stringResource(R.string.dark_all_night)
-            d.start != null && d.end != null -> stringResource(R.string.time_range, d.start.format(time), d.end.format(time))
-            d.start != null -> stringResource(R.string.dark_from, d.start.format(time))
+            d.start != null && d.end != null -> stringResource(R.string.time_range, time.format(d.start), time.format(d.end))
+            d.start != null -> stringResource(R.string.dark_from, time.format(d.start))
             else -> stringResource(R.string.no_darkness)
         }
         LabeledRow(stringResource(R.string.full_darkness), darkness)
@@ -257,7 +257,7 @@ fun TonightCard(sky: SkySnapshot) {
             sky.nextMoonset?.let { R.string.moonset to it },
         ).sortedBy { it.second }.forEach { (label, at) ->
             val where = if (label == R.string.moonrise) sky.nextMoonriseAzimuth?.let { " · " + Format.heading(it) } else null
-            LabeledRow(stringResource(label), at.format(time) + (where ?: ""))
+            LabeledRow(stringResource(label), time.format(at) + (where ?: ""))
         }
         val up = sky.planets.filter { it.position.altitude > 0 }.sortedBy { it.magnitude }
         LabeledRow(
