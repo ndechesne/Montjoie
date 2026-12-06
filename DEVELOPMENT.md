@@ -124,6 +124,9 @@ With the phone unlocked and connected:
   It finds each card by its title on screen, so it keeps working when cards change size.
 - `tools/demo_gif.sh` records the animated demos `docs/demo-day.gif` and `docs/demo-night.gif`
   (needs `ffmpeg` and `gifsicle`). The phone buzzes when to raise it for the pointing view.
+  They're recorded in English only, and the French home page shows them too. To do: record a
+  French pass as well, as `screenshots.sh` does, into `docs/fr/demo-day.gif` and
+  `docs/fr/demo-night.gif`, and point `docs/fr/index.html` at them.
 - `tools/store_graphics.py` renders the store icon and feature graphics (needs pycairo).
 
 The scripts use `~/Android/toolchain/bin/adb` by default; set `ADB` (and `FFMPEG`, `GIFSICLE`) to
