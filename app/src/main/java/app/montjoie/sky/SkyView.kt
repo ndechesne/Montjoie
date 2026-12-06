@@ -49,6 +49,15 @@ sealed interface SkyObject {
     }
 }
 
+/** Identifies an object across sky refreshes, so a selection survives them. */
+val SkyObject.key: String
+    get() = when (this) {
+        is SkyObject.StarObject -> "star:${star.hr}"
+        is SkyObject.PlanetObject -> "planet:${planet.planet}"
+        is SkyObject.MoonObject -> "moon"
+        is SkyObject.SunObject -> "sun"
+    }
+
 data class SkyLabel(val constellation: Constellation, val position: Horizontal)
 
 /** Everything on the sky map for one place and time; directions don't depend on the heading. */

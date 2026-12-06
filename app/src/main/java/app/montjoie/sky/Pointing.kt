@@ -36,6 +36,36 @@ data class Camera(val forward: Vec3, val right: Vec3, val up: Vec3) {
 
 /** The pointing view: a perspective (gnomonic) projection of the sky behind the phone. */
 object Pointing {
+    /** Field of view across the screen's width, in degrees: default and pinch limits. */
+    const val DEFAULT_FOV = 60f
+    const val MIN_FOV = 15f
+    const val MAX_FOV = 100f
+
+    /** Raised to upright (the camera at the horizon or above), the night sky becomes the pointing view. */
+    private const val ENTER_DEG = 0.0
+
+    /** It goes back to the map only once nearly flat, so looking just under the horizon keeps it. */
+    private const val LEAVE_DEG = -60.0
+
+    /** Within this angle of the aim, an object is named (scaled with the field of view). */
+    fun targetReach(fov: Float) = fov / 15.0
+
+    /** Whether to show the pointing view with the camera at [altitude], [wasPointing] before. */
+    fun pointing(altitude: Double, wasPointing: Boolean): Boolean = when {
+        altitude > ENTER_DEG -> true
+        altitude < LEAVE_DEG -> false
+        else -> wasPointing
+    }
+
+    /**
+     * Quarter turns clockwise (0..3) that keep the controls upright for a camera [roll], from the
+     * [current] ones: they turn only once well past half-way, so they don't flicker around 45°.
+     */
+    fun quarterTurns(roll: Double, current: Int): Int {
+        val off = SkyMath.norm(roll - current * 90.0).let { if (it > 180) it - 360 else it }
+        return if (kotlin.math.abs(off) > 60) Math.floorMod(Math.round(roll / 90).toInt(), 4) else current
+    }
+
     /**
      * The camera from Android's rotation matrix [r] (device to east-north-up, already remapped to
      * the screen's rotation), turned from magnetic to true north by [declination] degrees east.

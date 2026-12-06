@@ -555,15 +555,9 @@ private fun SunCard(sun: SunInfo, tick: Tick) {
 
 @Composable
 private fun nextSunEvent(sun: SunInfo, tick: Tick): String? {
-    val rise = sun.nextRise?.toInstant()
-    val set = sun.nextSet?.toInstant()
-    return when {
-        rise != null && (set == null || rise.isBefore(set)) ->
-            stringResource(R.string.sunrise_in, Format.duration(Duration.between(tick.now, rise)))
-        set != null ->
-            stringResource(R.string.sunset_in, Format.duration(Duration.between(tick.now, set)))
-        else -> null
-    }
+    val event = sun.nextEvent ?: return null
+    val left = Format.duration(Duration.between(tick.now, event.time.toInstant()))
+    return stringResource(if (event.rise) R.string.sunrise_in else R.string.sunset_in, left)
 }
 
 @Composable

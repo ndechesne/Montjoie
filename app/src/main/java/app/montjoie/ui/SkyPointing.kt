@@ -1,17 +1,17 @@
 package app.montjoie.ui
 
+import app.montjoie.sky.LabelSpace
+import app.montjoie.sky.SkyDetail
+import app.montjoie.sky.SkyStyle
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -29,16 +29,7 @@ import app.montjoie.sky.Horizontal
 import app.montjoie.sky.Pointing
 import app.montjoie.sky.SkyObject
 import app.montjoie.sky.SkySnapshot
-import kotlin.math.log2
 import kotlin.math.tan
-
-/** Field of view across the screen's width, in degrees: default and pinch limits. */
-internal const val POINTING_FOV = 60f
-private const val MIN_FOV = 15f
-private const val MAX_FOV = 100f
-
-/** Within this angle of the aim, an object is named (scaled with the field of view). */
-internal fun targetReach(fov: Float) = fov / 15.0
 
 /**
  * The sky behind the phone, as through a window, with [target] the object picked near the middle. The
@@ -71,7 +62,7 @@ fun SkyPointingView(
         modifier = modifier
             .clipToBounds()
             .pointerInput(Unit) {
-                detectTransformGestures { _, _, zoom, _ -> onFov((currentFov / zoom).coerceIn(MIN_FOV, MAX_FOV)) }
+                detectTransformGestures { _, _, zoom, _ -> onFov((currentFov / zoom).coerceIn(Pointing.MIN_FOV, Pointing.MAX_FOV)) }
             },
     ) {
         drawRect(SkyBackground)
@@ -82,10 +73,9 @@ fun SkyPointingView(
         fun onScreen(o: Offset) = o.x > -40 && o.y > -40 && o.x < size.width + 40 && o.y < size.height + 40
 
         // Zooming in (a narrower view) shows fainter stars and more names.
-        val steps = log2(POINTING_FOV / fov).coerceAtLeast(0f)
-        val faintest = (FAINTEST_MAGNITUDE + 0.5 * steps).coerceAtMost(6.0)
-        val namedUpTo = 1.6 + 1.3 * steps
-        val sizeBoost = 1.3f + 0.2f * steps
+        val detail = SkyDetail.forPointing(fov)
+        val faintest = detail.faintest
+        val sizeBoost = detail.sizeBoost
 
         drawMilkyWay(sky, dot, { focal * Math.toRadians(it.radius).toFloat() }) { at(sky.milkyWay[it].position) }
         // The horizon, every 2°, broken where it goes behind the camera.
@@ -108,7 +98,7 @@ fun SkyPointingView(
             val o = at(s.position)?.takeIf(::onScreen) ?: return@mapNotNull null
             // Below the horizon, dimmed: the ground hides them.
             val alpha = if (s.position.altitude < 0) 0.3f else if (s.magnitude > faintest - 1) 0.7f else 1f
-            drawCircle(starColor(s.star.colorIndex).copy(alpha = alpha), starRadius(s.magnitude).dp.toPx() * sizeBoost, o)
+            drawCircle(starColor(s.star.colorIndex).copy(alpha = alpha), SkyStyle.starRadius(s.magnitude).dp.toPx() * sizeBoost, o)
             s to o
         }
         val shownPlanets = sky.planets.mapNotNull { p ->
@@ -148,7 +138,7 @@ fun SkyPointingView(
             return Offset(c.x + d.x * cosR + d.y * sinR, c.y - d.x * sinR + d.y * cosR)
         }
         rotate(roll, c) {
-            val taken = mutableListOf<Rect>()
+            val taken = LabelSpace()
             val gap = 7.dp.toPx() * sizeBoost
             for ((az, label) in (0 until 8).map { it * 45.0 to Format.compass(it * 45.0) }) {
                 at(Horizontal(az, 0.0))?.takeIf(::onScreen)?.let {
@@ -160,12 +150,11 @@ fun SkyPointingView(
                 drawLabel(measurer, planetNames.getValue(p.planet.planet), level(o) + Offset(gap + 2.dp.toPx(), 0f), nameStyle.copy(color = color), taken)
             }
             for ((s, o) in shownStars) {
-                if (s.star.name.isEmpty() || s.magnitude > namedUpTo) continue
+                if (s.star.name.isEmpty() || s.magnitude > detail.namedUpTo) continue
                 drawLabel(measurer, s.star.name(french), level(o) + Offset(gap, 0f), nameStyle, taken)
             }
-            val maxRank = if (fov > 70f) 1 else if (fov > 35f) 2 else 3
             for (label in sky.constellationLabels.sortedBy { it.constellation.rank }) {
-                if (label.constellation.rank > maxRank) continue
+                if (label.constellation.rank > detail.maxRank) continue
                 val o = at(label.position)?.takeIf(::onScreen) ?: continue
                 drawLabel(measurer, label.constellation.name(french).uppercase(), level(o), labelStyle, taken, centered = true)
             }

@@ -31,6 +31,10 @@ class AstroTest {
         // Next event after 10:00 is today's sunset.
         assertNear(sun.set!!, sun.nextSet, Duration.ofMinutes(1))
         assertTrue(sun.nextRise!!.isAfter(sun.nextSet))
+        assertEquals(SunEvent(false, sun.nextSet!!), sun.nextEvent)
+        // Before dawn, the next event is the sunrise.
+        val early = Astro.sun(48.8566, 2.3522, ZonedDateTime.of(2024, 6, 21, 4, 0, 0, 0, paris))
+        assertEquals(true, early.nextEvent?.rise)
     }
 
     @Test
@@ -67,6 +71,8 @@ class AstroTest {
         assertEquals(Duration.ZERO, sun.dayLength)
         assertEquals(null, sun.riseAzimuth)
         assertEquals(null, sun.setAzimuth)
+        // The sun comes back mid-January, so there's still a next sunrise within the search window or none.
+        assertTrue(sun.nextEvent == null || sun.nextEvent!!.rise)
     }
 
     @Test

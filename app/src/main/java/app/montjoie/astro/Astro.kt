@@ -34,7 +34,22 @@ data class SunInfo(
     /** Directions (north-based degrees) of today's rise and set, when they happen. */
     val riseAzimuth: Double?,
     val setAzimuth: Double?,
-)
+) {
+    /** The next sunrise or sunset, whichever comes first, for a countdown; null in polar day or night. */
+    val nextEvent: SunEvent?
+        get() {
+            val rise = nextRise
+            val set = nextSet
+            return when {
+                rise != null && (set == null || rise.isBefore(set)) -> SunEvent(true, rise)
+                set != null -> SunEvent(false, set)
+                else -> null
+            }
+        }
+}
+
+/** A sunrise ([rise]) or sunset, at [time]. */
+data class SunEvent(val rise: Boolean, val time: ZonedDateTime)
 
 data class MoonInfo(
     val rise: ZonedDateTime?,
