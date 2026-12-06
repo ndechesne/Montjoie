@@ -60,6 +60,13 @@ adds the rules that are easy to miss.
 - It keeps named summits with an elevation and at least 1 km of isolation (distance to the
   nearest higher one, computed over the whole world, capped at 100 km): about 403,000 summits,
   6.8 MB.
+- The extracts behind the committed `peaks.bin` are archived on GitHub as a data release, not in
+  git: currently `summit-data-2026-12-06` (`peaks-<region>.osm.pbf`, `volcanoes.osm` and a README
+  with sources, dates and the ODbL credit). Unzip it and run `tools/peaks.py <folder>` to rebuild
+  or reprocess without downloading. Whenever `peaks.bin` is rebuilt from new data, publish a new
+  `summit-data-<date>` release with the new extracts and an updated README, on the commit that
+  updates `peaks.bin`, with `gh release create ... --latest=false` so `releases/latest` still
+  points at the app, and update the release name here.
 - The file is split into 1°×1° tiles, each compressed on its own, and stored uncompressed in the
   APK (`noCompress` in `app/build.gradle.kts`), so `nav/PeakTiles.kt` reads only the tiles
   within 50 km of the position. The format is described at the top of `tools/peaks.py`.
