@@ -9,6 +9,10 @@ class PointingTest {
     // Rotation matrices, row-major, device axes (x right, y up the screen, z out of it) to ENU.
     private val flatTopNorth = floatArrayOf(1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f)
     private val uprightFacingNorth = floatArrayOf(1f, 0f, 0f, 0f, 0f, -1f, 0f, 1f, 0f)
+    // Facing north, turned on its side with the top of the screen to the west (left).
+    private val sidewaysFacingNorth = floatArrayOf(0f, -1f, 0f, 0f, 0f, -1f, 1f, 0f, 0f)
+    // Facing straight up, top of the screen to the north.
+    private val facingZenith = floatArrayOf(-1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, -1f)
 
     @Test
     fun aimFollowsTheBackOfThePhone() {
@@ -34,5 +38,16 @@ class PointingTest {
         // Behind the phone: not drawn.
         assertNull(Pointing.project(Horizontal(180.0, 0.0), camera, 1000f))
         assertEquals(30.0, Pointing.offAxis(Horizontal(0.0, 30.0), camera), 1e-6)
+    }
+
+    @Test
+    fun rollKeepsTextLevel() {
+        assertEquals(0.0, Pointing.camera(uprightFacingNorth, 0.0).roll!!, 1e-6)
+        val sideways = Pointing.camera(sidewaysFacingNorth, 0.0)
+        assertEquals(0.0, sideways.aim.azimuth, 1e-6)
+        assertEquals(0.0, sideways.aim.altitude, 1e-6)
+        assertEquals(90.0, sideways.roll!!, 1e-6)
+        assertEquals(90.0, Pointing.camera(facingZenith, 0.0).aim.altitude, 1e-6)
+        assertNull(Pointing.camera(facingZenith, 0.0).roll)
     }
 }

@@ -24,7 +24,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.unit.Constraints
+import app.montjoie.sky.SkyMath
+import kotlin.math.abs
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.State
 import app.montjoie.sky.Camera
@@ -101,6 +105,9 @@ private val DOME_MARGIN = 30.dp
 class SkyPointer(val camera: State<Camera?>) {
     var pointing by mutableStateOf(false)
     var fov by mutableFloatStateOf(POINTING_FOV)
+
+    /** Quarter turns clockwise that keep the controls upright, from the camera's roll. */
+    var quarterTurns by mutableIntStateOf(0)
 }
 
 @Composable
@@ -112,6 +119,14 @@ fun rememberSkyPointer(declination: Double?): SkyPointer {
         snapshotFlow { camera.value?.aim?.altitude }.collect { alt ->
             if (alt == null) return@collect
             if (alt > POINTING_ENTER_DEG) pointer.pointing = true else if (alt < POINTING_LEAVE_DEG) pointer.pointing = false
+        }
+    }
+    LaunchedEffect(pointer) {
+        snapshotFlow { camera.value?.roll }.collect { roll ->
+            if (roll == null) return@collect
+            // Turn only once well past the half-way angle, so it doesn't flicker around 45°.
+            val off = SkyMath.norm(roll - pointer.quarterTurns * 90.0).let { if (it > 180) it - 360 else it }
+            if (abs(off) > 60) pointer.quarterTurns = Math.floorMod(Math.round(roll / 90).toInt(), 4)
         }
     }
     return pointer
@@ -131,24 +146,44 @@ fun SkyPointingScreen(sky: SkySnapshot, pointer: SkyPointer, southern: Boolean, 
     val target = sky.tappable.firstOrNull { it.key == targetKey }
     Box(Modifier.fillMaxSize().background(SkyBackground)) {
         SkyPointingView(sky, pointer.camera, target, details, pointer.fov, onFov = { pointer.fov = it }, southern, Modifier.fillMaxSize())
-        Row(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(16.dp),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            FilterChip(
-                selected = details,
-                onClick = { onDetails(!details) },
-                label = { Text(stringResource(R.string.sky_details)) },
-                leadingIcon = if (details) {
-                    { Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) }
-                } else {
-                    null
-                },
-                colors = FilterChipDefaults.filterChipColors(containerColor = SkyBackground.copy(alpha = 0.7f)),
-            )
-            Spacer(Modifier.weight(1f))
-            if (target != null) CompactDetails(target, Modifier.widthIn(max = 220.dp))
+        // The controls turn with the phone, a quarter at a time, so they stay readable even when
+        // the screen doesn't rotate; they sit along whichever edge is at the bottom.
+        Box(Modifier.fillMaxSize().systemBarsPadding().quarterTurns(pointer.quarterTurns)) {
+            Row(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                FilterChip(
+                    selected = details,
+                    onClick = { onDetails(!details) },
+                    label = { Text(stringResource(R.string.sky_details)) },
+                    leadingIcon = if (details) {
+                        { Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) }
+                    } else {
+                        null
+                    },
+                    colors = FilterChipDefaults.filterChipColors(containerColor = SkyBackground.copy(alpha = 0.7f)),
+                )
+                Spacer(Modifier.weight(1f))
+                if (target != null) CompactDetails(target, Modifier.widthIn(max = 220.dp))
+            }
         }
+    }
+}
+
+/**
+ * Turns the content by [turns] quarter turns clockwise, laid out as if the screen were turned:
+ * width and height swap for odd turns.
+ */
+private fun Modifier.quarterTurns(turns: Int): Modifier = layout { measurable, constraints ->
+    val swap = turns % 2 != 0
+    val placeable = measurable.measure(
+        if (swap) Constraints(constraints.minHeight, constraints.maxHeight, constraints.minWidth, constraints.maxWidth) else constraints,
+    )
+    val w = if (swap) placeable.height else placeable.width
+    val h = if (swap) placeable.width else placeable.height
+    layout(w, h) {
+        placeable.placeWithLayer((w - placeable.width) / 2, (h - placeable.height) / 2) { rotationZ = turns * 90f }
     }
 }
 

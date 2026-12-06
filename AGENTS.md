@@ -137,5 +137,10 @@ any terms, so it isn't used.
   −60° (nearly flat) the dashboard and dome again. The pointing view replaces the whole screen.
 - The sensor state is read in the draw phase only; the picked object comes from a
   `derivedStateOf`, so following the sensor redraws without recomposing.
+- Text stays readable when the screen doesn't rotate (auto-rotate off): `Camera.roll` is the
+  angle of the horizon on screen, atan2(right·up_world, up·up_world). Sky labels are laid out in
+  a frame turned by it, so they stay level; the Details chip and box turn by quarter turns
+  (switching 60° past the last one, to avoid flicker). Near the zenith the roll is undefined and
+  the last value is kept.
 - With Details on (a saved setting), the object picked near the cross (within fov / 15, bright
   ones favoured as for taps) gets a ring and a small box.

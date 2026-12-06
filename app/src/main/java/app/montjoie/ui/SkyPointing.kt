@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -63,6 +64,8 @@ fun SkyPointingView(
     val planetNames = sky.planets.associate { it.planet.planet to stringResource(it.planet.planet.label()) }
     val currentFov by androidx.compose.runtime.rememberUpdatedState(fov)
     val dot = androidx.compose.runtime.remember { softDot() }
+    // The last roll known, kept while aiming near the zenith where it isn't defined.
+    val lastRoll = androidx.compose.runtime.remember { FloatArray(1) }
 
     Canvas(
         modifier = modifier
@@ -134,26 +137,38 @@ fun SkyPointingView(
         }
         if (aiming) target?.let { t -> at(t.position)?.let { drawCircle(SelectedRing, 12.dp.toPx() * sizeBoost, it, style = Stroke(2.dp.toPx())) } }
 
-        val taken = mutableListOf<Rect>()
-        val gap = 7.dp.toPx() * sizeBoost
-        for ((az, label) in (0 until 8).map { it * 45.0 to Format.compass(it * 45.0) }) {
-            at(Horizontal(az, 0.0))?.takeIf(::onScreen)?.let {
-                drawLabel(measurer, label, it + Offset(0f, 12.dp.toPx()), horizonStyle, taken, centered = true)
+        // Labels stay level with the horizon however the phone is turned, even when the screen
+        // doesn't rotate: they're laid out in a frame turned by the roll, around the centre.
+        val roll = cam.roll?.toFloat()?.also { lastRoll[0] = it } ?: lastRoll[0]
+        val r = Math.toRadians(roll.toDouble())
+        val cosR = kotlin.math.cos(r).toFloat()
+        val sinR = kotlin.math.sin(r).toFloat()
+        fun level(o: Offset): Offset {
+            val d = o - c
+            return Offset(c.x + d.x * cosR + d.y * sinR, c.y - d.x * sinR + d.y * cosR)
+        }
+        rotate(roll, c) {
+            val taken = mutableListOf<Rect>()
+            val gap = 7.dp.toPx() * sizeBoost
+            for ((az, label) in (0 until 8).map { it * 45.0 to Format.compass(it * 45.0) }) {
+                at(Horizontal(az, 0.0))?.takeIf(::onScreen)?.let {
+                    drawLabel(measurer, label, level(it) + Offset(0f, 12.dp.toPx()), horizonStyle, taken, centered = true)
+                }
             }
-        }
-        for ((p, o) in shownPlanets) {
-            val color = p.planet.planet.color()
-            drawLabel(measurer, planetNames.getValue(p.planet.planet), o + Offset(gap + 2.dp.toPx(), 0f), nameStyle.copy(color = color), taken)
-        }
-        for ((s, o) in shownStars) {
-            if (s.star.name.isEmpty() || s.magnitude > namedUpTo) continue
-            drawLabel(measurer, s.star.name(french), o + Offset(gap, 0f), nameStyle, taken)
-        }
-        val maxRank = if (fov > 70f) 1 else if (fov > 35f) 2 else 3
-        for (label in sky.constellationLabels.sortedBy { it.constellation.rank }) {
-            if (label.constellation.rank > maxRank) continue
-            val o = at(label.position)?.takeIf(::onScreen) ?: continue
-            drawLabel(measurer, label.constellation.name(french).uppercase(), o, labelStyle, taken, centered = true)
+            for ((p, o) in shownPlanets) {
+                val color = p.planet.planet.color()
+                drawLabel(measurer, planetNames.getValue(p.planet.planet), level(o) + Offset(gap + 2.dp.toPx(), 0f), nameStyle.copy(color = color), taken)
+            }
+            for ((s, o) in shownStars) {
+                if (s.star.name.isEmpty() || s.magnitude > namedUpTo) continue
+                drawLabel(measurer, s.star.name(french), level(o) + Offset(gap, 0f), nameStyle, taken)
+            }
+            val maxRank = if (fov > 70f) 1 else if (fov > 35f) 2 else 3
+            for (label in sky.constellationLabels.sortedBy { it.constellation.rank }) {
+                if (label.constellation.rank > maxRank) continue
+                val o = at(label.position)?.takeIf(::onScreen) ?: continue
+                drawLabel(measurer, label.constellation.name(french).uppercase(), level(o), labelStyle, taken, centered = true)
+            }
         }
     }
 }

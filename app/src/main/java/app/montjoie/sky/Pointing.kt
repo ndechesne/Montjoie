@@ -3,6 +3,7 @@ package app.montjoie.sky
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -23,6 +24,14 @@ data class Camera(val forward: Vec3, val right: Vec3, val up: Vec3) {
     /** The direction the camera points at. */
     val aim: Horizontal
         get() = Horizontal(SkyMath.norm(Math.toDegrees(atan2(forward.e, forward.n))), Math.toDegrees(asin(forward.u.coerceIn(-1.0, 1.0))))
+
+    /**
+     * How far to turn text clockwise on screen, in degrees, to keep it level with the horizon:
+     * 0 with the phone upright, 90 when it's turned on its side with its top to the left (and the
+     * screen doesn't rotate). Null when aiming within ~80° of the zenith, where it means little.
+     */
+    val roll: Double?
+        get() = if (hypot(right.u, up.u) < 0.17) null else Math.toDegrees(atan2(right.u, up.u))
 }
 
 /** The pointing view: a perspective (gnomonic) projection of the sky behind the phone. */
