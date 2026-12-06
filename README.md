@@ -48,6 +48,8 @@ No ads, no account, no tracking, and it works fully offline, in the mountains or
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="160" alt="Saved spot and speed">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="160" alt="Sun and moon">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="160" alt="Settings">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="160" alt="Night mode: the sky map with tonight's darkness, moon and planets">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="160" alt="Pointing view naming Betelgeuse in Orion">
 </p>
 
 ## Private and offline by design
