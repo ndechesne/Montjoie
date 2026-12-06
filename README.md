@@ -24,7 +24,7 @@ No ads, no account, no tracking, and it works fully offline, in the mountains or
   Works with the phone flat or upright, and tells you when it needs calibrating.
 - **Summits**: the summits around you appear on the compass, anywhere in the world. Point the
   phone at a mountain to see its name, elevation and distance. Pinch the compass to show more or
-  fewer, or hide them.
+  fewer.
 - **Find your way back**: save a spot (your car, tent or mooring) with one tap, then follow the
   arrow: distance, direction and height difference back to it. The spot is also marked on the
   compass, and you can open it in your map app.

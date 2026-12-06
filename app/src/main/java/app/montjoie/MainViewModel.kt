@@ -190,9 +190,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { settingsRepo.setSpeedUnit(unit) }
     }
 
-    fun setShowSummits(show: Boolean) {
-        viewModelScope.launch { settingsRepo.setShowSummits(show) }
-    }
 
     fun setNightMode(on: Boolean) {
         viewModelScope.launch { settingsRepo.setNightMode(on) }

@@ -18,7 +18,6 @@ data class AppSettings(
     /** Keep the screen on while the app is in the foreground (e.g. following the saved-spot arrow). */
     val keepScreenOn: Boolean = false,
     /** Show the summits around on the compass. */
-    val showSummits: Boolean = true,
     /** Night mode: the sky map first, everything in dim red to keep night vision. */
     val nightMode: Boolean = false,
     /** Night mode in dim red (the default), or in natural colours. */
@@ -38,7 +37,6 @@ class SettingsRepository(context: Context) {
             coordinateFormat = enumOrDefault(prefs[COORDINATE_FORMAT], CoordinateFormat.DECIMAL),
             speedUnit = enumOrDefault(prefs[SPEED_UNIT], SpeedUnit.AUTO),
             keepScreenOn = prefs[KEEP_SCREEN_ON] ?: false,
-            showSummits = prefs[SHOW_SUMMITS] ?: true,
             nightMode = prefs[NIGHT_MODE] ?: false,
             nightRed = prefs[NIGHT_RED] ?: true,
             skyDetails = prefs[SKY_DETAILS] ?: false,
@@ -61,10 +59,6 @@ class SettingsRepository(context: Context) {
         store.edit { it[KEEP_SCREEN_ON] = on }
     }
 
-    suspend fun setShowSummits(show: Boolean) {
-        store.edit { it[SHOW_SUMMITS] = show }
-    }
-
     suspend fun setNightMode(on: Boolean) {
         store.edit { it[NIGHT_MODE] = on }
     }
@@ -82,7 +76,6 @@ class SettingsRepository(context: Context) {
         val COORDINATE_FORMAT = stringPreferencesKey("coordinate_format")
         val SPEED_UNIT = stringPreferencesKey("speed_unit")
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
-        val SHOW_SUMMITS = booleanPreferencesKey("show_summits")
         val NIGHT_MODE = booleanPreferencesKey("night_mode")
         val NIGHT_RED = booleanPreferencesKey("night_red")
         val SKY_DETAILS = booleanPreferencesKey("sky_details")
