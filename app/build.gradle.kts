@@ -34,6 +34,12 @@ android {
         }
     }
 
+    // The summit list is read a tile at a time from the APK, so it's stored uncompressed (its
+    // tiles are compressed one by one).
+    androidResources {
+        noCompress += "bin"
+    }
+
     buildTypes {
         debug {
             // Installs next to the release app, with a distinct launcher label.

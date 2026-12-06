@@ -15,21 +15,6 @@ class SummitsTest {
     private fun peak(name: String, la: Double, lo: Double, ele: Int, iso: Int? = 5_000) = Peak(la, lo, ele, iso, name)
 
     @Test
-    fun parsesTheBundledFormat() {
-        val peaks = Summits.parse(
-            sequenceOf(
-                "# comment",
-                "45.83271\t6.86517\t4807\t0\tMont Blanc / Monte Bianco",
-                "46.09391\t7.85887\t4545\t16914\tDom",
-                "garbage",
-            )
-        )
-        assertEquals(2, peaks.size)
-        assertEquals(Peak(45.83271, 6.86517, 4807, null, "Mont Blanc / Monte Bianco"), peaks[0])
-        assertEquals(16914, peaks[1].isolationM)
-    }
-
-    @Test
     fun elevationAngleAccountsForCurvature() {
         assertEquals(45.0, Summits.elevationAngle(1000.0, 1000.0), 0.01)
         // 100 km away, Earth's curvature (less refraction) hides ~680 m.

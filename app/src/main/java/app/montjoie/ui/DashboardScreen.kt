@@ -367,7 +367,7 @@ private fun CompassCard(
                 spotBearing?.toFloat(), sky, shown, ahead, summitBand = summitsOn,
             )
         }
-        // Only offered where there are summits around (the bundled list covers the Alps).
+        // Only offered where there are summits around.
         if (allSummits.isNotEmpty()) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 FilterChip(

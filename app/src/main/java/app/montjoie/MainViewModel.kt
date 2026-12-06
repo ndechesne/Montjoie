@@ -1,6 +1,8 @@
 package app.montjoie
 
 import android.app.Application
+import java.nio.ByteBuffer
+import java.util.Locale
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.montjoie.astro.Astro
@@ -13,7 +15,8 @@ import app.montjoie.location.GpsFix
 import app.montjoie.location.LocationState
 import app.montjoie.location.LocationTracker
 import app.montjoie.location.PermissionState
-import app.montjoie.nav.Peak
+import app.montjoie.nav.PeakTiles
+import app.montjoie.nav.Latin
 import app.montjoie.nav.SavedSpot
 import app.montjoie.nav.SavedSpotRepository
 import app.montjoie.nav.SeenPeak
@@ -88,10 +91,27 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             pos?.let { (lat, lon) -> Astro.snapshot(lat, lon, now) }
         }.flowOn(Dispatchers.Default)
 
-    /** The bundled summit list (assets/peaks.tsv), read once in the background. */
-    private val peaks: Flow<List<Peak>> = flow {
-        emit(app.assets.open(PEAKS_ASSET).bufferedReader().useLines { Summits.parse(it) })
-    }.flowOn(Dispatchers.IO)
+    /**
+     * The bundled world summit list (assets/peaks.bin, stored uncompressed in the APK so a tile
+     * can be read without the rest), opened when first needed; names picked for the phone's
+     * language when read.
+     */
+    private val peakTiles by lazy {
+        PeakTiles(
+            read = { offset, length ->
+                app.assets.openFd(PEAKS_ASSET).use { fd ->
+                    fd.createInputStream().use { input ->
+                        val buf = ByteBuffer.allocate(length)
+                        while (buf.hasRemaining()) {
+                            if (input.channel.read(buf, fd.startOffset + offset + buf.position()) < 0) error("short summit file")
+                        }
+                        buf.array()
+                    }
+                }
+            },
+            name = { local, english, french -> PeakTiles.pickName(local, english, french, Locale.getDefault().language, Latin::spell) },
+        )
+    }
 
     // Recompute after moving ~100 m or climbing 20 m, not on every GPS update.
     private val summitPosition = location
@@ -101,9 +121,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         .distinctUntilChanged()
 
     private val summits: Flow<List<SeenPeak>> =
-        combine(peaks, summitPosition) { all, pos ->
-            pos?.let { (lat, lon, alt) -> Summits.around(all, lat, lon, alt) } ?: emptyList()
-        }.flowOn(Dispatchers.Default)
+        summitPosition.map { pos ->
+            pos?.let { (lat, lon, alt) -> Summits.around(peakTiles.near(lat, lon, Summits.MAX_DISTANCE_M), lat, lon, alt) } ?: emptyList()
+        }.flowOn(Dispatchers.IO)
 
     /** The bundled star catalogue (assets/sky), read once in the background when first needed. */
     private val skyData by lazy {
@@ -188,6 +208,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private companion object {
-        const val PEAKS_ASSET = "peaks.tsv"
+        const val PEAKS_ASSET = "peaks.bin"
     }
 }

@@ -49,6 +49,25 @@ adds the rules that are easy to miss.
 - The release keystore and its passwords live outside the repo (`montjoie.release.*` Gradle
   properties); never commit them.
 
+## Summits: data
+- `tools/peaks.py WORK_DIR` builds `app/src/main/assets/peaks.bin` from OpenStreetMap (ODbL;
+  credited in Settings → About, the compass legend, the README and the store texts). Peaks
+  (`natural=peak`) come from each Geofabrik continent: about 90 GB to download in all,
+  resumable, needs osmium-tool, and only the peak nodes are kept. Volcanoes (`natural=volcano`:
+  Elbrus, Fuji, Etna) come from one Overpass query, retried while the server is busy. After one
+  full download, Geofabrik throttled further downloads that day to ~1 KB/s, so keep the work
+  folder.
+- It keeps named summits with an elevation and at least 1 km of isolation (distance to the
+  nearest higher one, computed over the whole world, capped at 100 km): about 403,000 summits,
+  6.8 MB.
+- The file is split into 1°×1° tiles, each compressed on its own, and stored uncompressed in the
+  APK (`noCompress` in `app/build.gradle.kts`), so `nav/PeakTiles.kt` reads only the tiles
+  within 50 km of the position. The format is described at the top of `tools/peaks.py`.
+- Names: OSM's `name` is in the local script, so the file also keeps `name:en` and `name:fr`
+  when they differ. `PeakTiles.pickName` shows the French or English one on a phone in that
+  language, else the local name if it's in Latin letters, else the English one, else the local
+  name transliterated by Android's ICU (`nav/Latin.kt`, Android 10 and later).
+
 ## Night sky: data and algorithms
 Everything is offline and computed on the phone; code in `app/src/main/java/app/montjoie/sky/`.
 

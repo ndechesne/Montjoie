@@ -27,7 +27,7 @@ app/src/main/res/values*/        strings (English, French)
 app/src/test/                    JVM unit tests
 fastlane/metadata/android/       store listing texts, graphics, screenshots
 docs/                            GitHub Pages site (privacy policy, demo GIF)
-tools/                           store graphics, screenshot and demo GIF scripts
+tools/                           data builders, store graphics, screenshot and GIF scripts
 ```
 
 ## Building
@@ -157,22 +157,12 @@ offline, private and free of Google Play Services (see [CONTRIBUTING.md](CONTRIB
 - **Slope meter**: measure the slope angle, for avalanche terrain when ski touring.
 - **Daylight warning**: optional notification such as "Sunset in 1 hour, last light at 17:23".
 - **Plan another date or place**: sun and moon times for a future trip.
-- **Nearby summits**: names, elevations, distances and directions of the peaks around you, shown
-  on the compass rose and as a list, to name the summit you're looking at. Data from
-  OpenStreetMap (`natural=peak`, ODbL, needs "© OpenStreetMap contributors" credit) or GeoNames
-  (feature code `PK`, CC BY 4.0). The whole world is roughly 10–40 MB, so keep only named
-  peaks with an elevation, or bundle regions.
-  - *Which ones to show*: peaks within a set distance (30–50 km, maybe a setting); drop minor
-    bumps using each peak's isolation (distance to the nearest higher peak, computed when
-    preparing the data); rank by angle above the horizon (corrected for Earth's curvature and
-    refraction); keep one label per 10–15° sector so they don't overlap.
-  - *Visibility without terrain data*: a farther peak that appears lower than a nearer one in
-    almost the same direction is probably hidden. Ridges and valley walls aren't in the peak
-    list, so present markers as "in this direction", not "visible".
-  - *Real visibility (later)*: sample terrain heights along the line of sight to each
-    candidate, every ~100 m. Needs a terrain elevation model: SRTM or Copernicus 90 m
-    (~1–3 MB per 1°×1° tile, the Alps ≈ 20–60 MB) or GMTED2010 250 m (the Alps ≈ a few MB).
-    Too big for the world, so one bundled region, a user-imported file, or separate data packs.
+- **Summits hidden by terrain**: summits are shown "in this direction", not "visible", since
+  ridges and valley walls aren't in the summit list. To tell, sample terrain heights along the
+  line of sight to each candidate, every ~100 m. Needs a terrain elevation model: SRTM or
+  Copernicus 90 m (~1–3 MB per 1°×1° tile, the Alps ≈ 20–60 MB) or GMTED2010 250 m (the Alps ≈ a
+  few MB). Too big for the world, so one bundled region, a user-imported file, or separate data
+  packs.
 
 **Sky and night**
 - **Golden hour and blue hour** times in the Sun card, for photographers.

@@ -22,8 +22,8 @@ No ads, no account, no tracking, and it works fully offline, in the mountains or
 - **Compass**: a compass rose and heading (e.g. "NE 47°"), corrected to true north for the local
   magnetic declination. Shows where the sun and moon are, and where they rise and set today.
   Works with the phone flat or upright, and tells you when it needs calibrating.
-- **Summits**: the summits around you appear on the compass (the Alps for now). Point the phone
-  at a mountain to see its name, elevation and distance. Pinch the compass to show more or fewer,
+- **Summits**: the summits around you appear on the compass, anywhere in the world. Point the
+  phone at a mountain to see its name, elevation and distance. Pinch the compass to show more or fewer,
   or hide them.
 - **Find your way back**: save a spot (your car, tent or mooring) with one tap, then follow the
   arrow: distance, direction and height difference back to it. The spot is also marked on the

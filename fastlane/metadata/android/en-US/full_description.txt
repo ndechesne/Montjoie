@@ -18,7 +18,7 @@ COMPASS
 • True north, corrected for the local magnetic declination
 • Works with the phone held flat or upright
 • Shows the sun and moon on the compass: where they are now, and where they rise and set today
-• Names the summits around you (the Alps for now): point the phone at a mountain to see its name, elevation and distance
+• Names the summits around you, anywhere in the world: point the phone at a mountain to see its name, elevation and distance
 • Reminds you when the compass needs calibrating
 
 FIND YOUR WAY BACK

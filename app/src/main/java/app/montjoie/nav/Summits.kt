@@ -7,8 +7,9 @@ import kotlin.math.cos
 import kotlin.math.max
 
 /**
- * A summit from the bundled list (see tools/peaks.py). [isolationM] is the distance to the
- * nearest higher summit, null for the highest one in the data.
+ * A summit from the bundled list (see tools/peaks.py and [PeakTiles]). [isolationM] is the
+ * distance to the nearest higher summit, null when there's none within 100 km. [name] is the
+ * one to show, already picked for the phone's language.
  */
 data class Peak(
     val latitude: Double,
@@ -46,23 +47,6 @@ object Summits {
     private const val EARTH_RADIUS_M = 6_371_008.8
     private const val REFRACTION = 0.13
     private const val M_PER_DEG_LAT = 111_195.0
-
-    /** Parses peaks.tsv: latitude, longitude, elevation, isolation (0 = highest), name. */
-    fun parse(lines: Sequence<String>): List<Peak> = lines
-        .filter { it.isNotBlank() && !it.startsWith("#") }
-        .mapNotNull { line ->
-            val f = line.split('\t', limit = 5)
-            if (f.size != 5) return@mapNotNull null
-            val isolation = f[3].toIntOrNull() ?: return@mapNotNull null
-            Peak(
-                latitude = f[0].toDoubleOrNull() ?: return@mapNotNull null,
-                longitude = f[1].toDoubleOrNull() ?: return@mapNotNull null,
-                elevationM = f[2].toIntOrNull() ?: return@mapNotNull null,
-                isolationM = isolation.takeIf { it > 0 },
-                name = f[4],
-            )
-        }
-        .toList()
 
     /**
      * Summits to show from [latitude], [longitude] at [altitudeM] (sea level when unknown),
