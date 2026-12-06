@@ -17,6 +17,22 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.State
+import app.montjoie.sky.Camera
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.snapshotFlow
+import app.montjoie.compass.rememberOrientation
+import app.montjoie.sky.Pointing
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -59,21 +75,86 @@ import kotlin.math.cos
 import kotlin.math.log2
 import kotlin.math.sin
 
-private val SkyBackground = Color(0xFF0B1026)
-private val SkyGrid = Color(0x33A0B4FF)
-private val SkyLine = Color(0x9980A0E0)
-private val SkyLabel = Color(0xCCA8BCEA)
-private val SkyCardinal = Color(0xFFE0E6FF)
-private val SelectedRing = Color(0xFFFFC107)
+internal val SkyBackground = Color(0xFF0B1026)
+internal val SkyGrid = Color(0x33A0B4FF)
+internal val SkyLine = Color(0x9980A0E0)
+internal val SkyLabel = Color(0xCCA8BCEA)
+internal val SkyCardinal = Color(0xFFE0E6FF)
+internal val SelectedRing = Color(0xFFFFC107)
 private val DOME_MARGIN = 30.dp
 
 /**
- * The night sky over the current position: a round map with the zenith in the centre and the
+ * Where the phone points, and whether it's raised towards the sky. Raised above −15°, the night
+ * sky becomes the pointing view; it goes back to the map only once nearly flat (below −60°), so
+ * looking at the horizon or just under it keeps the pointing view.
+ */
+class SkyPointer(val camera: State<Camera?>) {
+    var pointing by mutableStateOf(false)
+    var fov by mutableFloatStateOf(POINTING_FOV)
+}
+
+@Composable
+fun rememberSkyPointer(declination: Double?): SkyPointer {
+    val orientation = rememberOrientation()
+    val camera = remember(declination) { derivedStateOf { orientation.value?.let { Pointing.camera(it, declination ?: 0.0) } } }
+    val pointer = remember(camera) { SkyPointer(camera) }
+    LaunchedEffect(pointer) {
+        snapshotFlow { camera.value?.aim?.altitude }.collect { alt ->
+            if (alt == null) return@collect
+            if (alt > POINTING_ENTER_DEG) pointer.pointing = true else if (alt < POINTING_LEAVE_DEG) pointer.pointing = false
+        }
+    }
+    return pointer
+}
+
+/**
+ * The pointing view, over the whole screen: the sky behind the phone, with a Details switch.
+ * When [details] is on, a cross in the middle aims at objects and a small box describes them.
+ */
+@Composable
+fun SkyPointingScreen(sky: SkySnapshot, pointer: SkyPointer, southern: Boolean, details: Boolean, onDetails: (Boolean) -> Unit) {
+    val targetKey by remember(sky, pointer, details) {
+        derivedStateOf {
+            if (!details) null else pointer.camera.value?.let { Pointing.target(sky, it, targetReach(pointer.fov))?.key }
+        }
+    }
+    val target = sky.tappable.firstOrNull { it.key == targetKey }
+    Box(Modifier.fillMaxSize().background(SkyBackground)) {
+        SkyPointingView(sky, pointer.camera, target, details, pointer.fov, onFov = { pointer.fov = it }, southern, Modifier.fillMaxSize())
+        Row(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(16.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            FilterChip(
+                selected = details,
+                onClick = { onDetails(!details) },
+                label = { Text(stringResource(R.string.sky_details)) },
+                leadingIcon = if (details) {
+                    { Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) }
+                } else {
+                    null
+                },
+                colors = FilterChipDefaults.filterChipColors(containerColor = SkyBackground.copy(alpha = 0.7f)),
+            )
+            Spacer(Modifier.weight(1f))
+            if (target != null) CompactDetails(target, Modifier.widthIn(max = 220.dp))
+        }
+    }
+}
+
+/**
+ * The night sky map over the current position: a round map with the zenith in the centre and the
  * horizon on the edge, turned so the direction faced ([heading], north when null) is at the top.
  * It runs a little into the screen's side margins, to be as large as possible.
  */
 @Composable
-fun SkySection(sky: SkySnapshot?, heading: Double?, southern: Boolean, red: Boolean, onRed: (Boolean) -> Unit) {
+fun SkySection(
+    sky: SkySnapshot?,
+    heading: Double?,
+    southern: Boolean,
+    red: Boolean,
+    onRed: (Boolean) -> Unit,
+) {
     if (sky == null) {
         Text(stringResource(R.string.sky_needs_position), style = MaterialTheme.typography.bodyMedium)
         return
@@ -102,6 +183,9 @@ fun SkySection(sky: SkySnapshot?, heading: Double?, southern: Boolean, red: Bool
     }
     selected?.let { SkyDetails(it) }
 }
+
+private const val POINTING_ENTER_DEG = -15.0
+private const val POINTING_LEAVE_DEG = -60.0
 
 /** Lets content spread [amount] beyond its parent's padding on both sides. */
 private fun Modifier.bleed(amount: Dp) = layout { measurable, constraints ->
@@ -146,7 +230,7 @@ fun TonightCard(sky: SkySnapshot) {
 }
 
 /** Identifies an object across sky refreshes, so the selection survives them. */
-private val SkyObject.key: String
+internal val SkyObject.key: String
     get() = when (this) {
         is SkyObject.StarObject -> "star:${star.hr}"
         is SkyObject.PlanetObject -> "planet:${planet.planet}"
@@ -154,17 +238,17 @@ private val SkyObject.key: String
         is SkyObject.SunObject -> "sun"
     }
 
-private val french get() = Locale.getDefault().language == "fr"
+internal val french get() = Locale.getDefault().language == "fr"
 
 @Composable
-private fun SkyObject.title(): String = when (this) {
+internal fun SkyObject.title(): String = when (this) {
     is SkyObject.StarObject -> star.name(french).ifEmpty { stringResource(R.string.sky_star_number, star.hr) }
     is SkyObject.PlanetObject -> stringResource(planet.planet.label())
     is SkyObject.MoonObject -> stringResource(R.string.moon)
     is SkyObject.SunObject -> stringResource(R.string.sun)
 }
 
-private fun Planet.label(): Int = when (this) {
+internal fun Planet.label(): Int = when (this) {
     Planet.MERCURY -> R.string.planet_mercury
     Planet.VENUS -> R.string.planet_venus
     Planet.MARS -> R.string.planet_mars
@@ -172,7 +256,7 @@ private fun Planet.label(): Int = when (this) {
     Planet.SATURN -> R.string.planet_saturn
 }
 
-private fun Planet.color(): Color = when (this) {
+internal fun Planet.color(): Color = when (this) {
     Planet.MERCURY -> Color(0xFFD8D0C0)
     Planet.VENUS -> Color(0xFFFFF6D8)
     Planet.MARS -> Color(0xFFFF8A65)
@@ -181,7 +265,7 @@ private fun Planet.color(): Color = when (this) {
 }
 
 /** Star colour from its B–V index: blue-white for hot stars, orange to red for cool ones. */
-private fun starColor(bv: Double?): Color = when {
+internal fun starColor(bv: Double?): Color = when {
     bv == null -> Color.White
     bv < 0.0 -> Color(0xFFCCDAFF)
     bv < 0.3 -> Color(0xFFF4F6FF)
@@ -191,10 +275,10 @@ private fun starColor(bv: Double?): Color = when {
 }
 
 /** Stars fainter than this are left out: a typical rural sky, and a readable map. */
-private const val FAINTEST_MAGNITUDE = 5.0
+internal const val FAINTEST_MAGNITUDE = 5.0
 
 /** Dot radius in dp for a [magnitude]: Sirius about 4.5 dp, the faintest stars shown 0.7 dp. */
-private fun starRadius(magnitude: Double): Float = (0.6 * (6.2 - magnitude)).coerceIn(0.7, 4.5).toFloat()
+internal fun starRadius(magnitude: Double): Float = (0.6 * (6.2 - magnitude)).coerceIn(0.7, 4.5).toFloat()
 
 /** A position on a unit dome, north up; turned to the heading at draw time. */
 private fun unit(h: Horizontal): Offset {
@@ -388,7 +472,7 @@ private fun clampCentre(centre: Offset, zoom: Float): Offset {
 }
 
 /** Draws [text] at [at] unless it would overlap one of the [taken] areas, which it then joins. */
-private fun DrawScope.drawLabel(
+internal fun DrawScope.drawLabel(
     measurer: TextMeasurer,
     text: String,
     at: Offset,
@@ -410,8 +494,37 @@ private fun DrawScope.drawLabel(
     drawText(layout, topLeft = topLeft)
 }
 
+/** A few lines on [o] for the pointing view: name, then what kind of object and where. */
 @Composable
-private fun SkyDetails(o: SkyObject) {
+private fun CompactDetails(o: SkyObject, modifier: Modifier = Modifier) {
+    val locale = Locale.getDefault()
+    val about = when (o) {
+        is SkyObject.StarObject -> listOfNotNull(
+            o.constellation?.name(french),
+            stringResource(R.string.sky_magnitude) + " " + String.format(locale, "%.1f", o.magnitude),
+        ).joinToString(" · ")
+        is SkyObject.PlanetObject -> stringResource(R.string.sky_magnitude) + " " + String.format(locale, "%.1f", o.magnitude) +
+            " · " + stringResource(R.string.sky_distance_au, String.format(locale, "%.2f", o.planet.distanceAu))
+        is SkyObject.MoonObject -> stringResource(R.string.illumination) + " " + String.format(locale, "%.0f %%", o.illumination * 100)
+        is SkyObject.SunObject -> null
+    }
+    Column(
+        modifier
+            .background(SkyBackground.copy(alpha = 0.8f), RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Text(o.title(), style = MaterialTheme.typography.titleMedium, color = SkyCardinal)
+        about?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = SkyLabel) }
+        Text(
+            Format.heading(o.position.azimuth) + " · " + Format.degrees(o.position.altitude),
+            style = MaterialTheme.typography.bodySmall,
+            color = SkyLabel,
+        )
+    }
+}
+
+@Composable
+internal fun SkyDetails(o: SkyObject) {
     InfoCard(o.title()) {
         if (o is SkyObject.StarObject) {
             o.constellation?.let { LabeledRow(stringResource(R.string.sky_constellation), it.name(french)) }

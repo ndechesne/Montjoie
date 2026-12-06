@@ -23,6 +23,8 @@ data class AppSettings(
     val nightMode: Boolean = false,
     /** Night mode in dim red (the default), or in natural colours. */
     val nightRed: Boolean = true,
+    /** In the night sky's pointing view, aim at objects and describe them. */
+    val skyDetails: Boolean = false,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -39,6 +41,7 @@ class SettingsRepository(context: Context) {
             showSummits = prefs[SHOW_SUMMITS] ?: true,
             nightMode = prefs[NIGHT_MODE] ?: false,
             nightRed = prefs[NIGHT_RED] ?: true,
+            skyDetails = prefs[SKY_DETAILS] ?: false,
         )
     }
 
@@ -70,6 +73,10 @@ class SettingsRepository(context: Context) {
         store.edit { it[NIGHT_RED] = on }
     }
 
+    suspend fun setSkyDetails(on: Boolean) {
+        store.edit { it[SKY_DETAILS] = on }
+    }
+
     private companion object {
         val UNITS = stringPreferencesKey("units")
         val COORDINATE_FORMAT = stringPreferencesKey("coordinate_format")
@@ -78,6 +85,7 @@ class SettingsRepository(context: Context) {
         val SHOW_SUMMITS = booleanPreferencesKey("show_summits")
         val NIGHT_MODE = booleanPreferencesKey("night_mode")
         val NIGHT_RED = booleanPreferencesKey("night_red")
+        val SKY_DETAILS = booleanPreferencesKey("sky_details")
 
         inline fun <reified T : Enum<T>> enumOrDefault(name: String?, default: T): T =
             name?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default

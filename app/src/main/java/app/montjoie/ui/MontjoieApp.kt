@@ -81,6 +81,7 @@ fun MontjoieApp(vm: MainViewModel = viewModel()) {
                 sky = sky,
                 onNightMode = vm::setNightMode,
                 onNightRed = vm::setNightRed,
+                onSkyDetails = vm::setSkyDetails,
                 onRequestPermission = { permissionLauncher.launch(LOCATION_PERMISSIONS) },
             )
         }

@@ -175,6 +175,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { settingsRepo.setNightRed(on) }
     }
 
+    fun setSkyDetails(on: Boolean) {
+        viewModelScope.launch { settingsRepo.setSkyDetails(on) }
+    }
+
     fun setKeepScreenOn(on: Boolean) {
         viewModelScope.launch { settingsRepo.setKeepScreenOn(on) }
     }

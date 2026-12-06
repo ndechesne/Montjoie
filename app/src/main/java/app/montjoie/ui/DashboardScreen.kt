@@ -92,9 +92,19 @@ fun DashboardScreen(
     sky: SkySnapshot?,
     onNightMode: (Boolean) -> Unit,
     onNightRed: (Boolean) -> Unit,
+    onSkyDetails: (Boolean) -> Unit,
     onRequestPermission: () -> Unit,
 ) {
     val tick by rememberTick()
+    // Night mode: raising the phone towards the sky turns the whole screen into the pointing view.
+    if (night && sky != null && state.permission.any) {
+        val fix = state.location?.fix
+        val pointer = rememberSkyPointer(rememberDeclination(fix))
+        if (pointer.pointing) {
+            SkyPointingScreen(sky, pointer, southern = (fix?.latitude ?: 0.0) < 0, settings.skyDetails, onSkyDetails)
+            return
+        }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
