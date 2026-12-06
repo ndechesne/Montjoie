@@ -34,8 +34,8 @@ def artwork(ctx):
     ctx.set_source_rgba(*rgb(SUN))
     ctx.fill()
     poly(ctx, [(28, 72), (46, 46), (54, 56), (62, 48), (80, 72)], RIDGE)
-    poly(ctx, [(30, 74), (48, 44), (66, 74)], PEAK)
-    poly(ctx, [(48, 44), (66, 74), (52, 74), (50, 58)], SHADOW)
+    poly(ctx, [(34, 74), (52, 44), (70, 74)], PEAK)
+    poly(ctx, [(52, 44), (70, 74), (56, 74), (54, 58)], SHADOW)
 
 def icon(path, size=512):
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, size, size)

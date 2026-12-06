@@ -15,9 +15,9 @@
     <!-- main peak -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M30,74 L48,44 L66,74 Z" />
+        android:pathData="M34,74 L52,44 L70,74 Z" />
     <!-- shadow side of main peak -->
     <path
         android:fillColor="#D5E3D9"
-        android:pathData="M48,44 L66,74 L52,74 L50,58 Z" />
+        android:pathData="M52,44 L70,74 L56,74 L54,58 Z" />
 </vector>
