@@ -1,12 +1,7 @@
 package app.montjoie.astro
 
-import org.shredzone.commons.suncalc.MoonIllumination
-import org.shredzone.commons.suncalc.MoonPhase
-import org.shredzone.commons.suncalc.MoonPosition
-import org.shredzone.commons.suncalc.MoonTimes
-import org.shredzone.commons.suncalc.SunPosition
-import org.shredzone.commons.suncalc.SunTimes
 import java.time.Duration
+import java.time.Instant
 import java.time.ZonedDateTime
 
 enum class LunarPhase {
@@ -92,87 +87,90 @@ object Astro {
         AstroSnapshot(sun(lat, lon, now), moon(lat, lon, now), now)
 
     fun sun(lat: Double, lon: Double, now: ZonedDateTime): SunInfo {
-        val midnight = now.toLocalDate().atStartOfDay(now.zone)
-        val today = SunTimes.compute().on(midnight).at(lat, lon).oneDay().execute()
-        val civil = SunTimes.compute().on(midnight).at(lat, lon)
-            .twilight(SunTimes.Twilight.CIVIL).oneDay().execute()
-        val next = SunTimes.compute().on(now).at(lat, lon).execute()
-        val position = SunPosition.compute().on(now).at(lat, lon).execute()
+        val zone = now.zone
+        fun ZonedDateTime.ms() = toInstant().toEpochMilli()
+        fun Long.zoned(): ZonedDateTime = ZonedDateTime.ofInstant(Instant.ofEpochMilli(this), zone)
+        val midnight = now.toLocalDate().atStartOfDay(zone).ms()
+        val today = SunCalc.sunTimes(midnight, lat, lon, windowMs = SunCalc.DAY_MS)
+        val civil = SunCalc.sunTimes(midnight, lat, lon, SunCalc.Twilight.CIVIL, SunCalc.DAY_MS)
+        val next = SunCalc.sunTimes(now.ms(), lat, lon)
+        val position = SunCalc.sunPosition(now.ms(), lat, lon)
 
-        val rise = today.rise
-        val set = today.set
+        val rise = today.rise?.zoned()
+        val set = today.set?.zoned()
         val dayLength = when {
-            today.isAlwaysUp -> Duration.ofHours(24)
-            today.isAlwaysDown -> Duration.ZERO
+            today.alwaysUp -> Duration.ofHours(24)
+            today.alwaysDown -> Duration.ZERO
             rise != null && set != null && set.isAfter(rise) -> Duration.between(rise, set)
             else -> null
         }
         return SunInfo(
-            civilDawn = civil.rise,
+            civilDawn = civil.rise?.zoned(),
             rise = rise,
-            noon = today.noon,
+            noon = today.noon?.zoned(),
             set = set,
-            civilDusk = civil.set,
-            alwaysUp = today.isAlwaysUp,
-            alwaysDown = today.isAlwaysDown,
+            civilDusk = civil.set?.zoned(),
+            alwaysUp = today.alwaysUp,
+            alwaysDown = today.alwaysDown,
             dayLength = dayLength,
-            nextRise = next.rise,
-            nextSet = next.set,
+            nextRise = next.rise?.zoned(),
+            nextSet = next.set?.zoned(),
             azimuth = position.azimuth,
             altitude = position.altitude,
-            riseAzimuth = rise?.let { SunPosition.compute().on(it).at(lat, lon).execute().azimuth },
-            setAzimuth = set?.let { SunPosition.compute().on(it).at(lat, lon).execute().azimuth },
+            riseAzimuth = today.rise?.let { SunCalc.sunPosition(it, lat, lon).azimuth },
+            setAzimuth = today.set?.let { SunCalc.sunPosition(it, lat, lon).azimuth },
         )
     }
 
     fun darkness(lat: Double, lon: Double, now: ZonedDateTime): Darkness {
-        val darkNow = SunPosition.compute().on(now).at(lat, lon).execute().altitude < -18
-        val times = SunTimes.compute().on(now).at(lat, lon)
-            .twilight(SunTimes.Twilight.ASTRONOMICAL).limit(Duration.ofDays(1)).execute()
-        if (darkNow) return Darkness(true, null, times.rise)
+        fun Long.zoned(): ZonedDateTime = ZonedDateTime.ofInstant(Instant.ofEpochMilli(this), now.zone)
+        val ms = now.toInstant().toEpochMilli()
+        val darkNow = SunCalc.sunPosition(ms, lat, lon).altitude < -18
+        val times = SunCalc.sunTimes(ms, lat, lon, SunCalc.Twilight.ASTRONOMICAL, SunCalc.DAY_MS)
+        if (darkNow) return Darkness(true, null, times.rise?.zoned())
         val start = times.set ?: return Darkness(false, null, null)
         // Dawn after that dusk, looking a day ahead from it.
-        val end = SunTimes.compute().on(start).at(lat, lon)
-            .twilight(SunTimes.Twilight.ASTRONOMICAL).limit(Duration.ofDays(1)).execute().rise
-        return Darkness(false, start, end)
+        val end = SunCalc.sunTimes(start, lat, lon, SunCalc.Twilight.ASTRONOMICAL, SunCalc.DAY_MS).rise
+        return Darkness(false, start.zoned(), end?.zoned())
     }
 
     fun moon(lat: Double, lon: Double, now: ZonedDateTime): MoonInfo {
-        val midnight = now.toLocalDate().atStartOfDay(now.zone)
-        val times = MoonTimes.compute().on(midnight).at(lat, lon).oneDay().execute()
-        val illumination = MoonIllumination.compute().on(now).execute()
-        val position = MoonPosition.compute().on(now).at(lat, lon).execute()
-        val nextNew = MoonPhase.compute().on(now).phase(MoonPhase.Phase.NEW_MOON).execute().time
-        val nextFull = MoonPhase.compute().on(now).phase(MoonPhase.Phase.FULL_MOON).execute().time
+        val zone = now.zone
+        fun Long.zoned(): ZonedDateTime = ZonedDateTime.ofInstant(Instant.ofEpochMilli(this), zone)
+        val ms = now.toInstant().toEpochMilli()
+        val midnight = now.toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
+        val times = SunCalc.moonTimes(midnight, lat, lon, SunCalc.DAY_MS)
+        val illumination = SunCalc.moonIllumination(ms)
+        val position = SunCalc.moonPosition(ms, lat, lon)
 
         val angle = illumination.phase
         return MoonInfo(
-            rise = times.rise,
-            set = times.set,
-            alwaysUp = times.isAlwaysUp,
-            alwaysDown = times.isAlwaysDown,
+            rise = times.rise?.zoned(),
+            set = times.set?.zoned(),
+            alwaysUp = times.alwaysUp,
+            alwaysDown = times.alwaysDown,
             illumination = illumination.fraction,
             phaseAngle = angle,
             phase = illumination.closestPhase.toLunarPhase(),
             waxing = angle < 0,
             ageDays = (angle + 180.0) / 360.0 * SYNODIC_MONTH_DAYS,
-            nextNew = nextNew,
-            nextFull = nextFull,
+            nextNew = SunCalc.nextPhase(ms, SunCalc.Phase.NEW_MOON).zoned(),
+            nextFull = SunCalc.nextPhase(ms, SunCalc.Phase.FULL_MOON).zoned(),
             azimuth = position.azimuth,
             altitude = position.altitude,
-            riseAzimuth = times.rise?.let { MoonPosition.compute().on(it).at(lat, lon).execute().azimuth },
-            setAzimuth = times.set?.let { MoonPosition.compute().on(it).at(lat, lon).execute().azimuth },
+            riseAzimuth = times.rise?.let { SunCalc.moonPosition(it, lat, lon).azimuth },
+            setAzimuth = times.set?.let { SunCalc.moonPosition(it, lat, lon).azimuth },
         )
     }
 
-    private fun MoonPhase.Phase.toLunarPhase(): LunarPhase = when (this) {
-        MoonPhase.Phase.NEW_MOON -> LunarPhase.NEW
-        MoonPhase.Phase.WAXING_CRESCENT -> LunarPhase.WAXING_CRESCENT
-        MoonPhase.Phase.FIRST_QUARTER -> LunarPhase.FIRST_QUARTER
-        MoonPhase.Phase.WAXING_GIBBOUS -> LunarPhase.WAXING_GIBBOUS
-        MoonPhase.Phase.FULL_MOON -> LunarPhase.FULL
-        MoonPhase.Phase.WANING_GIBBOUS -> LunarPhase.WANING_GIBBOUS
-        MoonPhase.Phase.LAST_QUARTER -> LunarPhase.LAST_QUARTER
-        MoonPhase.Phase.WANING_CRESCENT -> LunarPhase.WANING_CRESCENT
+    private fun SunCalc.Phase.toLunarPhase(): LunarPhase = when (this) {
+        SunCalc.Phase.NEW_MOON -> LunarPhase.NEW
+        SunCalc.Phase.WAXING_CRESCENT -> LunarPhase.WAXING_CRESCENT
+        SunCalc.Phase.FIRST_QUARTER -> LunarPhase.FIRST_QUARTER
+        SunCalc.Phase.WAXING_GIBBOUS -> LunarPhase.WAXING_GIBBOUS
+        SunCalc.Phase.FULL_MOON -> LunarPhase.FULL
+        SunCalc.Phase.WANING_GIBBOUS -> LunarPhase.WANING_GIBBOUS
+        SunCalc.Phase.LAST_QUARTER -> LunarPhase.LAST_QUARTER
+        SunCalc.Phase.WANING_CRESCENT -> LunarPhase.WANING_CRESCENT
     }
 }

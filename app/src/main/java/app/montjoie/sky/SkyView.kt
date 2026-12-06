@@ -3,9 +3,7 @@ package app.montjoie.sky
 import app.montjoie.astro.Astro
 import app.montjoie.astro.Darkness
 import app.montjoie.astro.MoonInfo
-import org.shredzone.commons.suncalc.MoonPosition
-import org.shredzone.commons.suncalc.MoonTimes
-import java.time.Duration
+import app.montjoie.astro.SunCalc
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -117,16 +115,16 @@ object SkyView {
         val zoned = ZonedDateTime.ofInstant(instant, ZoneId.systemDefault())
         val moon = Astro.moon(latitude, longitude, zoned)
         val sun = Astro.sun(latitude, longitude, zoned)
-        val nextMoon = MoonTimes.compute().on(zoned).at(latitude, longitude).limit(Duration.ofDays(1)).execute()
+        val nextMoon = SunCalc.moonTimes(instant.toEpochMilli(), latitude, longitude, SunCalc.DAY_MS)
         return SkySnapshot(
             instant, stars, lines, labels, milkyWay, planets,
             SkyObject.MoonObject(Horizontal(moon.azimuth, moon.altitude), moon.illumination, moon.waxing),
             SkyObject.SunObject(Horizontal(sun.azimuth, sun.altitude)),
             Astro.darkness(latitude, longitude, zoned),
             moon,
-            nextMoon.rise,
-            nextMoon.set,
-            nextMoon.rise?.let { MoonPosition.compute().on(it).at(latitude, longitude).execute().azimuth },
+            nextMoon.rise?.let { ZonedDateTime.ofInstant(Instant.ofEpochMilli(it), zoned.zone) },
+            nextMoon.set?.let { ZonedDateTime.ofInstant(Instant.ofEpochMilli(it), zoned.zone) },
+            nextMoon.rise?.let { SunCalc.moonPosition(it, latitude, longitude).azimuth },
         )
     }
 

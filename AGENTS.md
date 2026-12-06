@@ -120,8 +120,12 @@ downloads its sources into a temporary folder, or reuses one with `--input DIR`:
   barycentre, rotated to equatorial with ε = 23.43928°, then precessed like a star. Magnitudes
   from the classic formulas in Meeus, *Astronomical Algorithms* (Saturn without its rings).
   Astronomy Engine would be more precise but isn't on Maven Central.
-- Sun and Moon come from commons-suncalc, as on the dashboard (`astro/Astro.kt`). Full darkness
-  is astronomical night, the sun 18° below the horizon (`Astro.darkness`).
+- Sun and Moon come from `astro/SunCalc.kt`, as on the dashboard (`astro/Astro.kt`). Full
+  darkness is astronomical night, the sun 18° below the horizon (`Astro.darkness`).
+- `SunCalc.kt` is a line-for-line Kotlin port of commons-suncalc 3.11 (Apache 2.0; keep its
+  copyright header), so it runs without `java.time`. It matched the library to the millisecond
+  over 3,000 random places and dates; the one change is that the sun's distance uses the day of
+  the year in UTC, not in the local zone (seconds, at most, in polar grazing cases).
 - Tests compare with astropy 8.0 (stars within 0.03°, planets within 0.1° from 1990 to 2045).
   To regenerate reference values, install astropy in a scratch folder, set
   `iers.conf.auto_download = False`, use `solar_system_ephemeris.set("builtin")` and `AltAz(...,

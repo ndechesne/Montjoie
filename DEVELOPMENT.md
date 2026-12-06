@@ -3,8 +3,8 @@
 ## Stack
 
 Kotlin, Jetpack Compose (Material 3, dynamic colour), DataStore for settings, AppCompat for the
-in-app language, and [commons-suncalc](https://shredzone.org/maven/commons-suncalc/) (Apache-2.0)
-for astronomy. No Google Play Services: location comes from the platform `LocationManager`.
+in-app language. Sun and moon times come from `astro/SunCalc.kt`, a plain Kotlin port of
+[commons-suncalc](https://shredzone.org/maven/commons-suncalc/) (Apache-2.0, © Richard Körber). No Google Play Services: location comes from the platform `LocationManager`.
 minSdk 26 (Android 8.0), target/compile SDK 36.
 
 Design principles: everything works offline (the app has no `INTERNET` permission), no ads,
@@ -189,7 +189,7 @@ as it would save rewriting the screens.
 | Part | Option 2 on iOS |
 |---|---|
 | Logic: UTM and MGRS, distances, formatting, summit selection, star and planet positions, Milky Way, pointing maths (~1,300 lines) | Shared, once `java.time` becomes kotlinx-datetime and `String.format`/`Locale` get small replacements |
-| Sun and moon times: commons-suncalc, a Java library (~160 lines use it) | Doesn't run on iOS: port it to common Kotlin (Apache 2.0, so allowed with credit), with the current almanac tests as the reference. Needed by every option except a full Swift rewrite |
+| Sun and moon times (`astro/SunCalc.kt`, ~450 lines) | Shared: a plain Kotlin port of the commons-suncalc Java library, which gives the same results to the millisecond |
 | Summit tiles (`PeakTiles`, ~130 lines): `java.nio` and `java.util.zip` | Plain byte reading in common code; inflating through zlib, which iOS has (`platform.zlib`) |
 | Screens and drawing (~2,600 lines) | SwiftUI, with `Canvas` for the compass rose, sky map, pointing view and Milky Way; the red night filter needs another technique (e.g. a Metal shader with `colorEffect`) |
 | Strings, English and French (155) | Apple's string catalogue |
