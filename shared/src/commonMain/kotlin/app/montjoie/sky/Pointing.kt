@@ -1,5 +1,8 @@
 package app.montjoie.sky
 
+import kotlin.math.roundToLong
+import app.montjoie.toRadians
+import app.montjoie.toDegrees
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -23,7 +26,7 @@ data class Vec3(val e: Double, val n: Double, val u: Double) {
 data class Camera(val forward: Vec3, val right: Vec3, val up: Vec3) {
     /** The direction the camera points at. */
     val aim: Horizontal
-        get() = Horizontal(SkyMath.norm(Math.toDegrees(atan2(forward.e, forward.n))), Math.toDegrees(asin(forward.u.coerceIn(-1.0, 1.0))))
+        get() = Horizontal(SkyMath.norm(toDegrees(atan2(forward.e, forward.n))), toDegrees(asin(forward.u.coerceIn(-1.0, 1.0))))
 
     /**
      * How far to turn text clockwise on screen, in degrees, to keep it level with the horizon:
@@ -31,7 +34,7 @@ data class Camera(val forward: Vec3, val right: Vec3, val up: Vec3) {
      * screen doesn't rotate). Null when aiming within ~80° of the zenith, where it means little.
      */
     val roll: Double?
-        get() = if (hypot(right.u, up.u) < 0.17) null else Math.toDegrees(atan2(right.u, up.u))
+        get() = if (hypot(right.u, up.u) < 0.17) null else toDegrees(atan2(right.u, up.u))
 }
 
 /** The pointing view: a perspective (gnomonic) projection of the sky behind the phone. */
@@ -63,7 +66,7 @@ object Pointing {
      */
     fun quarterTurns(roll: Double, current: Int): Int {
         val off = SkyMath.norm(roll - current * 90.0).let { if (it > 180) it - 360 else it }
-        return if (kotlin.math.abs(off) > 60) Math.floorMod(Math.round(roll / 90).toInt(), 4) else current
+        return if (kotlin.math.abs(off) > 60) (roll / 90).roundToLong().toInt().mod(4) else current
     }
 
     /**
@@ -71,7 +74,7 @@ object Pointing {
      * the screen's rotation), turned from magnetic to true north by [declination] degrees east.
      */
     fun camera(r: FloatArray, declination: Double): Camera {
-        val d = Math.toRadians(declination)
+        val d = toRadians(declination)
         fun toTrue(v: Vec3) = Vec3(v.e * cos(d) + v.n * sin(d), v.n * cos(d) - v.e * sin(d), v.u)
         // Columns of r are the device axes in world coordinates; straighten them up, as smoothing
         // the matrix bends them a little.
@@ -88,8 +91,8 @@ object Pointing {
     }
 
     fun direction(h: Horizontal): Vec3 {
-        val alt = Math.toRadians(h.altitude)
-        val az = Math.toRadians(h.azimuth)
+        val alt = toRadians(h.altitude)
+        val az = toRadians(h.azimuth)
         return Vec3(cos(alt) * sin(az), cos(alt) * cos(az), sin(alt))
     }
 
@@ -106,7 +109,7 @@ object Pointing {
 
     /** Angle in degrees between [h] and the camera's aim. */
     fun offAxis(h: Horizontal, camera: Camera): Double =
-        Math.toDegrees(kotlin.math.acos((direction(h) dot camera.forward).coerceIn(-1.0, 1.0)))
+        toDegrees(kotlin.math.acos((direction(h) dot camera.forward).coerceIn(-1.0, 1.0)))
 
     /**
      * What the camera points at: the object nearest the aim within [reachDeg], favouring bright

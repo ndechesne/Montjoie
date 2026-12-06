@@ -1,5 +1,7 @@
 package app.montjoie.compass
 
+import app.montjoie.toRadians
+import app.montjoie.toDegrees
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -37,7 +39,7 @@ object Heading {
         val east = if (useUp) upEast else backEast
         val north = if (useUp) upNorth else backNorth
         if (hypot(east, north) < 1e-6f) return null
-        return normalize(Math.toDegrees(atan2(east.toDouble(), north.toDouble())))
+        return normalize(toDegrees(atan2(east.toDouble(), north.toDouble())))
     }
 
     fun normalize(degrees: Double): Double = ((degrees % 360) + 360) % 360
@@ -50,7 +52,7 @@ class HeadingSmoother(private val alpha: Double = 0.2) {
     private var initialized = false
 
     fun update(degrees: Double): Double {
-        val rad = Math.toRadians(degrees)
+        val rad = toRadians(degrees)
         if (!initialized) {
             s = sin(rad)
             c = cos(rad)
@@ -59,6 +61,6 @@ class HeadingSmoother(private val alpha: Double = 0.2) {
             s += alpha * (sin(rad) - s)
             c += alpha * (cos(rad) - c)
         }
-        return Heading.normalize(Math.toDegrees(atan2(s, c)))
+        return Heading.normalize(toDegrees(atan2(s, c)))
     }
 }

@@ -238,11 +238,13 @@ fun TonightCard(sky: SkySnapshot) {
     val time = rememberTimeFormatter()
     InfoCard(stringResource(R.string.tonight)) {
         val d = sky.darkness
+        val start = d.start
+        val end = d.end
         val darkness = when {
-            d.darkNow && d.end != null -> stringResource(R.string.dark_until, time.format(d.end))
+            d.darkNow && end != null -> stringResource(R.string.dark_until, time.format(end))
             d.darkNow -> stringResource(R.string.dark_all_night)
-            d.start != null && d.end != null -> stringResource(R.string.time_range, time.format(d.start), time.format(d.end))
-            d.start != null -> stringResource(R.string.dark_from, time.format(d.start))
+            start != null && end != null -> stringResource(R.string.time_range, time.format(start), time.format(end))
+            start != null -> stringResource(R.string.dark_from, time.format(start))
             else -> stringResource(R.string.no_darkness)
         }
         LabeledRow(stringResource(R.string.full_darkness), darkness)

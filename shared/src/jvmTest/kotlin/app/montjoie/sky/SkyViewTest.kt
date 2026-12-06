@@ -11,7 +11,7 @@ import kotlin.time.Instant
 
 class SkyViewTest {
     private val data by lazy {
-        fun lines(name: String) = File("src/main/assets/sky/$name").readLines().asSequence()
+        fun lines(name: String) = File("../app/src/main/assets/sky/$name").readLines().asSequence()
         SkyData(SkyCatalog.stars(lines("stars.tsv")), SkyCatalog.constellations(lines("constellations.tsv")), SkyCatalog.lines(lines("lines.tsv")))
     }
 

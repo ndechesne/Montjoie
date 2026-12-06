@@ -1,5 +1,6 @@
 package app.montjoie.sky
 
+import app.montjoie.toRadians
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.log2
@@ -59,15 +60,15 @@ data class DomeView(val zoom: Float = 1f, val centre: Vec2 = Vec2.ZERO) {
 
         /** Turns the north-up dome so [heading] is at the top. */
         fun turn(v: Vec2, heading: Double): Vec2 {
-            val c = cos(Math.toRadians(heading)).toFloat()
-            val s = sin(Math.toRadians(heading)).toFloat()
+            val c = cos(toRadians(heading)).toFloat()
+            val s = sin(toRadians(heading)).toFloat()
             return Vec2(v.x * c + v.y * s, v.y * c - v.x * s)
         }
 
         /** The inverse of [turn]. */
         fun turnBack(v: Vec2, heading: Double): Vec2 {
-            val c = cos(Math.toRadians(heading)).toFloat()
-            val s = sin(Math.toRadians(heading)).toFloat()
+            val c = cos(toRadians(heading)).toFloat()
+            val s = sin(toRadians(heading)).toFloat()
             return Vec2(v.x * c - v.y * s, v.y * c + v.x * s)
         }
 

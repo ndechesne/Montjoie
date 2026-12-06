@@ -1,5 +1,7 @@
 package app.montjoie.nav
 
+import app.montjoie.toRadians
+import app.montjoie.toDegrees
 import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.atan2
@@ -61,7 +63,7 @@ object Summits {
     ): List<SeenPeak> {
         val eye = altitudeM ?: 0.0
         val dLat = maxDistanceM / M_PER_DEG_LAT
-        val dLon = maxDistanceM / (M_PER_DEG_LAT * max(0.01, cos(Math.toRadians(latitude))))
+        val dLon = maxDistanceM / (M_PER_DEG_LAT * max(0.01, cos(toRadians(latitude))))
         val inRange = peaks.asSequence()
             .filter { abs(it.latitude - latitude) <= dLat && abs(wrap(it.longitude - longitude)) <= dLon }
             .map { p ->
@@ -112,14 +114,14 @@ object Summits {
      * A summit is taken to be about 1 km wide, so nearer ones cover a wider angle.
      */
     private fun hides(near: SeenPeak, far: SeenPeak): Boolean {
-        val halfWidth = Math.toDegrees(atan(500.0 / near.distanceM)).coerceIn(0.5, 8.0)
+        val halfWidth = toDegrees(atan(500.0 / near.distanceM)).coerceIn(0.5, 8.0)
         return abs(wrap(near.bearingDeg - far.bearingDeg)) <= halfWidth && near.elevationDeg >= far.elevationDeg
     }
 
     /** Apparent elevation of something [height] metres above the eye, [distance] metres away. */
     fun elevationAngle(height: Double, distance: Double): Double {
         val drop = distance * distance * (1 - REFRACTION) / (2 * EARTH_RADIUS_M)
-        return Math.toDegrees(atan2(height - drop, distance))
+        return toDegrees(atan2(height - drop, distance))
     }
 
     /** Angle difference folded into -180..180. */

@@ -1,5 +1,7 @@
 package app.montjoie.sky
 
+import app.montjoie.toRadians
+import app.montjoie.toDegrees
 import app.montjoie.astro.Astro
 import app.montjoie.astro.Darkness
 import app.montjoie.astro.MoonInfo
@@ -132,7 +134,7 @@ object SkyView {
      */
     fun project(h: Horizontal, heading: Double, radius: Float): Pair<Float, Float> {
         val r = radius * ((90 - h.altitude) / 90).toFloat()
-        val a = Math.toRadians(h.azimuth - heading)
+        val a = toRadians(h.azimuth - heading)
         return Pair((r * sin(a)).toFloat(), (-r * cos(a)).toFloat())
     }
 
@@ -140,7 +142,7 @@ object SkyView {
     fun unproject(x: Float, y: Float, heading: Double, radius: Float): Horizontal? {
         val r = hypot(x, y)
         if (r > radius) return null
-        val az = SkyMath.norm(Math.toDegrees(atan2(x.toDouble(), -y.toDouble())) + heading)
+        val az = SkyMath.norm(toDegrees(atan2(x.toDouble(), -y.toDouble())) + heading)
         return Horizontal(az, 90 - 90.0 * r / radius)
     }
 

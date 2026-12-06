@@ -1,5 +1,7 @@
 package app.montjoie.sky
 
+import app.montjoie.toRadians
+import app.montjoie.toDegrees
 import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.asin
@@ -65,17 +67,17 @@ object Planets {
         val z = p[2] - earth[2]
         val distance = sqrt(x * x + y * y + z * z)
         // Ecliptic to equatorial (both J2000).
-        val eps = Math.toRadians(OBLIQUITY_J2000)
+        val eps = toRadians(OBLIQUITY_J2000)
         val xe = x
         val ye = cos(eps) * y - sin(eps) * z
         val ze = sin(eps) * y + cos(eps) * z
-        val ra = SkyMath.norm(Math.toDegrees(atan2(ye, xe)))
-        val dec = Math.toDegrees(asin(ze / distance))
+        val ra = SkyMath.norm(toDegrees(atan2(ye, xe)))
+        val dec = toDegrees(asin(ze / distance))
 
         val r = sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2])
         val rEarth = sqrt(earth[0] * earth[0] + earth[1] * earth[1] + earth[2] * earth[2])
         // Phase angle: Sun–planet–Earth.
-        val phase = Math.toDegrees(acos(((r * r + distance * distance - rEarth * rEarth) / (2 * r * distance)).coerceIn(-1.0, 1.0)))
+        val phase = toDegrees(acos(((r * r + distance * distance - rEarth * rEarth) / (2 * r * distance)).coerceIn(-1.0, 1.0)))
         return PlanetPosition(planet, Equatorial(ra, dec), distance, magnitude(planet, r, distance, phase))
     }
 
@@ -94,13 +96,13 @@ object Planets {
     private fun heliocentric(el: Elements, t: Double): DoubleArray {
         val a = el.a + el.aRate * t
         val e = el.e + el.eRate * t
-        val i = Math.toRadians(el.i + el.iRate * t)
+        val i = toRadians(el.i + el.iRate * t)
         val l = el.l + el.lRate * t
         val peri = el.peri + el.periRate * t
         val node = el.node + el.nodeRate * t
-        val w = Math.toRadians(peri - node)
-        val om = Math.toRadians(node)
-        val m = Math.toRadians(((l - peri) % 360 + 540) % 360 - 180)
+        val w = toRadians(peri - node)
+        val om = toRadians(node)
+        val m = toRadians(((l - peri) % 360 + 540) % 360 - 180)
         // Kepler's equation by Newton's method.
         var ea = m + e * sin(m)
         for (step in 0 until 10) {

@@ -59,6 +59,19 @@ adds the rules that are easy to miss.
 - The release keystore and its passwords live outside the repo (`montjoie.release.*` Gradle
   properties); never commit them.
 
+## The shared module
+- The logic (astronomy, formatting, coordinates, summits, the sky and its layout) lives in
+  `shared/`, a Kotlin Multiplatform module, so an iPhone app can reuse it (see the iOS plan in
+  DEVELOPMENT.md). The Android app in `app/` keeps the screens, sensors, location and storage.
+  Paths below such as `sky/SkyView.kt` are under `shared/src/commonMain/kotlin/app/montjoie/`
+  unless they're Android code.
+- `commonMain` must not use JVM APIs: no `java.*`, `String.format`, `Locale`, `Math` (use
+  `kotlin.math` and `app.montjoie.toRadians`/`toDegrees`). The module also compiles for
+  JavaScript, as part of `testDebugUnitTest`, to catch this. What only a platform can do is
+  passed in (zlib inflate, transliteration) or an `expect`/`actual` (`NumberStyle.current()`).
+- Its tests are in `shared/src/jvmTest/` (JUnit) and read the bundled data from
+  `app/src/main/assets/`.
+
 ## Summits: data
 - `tools/peaks.py WORK_DIR` builds `app/src/main/assets/peaks.bin` from OpenStreetMap (ODbL;
   credited in Settings → About, the compass legend, the README and the store texts). Peaks
@@ -86,7 +99,7 @@ adds the rules that are easy to miss.
   name transliterated by Android's ICU (`nav/Latin.kt`, Android 10 and later).
 
 ## Night sky: data and algorithms
-Everything is offline and computed on the phone; code in `app/src/main/java/app/montjoie/sky/`.
+Everything is offline and computed on the phone; code in `shared/src/commonMain/kotlin/app/montjoie/sky/`.
 
 **Data** (`tools/sky.py` → `app/src/main/assets/sky/`, about 140 KB compressed). The script
 downloads its sources into a temporary folder, or reuses one with `--input DIR`:

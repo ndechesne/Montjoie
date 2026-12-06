@@ -80,3 +80,6 @@ private fun increment(digits: String, up: Boolean): String {
     }
     return "1" + chars.concatToString()
 }
+
+/** The number style of the phone's language, from the platform. */
+expect fun NumberStyle.Companion.current(): NumberStyle

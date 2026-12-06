@@ -78,6 +78,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":shared"))
     implementation(libs.kotlinx.datetime)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -94,4 +95,10 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+}
+
+// The logic's tests live in the shared module; run them, and check that it compiles without any
+// JVM API, with the app's own.
+tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
+    dependsOn(":shared:jvmTest", ":shared:compileKotlinJs")
 }

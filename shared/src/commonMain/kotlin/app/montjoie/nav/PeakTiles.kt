@@ -1,6 +1,6 @@
 package app.montjoie.nav
 
-import kotlin.jvm.Synchronized
+import app.montjoie.Synchronized
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
@@ -42,7 +42,10 @@ class PeakTiles(
         }
     }
 
-    /** Summits in the tile whose south-west corner is at [south]°, [west]°, highest first. */
+    /**
+     * Summits in the tile whose south-west corner is at [south]°, [west]°, highest first. Safe from
+     * several threads on the JVM only (see [Synchronized]).
+     */
     @Synchronized
     fun tile(south: Int, west: Int): List<Peak> {
         val key = key(south, west)

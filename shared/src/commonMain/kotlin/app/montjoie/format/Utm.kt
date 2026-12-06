@@ -1,5 +1,6 @@
 package app.montjoie.format
 
+import app.montjoie.toRadians
 import kotlin.math.atan
 import kotlin.math.cos
 import kotlin.math.cosh
@@ -48,8 +49,8 @@ object Utm {
         if (lat < -80 || lat > 84) return null
         val zone = zone(lat, lon)
         val centralMeridian = (zone - 1) * 6 - 180 + 3
-        val phi = Math.toRadians(lat)
-        val dLambda = Math.toRadians(normalizeLongitude(lon - centralMeridian))
+        val phi = toRadians(lat)
+        val dLambda = toRadians(normalizeLongitude(lon - centralMeridian))
 
         val sinPhi = sin(phi)
         val t = sinh(atanh(sinPhi) - k * atanh(k * sinPhi))

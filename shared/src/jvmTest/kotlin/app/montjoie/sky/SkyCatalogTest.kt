@@ -6,7 +6,7 @@ import org.junit.Test
 import java.io.File
 
 class SkyCatalogTest {
-    private val assets = File("src/main/assets/sky")
+    private val assets = File("../app/src/main/assets/sky")
 
     @Test
     fun parsesRows() {

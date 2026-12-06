@@ -1,5 +1,7 @@
 package app.montjoie.sky
 
+import app.montjoie.toRadians
+import app.montjoie.toDegrees
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -38,13 +40,13 @@ object MilkyWay {
         val x = T[0][0] * g.e + T[1][0] * g.n + T[2][0] * g.u
         val y = T[0][1] * g.e + T[1][1] * g.n + T[2][1] * g.u
         val z = T[0][2] * g.e + T[1][2] * g.n + T[2][2] * g.u
-        return Equatorial(SkyMath.norm(Math.toDegrees(atan2(y, x))), Math.toDegrees(asin(z.coerceIn(-1.0, 1.0))))
+        return Equatorial(SkyMath.norm(toDegrees(atan2(y, x))), toDegrees(asin(z.coerceIn(-1.0, 1.0))))
     }
 
     /** Unit vector of galactic [l], [b] (x to the centre, z to the north galactic pole). */
     private fun galactic(l: Double, b: Double): Vec3 {
-        val lr = Math.toRadians(l)
-        val br = Math.toRadians(b)
+        val lr = toRadians(l)
+        val br = toRadians(b)
         return Vec3(cos(br) * cos(lr), cos(br) * sin(lr), sin(br))
     }
 
@@ -77,7 +79,7 @@ object MilkyWay {
         var b = -MAX_B
         while (b <= MAX_B) {
             // Fewer columns away from the plane's equator, so the clouds stay evenly spread.
-            val step = STEP / cos(Math.toRadians(b))
+            val step = STEP / cos(toRadians(b))
             var l = 0.0
             while (l < 360) {
                 val jl = l + (hash(i, 1, 7) - 0.5) * step

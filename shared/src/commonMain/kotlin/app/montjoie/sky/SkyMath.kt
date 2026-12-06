@@ -1,5 +1,8 @@
 package app.montjoie.sky
 
+import app.montjoie.toRadians
+import app.montjoie.toDegrees
+import kotlin.math.PI
 import kotlin.time.Instant
 import kotlin.math.asin
 import kotlin.math.atan2
@@ -34,16 +37,16 @@ object SkyMath {
     /** J2000 coordinates precessed to the equator and equinox of [jd] (IAU 1976 angles). */
     fun precessFromJ2000(p: Equatorial, jd: Double): Equatorial {
         val t = (jd - J2000) / 36_525
-        val arcsec = Math.PI / 180 / 3600
+        val arcsec = PI / 180 / 3600
         val zeta = (2306.2181 * t + 0.30188 * t * t + 0.017998 * t * t * t) * arcsec
         val z = (2306.2181 * t + 1.09468 * t * t + 0.018203 * t * t * t) * arcsec
         val theta = (2004.3109 * t - 0.42665 * t * t - 0.041833 * t * t * t) * arcsec
-        val ra = Math.toRadians(p.ra)
-        val dec = Math.toRadians(p.dec)
+        val ra = toRadians(p.ra)
+        val dec = toRadians(p.dec)
         val a = cos(dec) * sin(ra + zeta)
         val b = cos(theta) * cos(dec) * cos(ra + zeta) - sin(theta) * sin(dec)
         val c = sin(theta) * cos(dec) * cos(ra + zeta) + cos(theta) * sin(dec)
-        return Equatorial(norm(Math.toDegrees(atan2(a, b) + z)), Math.toDegrees(asin(c.coerceIn(-1.0, 1.0))))
+        return Equatorial(norm(toDegrees(atan2(a, b) + z)), toDegrees(asin(c.coerceIn(-1.0, 1.0))))
     }
 
     /**
@@ -51,12 +54,12 @@ object SkyMath {
      * without refraction.
      */
     fun horizontal(p: Equatorial, latitude: Double, longitude: Double, jd: Double): Horizontal {
-        val hourAngle = Math.toRadians(greenwichSiderealDeg(jd) + longitude - p.ra)
-        val dec = Math.toRadians(p.dec)
-        val lat = Math.toRadians(latitude)
+        val hourAngle = toRadians(greenwichSiderealDeg(jd) + longitude - p.ra)
+        val dec = toRadians(p.dec)
+        val lat = toRadians(latitude)
         val alt = asin((sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos(hourAngle)).coerceIn(-1.0, 1.0))
         val az = atan2(-cos(dec) * sin(hourAngle), sin(dec) * cos(lat) - cos(dec) * sin(lat) * cos(hourAngle))
-        return Horizontal(norm(Math.toDegrees(az)), Math.toDegrees(alt))
+        return Horizontal(norm(toDegrees(az)), toDegrees(alt))
     }
 
     /** J2000 catalogue position to a direction in the sky, including precession and refraction. */
@@ -72,7 +75,7 @@ object SkyMath {
     fun refractionDeg(altitude: Double): Double {
         if (altitude < -1.5) return 0.0
         val a = altitude.coerceAtLeast(-1.0)
-        return 1.02 / tan(Math.toRadians(a + 10.3 / (a + 5.11))) / 60
+        return 1.02 / tan(toRadians(a + 10.3 / (a + 5.11))) / 60
     }
 
     fun norm(deg: Double): Double = ((deg % 360) + 360) % 360

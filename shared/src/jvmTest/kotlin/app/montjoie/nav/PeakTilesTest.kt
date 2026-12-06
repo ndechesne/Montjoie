@@ -9,7 +9,7 @@ import java.io.RandomAccessFile
 
 /** Reads the bundled assets/peaks.bin, as the app does. */
 class PeakTilesTest {
-    private val file = File("src/main/assets/peaks.bin")
+    private val file = File("../app/src/main/assets/peaks.bin")
 
     private fun tiles(language: String = "de") = PeakTiles(
         read = { offset, length ->

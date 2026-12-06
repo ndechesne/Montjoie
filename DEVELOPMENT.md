@@ -15,18 +15,27 @@ analytics or tracking, metric by default.
 ## Code layout
 
 ```
-app/src/main/java/app/montjoie/
+shared/                          the logic, in common Kotlin (Kotlin Multiplatform)
+  src/commonMain/kotlin/app/montjoie/
+    astro/                       sun & moon (Astro.kt, SunCalc.kt)
+    compass/Heading.kt           heading math
+    format/                      units, coordinates, UTM/MGRS, durations, numbers
+    location/Nmea.kt             NMEA GGA altitude parser
+    nav/                         distances, summit tiles and selection
+    sky/                         stars, planets, Milky Way, sky map and pointing view layout
+  src/jvmMain/                   JVM/Android parts: number symbols, zlib
+  src/jvmTest/                   unit tests of the logic
+app/src/main/java/app/montjoie/  the Android app
   MainActivity.kt, MainViewModel.kt
-  astro/Astro.kt                 sun & moon computations
-  compass/                       heading math, rotation-vector sensor
-  format/Format.kt               units, coordinate formats, durations, localized symbols
+  compass/                       rotation-vector sensor
   location/LocationTracker.kt    GPS, satellites, MSL altitude, speed
-  location/Nmea.kt               NMEA GGA altitude parser
   location/DemoMode.kt           debug-only fake position for screenshots
+  nav/                           saved spot, Latin spelling of names
   settings/                      DataStore settings, in-app language
   ui/                            Compose screens and widgets
+app/src/main/assets/             star catalogue, summits
 app/src/main/res/values*/        strings (English, French)
-app/src/test/                    JVM unit tests
+app/src/test/                    store listing and device information tests
 fastlane/metadata/android/       store listing texts, graphics, screenshots
 docs/                            GitHub Pages site (home pages, privacy policy, demo GIFs)
 tools/                           data builders, store graphics, screenshot and GIF scripts
@@ -75,9 +84,11 @@ into `~/Android/toolchain/aapt2-x86_64/`.
 
 ## Tests
 
-`./gradlew testDebugUnitTest` runs the JVM unit tests: formatting, NMEA parsing, heading math,
-sun and moon results against almanac values, and `StoreListingTest`, which checks that the About
-text in each language matches the store short description.
+`./gradlew testDebugUnitTest` runs the JVM unit tests: the shared module's (formatting, NMEA
+parsing, heading math, sun and moon results against almanac values, summits, the sky) and the
+app's, such as `StoreListingTest`, which checks that the About text in each language matches the
+store short description. It also compiles the shared module for JavaScript, which fails if common
+code uses a JVM API (`java.*`, `String.format`, `Math`).
 
 ## Translations
 
@@ -180,19 +191,19 @@ sensors, storage).
 
 **Current recommendation: option 2**, shared logic with native SwiftUI screens. The iPhone app
 then looks and feels fully at home, while what's hardest to get right is written and tested once:
-the astronomy, the summits and the coordinate systems. To keep the native rewrite small, move the
-logic still in the UI files into the shared module first: label placement when labels overlap,
-which object a tap picks, zoom levels and projections, so SwiftUI only has to draw shapes where
-the shared code says. Option 1 stays worth a prototype if the Android look turns out acceptable,
+the astronomy, the summits and the coordinate systems. The logic, including what used to be in the
+UI files (label placement when labels overlap, which object a tap picks, zoom levels and
+projections), is already in the `shared` module, so SwiftUI only has to draw shapes where the
+shared code says. Option 1 stays worth a prototype if the Android look turns out acceptable,
 as it would save rewriting the screens.
 
 ### What changes on iOS
 
 | Part | Option 2 on iOS |
 |---|---|
-| Logic: UTM and MGRS, distances, formatting, summit selection, star and planet positions, Milky Way, pointing maths (~1,300 lines) | Shared, once `java.time` becomes kotlinx-datetime and `String.format`/`Locale` get small replacements |
-| Sun and moon times (`astro/SunCalc.kt`, ~450 lines) | Shared: a plain Kotlin port of the commons-suncalc Java library, which gives the same results to the millisecond |
-| Summit tiles (`PeakTiles`, ~130 lines): `java.nio` and `java.util.zip` | Plain byte reading in common code; inflating through zlib, which iOS has (`platform.zlib`) |
+| Logic: UTM and MGRS, distances, formatting, summit selection, star and planet positions, Milky Way, sky map and pointing layout (`shared/`) | Shared as it is. iOS adds an `actual` for `NumberStyle.current()` (from `NSLocale`) |
+| Sun and moon times (`astro/SunCalc.kt`) | Shared: a plain Kotlin port of the commons-suncalc Java library, which gives the same results to the millisecond |
+| Summit tiles (`PeakTiles`) | Shared; iOS passes in an inflate function using its zlib (`platform.zlib`), and calls `tile`/`near` from one thread or with a lock (`@Synchronized` only works on the JVM) |
 | Screens and drawing (~2,600 lines) | SwiftUI, with `Canvas` for the compass rose, sky map, pointing view and Milky Way; the red night filter needs another technique (e.g. a Metal shader with `colorEffect`) |
 | Strings, English and French (155) | Apple's string catalogue |
 | Location, accuracy, speed, course | `CLLocationManager`, "When In Use" permission. Altitude is already above sea level, so no NMEA parsing |
@@ -207,12 +218,11 @@ as it would save rewriting the screens.
 
 ### Steps
 
-The first two can be done on Linux, with the Android app and its tests checking that nothing
-changes:
-1. Move the logic still in the UI files (label placement, tap picking, projections) into plain
-   Kotlin classes, tested like the rest.
-2. Create a `shared` KMP module and move the logic into it, with kotlinx-datetime, the suncalc port
-   and the zlib split. The unit tests move with it and run on the JVM.
+1. Done: move the logic still in the UI files (label placement, tap picking, projections) into
+   plain Kotlin classes, tested like the rest.
+2. Done: create a `shared` KMP module and move the logic into it, with kotlinx-datetime, the
+   suncalc port and the zlib split. The unit tests moved with it and run on the JVM; the module
+   also compiles for JavaScript to keep it free of JVM APIs.
 3. On a Mac: build the shared module as an Apple framework (Kotlin/Native only builds iOS code on
    macOS), then write the SwiftUI app and its platform layer.
 4. Test on a real iPhone (the Simulator has no GPS or compass), then with friends via TestFlight.
