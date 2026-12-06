@@ -43,7 +43,7 @@ MOON
 • Dates of the next full moon and new moon
 
 NIGHT SKY
-• A night mode with a map of the sky above you: stars, constellations, planets and the moon, turning with the compass
+• A night mode with a map of the sky above you: stars, constellations, the Milky Way, planets and the moon, turning with the compass
 • Tap a star or planet to name it, or raise the phone to aim at the sky
 • Tonight: hours of full darkness, moonrise and moonset, planets up
 • Dim red display to keep your night vision, or natural colours

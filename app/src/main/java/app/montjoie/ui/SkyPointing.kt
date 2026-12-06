@@ -83,6 +83,7 @@ fun SkyPointingView(
         val namedUpTo = 1.6 + 1.3 * steps
         val sizeBoost = 1.3f + 0.2f * steps
 
+        drawMilkyWay(sky) { level, point -> at(sky.milkyWay[level].points[point]) }
         // The horizon, every 2°, broken where it goes behind the camera.
         val horizon = (0..180).map { at(Horizontal(it * 2.0, 0.0)) }
         for (i in 1 until horizon.size) {

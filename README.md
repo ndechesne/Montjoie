@@ -30,8 +30,8 @@ No ads, no account, no tracking, and it works fully offline, in the mountains or
   sunrise or sunset, and where the sun is in the sky. Handles midnight sun and polar night.
 - **Moon**: the current phase, drawn as you see it (mirrored in the southern hemisphere),
   illumination, age, moonrise, moonset, where it is in the sky, and the next full and new moon.
-- **Night sky**: a night mode with a map of the sky above you (stars, constellations, planets
-  and the moon) that turns with the compass. Tap a star or planet to name it, pinch to zoom in on
+- **Night sky**: a night mode with a map of the sky above you (stars, constellations, the Milky
+  Way, planets and the moon) that turns with the compass. Tap a star or planet to name it, pinch to zoom in on
   fainter stars. Raise the phone towards the sky and it shows the sky behind it, full screen, and
   names what you aim at. A *Tonight* card says when the sky is fully dark, when the moon rises and sets,
   and which planets are up. Dim red by default to keep your night vision, or in natural colours.

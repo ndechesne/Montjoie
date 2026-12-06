@@ -78,6 +78,8 @@ import kotlin.math.sin
 internal val SkyBackground = Color(0xFF0B1026)
 internal val SkyGrid = Color(0x33A0B4FF)
 internal val SkyLine = Color(0x9980A0E0)
+/** One level of the Milky Way; the levels add up where it's bright. */
+private val MilkyWayGlow = Color(0x0AC8D4FF)
 internal val SkyLabel = Color(0xCCA8BCEA)
 internal val SkyCardinal = Color(0xFFE0E6FF)
 internal val SelectedRing = Color(0xFFFFC107)
@@ -280,6 +282,30 @@ internal const val FAINTEST_MAGNITUDE = 5.0
 /** Dot radius in dp for a [magnitude]: Sirius about 4.5 dp, the faintest stars shown 0.7 dp. */
 internal fun starRadius(magnitude: Double): Float = (0.6 * (6.2 - magnitude)).coerceIn(0.7, 4.5).toFloat()
 
+/**
+ * The Milky Way, one faint layer per brightness level, with [at] placing point [point] of level
+ * [level] on screen (null when it can't be shown). Pieces wholly below the horizon are left out.
+ */
+internal fun DrawScope.drawMilkyWay(sky: SkySnapshot, at: (level: Int, point: Int) -> Offset?) {
+    sky.milkyWay.forEachIndexed { li, level ->
+        val path = Path()
+        val q = level.quads
+        for (i in q.indices step 4) {
+            if ((0 until 4).all { level.points[q[i + it]].altitude < 0 }) continue
+            val a = at(li, q[i]) ?: continue
+            val b = at(li, q[i + 1]) ?: continue
+            val c = at(li, q[i + 2]) ?: continue
+            val d = at(li, q[i + 3]) ?: continue
+            path.moveTo(a.x, a.y)
+            path.lineTo(b.x, b.y)
+            path.lineTo(c.x, c.y)
+            path.lineTo(d.x, d.y)
+            path.close()
+        }
+        drawPath(path, MilkyWayGlow)
+    }
+}
+
 /** A position on a unit dome, north up; turned to the heading at draw time. */
 private fun unit(h: Horizontal): Offset {
     val (x, y) = SkyView.project(h, 0.0, 1f)
@@ -307,6 +333,7 @@ private fun SkyDome(
     // Projections depend on the snapshot only; the heading just turns them.
     val stars = remember(sky) { sky.stars.map { unit(it.position) to it } }
     val lines = remember(sky) { sky.lines.map { line -> line.map { unit(it) to (it.altitude > 0) } } }
+    val milkyWay = remember(sky) { sky.milkyWay.map { level -> level.points.map(::unit) } }
 
     // The view: zoom factor, and the point of the north-up unit dome shown in the middle. Keeping
     // the centre in sky coordinates means the patch you zoomed on stays put as you turn.
@@ -372,6 +399,7 @@ private fun SkyDome(
         drawCircle(SkyBackground, scale, domeCentre)
         val dome = Path().apply { addOval(Rect(domeCentre, scale)) }
         clipPath(dome) {
+            drawMilkyWay(sky) { level, point -> place(milkyWay[level][point]) }
             for (alt in listOf(30f, 60f)) drawCircle(SkyGrid, scale * (90 - alt) / 90, domeCentre, style = Stroke(1f))
             for (line in lines) {
                 for (i in 1 until line.size) {

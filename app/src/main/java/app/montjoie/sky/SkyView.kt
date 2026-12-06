@@ -19,6 +19,8 @@ class SkyData(
     val stars: List<Star>,
     val constellations: List<Constellation>,
     val lines: List<ConstellationLine>,
+    /** See [MilkyWay.levels]; empty to leave it out. */
+    val milkyWay: List<MilkyWayLevel<Equatorial>> = emptyList(),
 )
 
 /** What can be shown and identified on the sky map. */
@@ -56,6 +58,8 @@ class SkySnapshot(
     /** Constellation lines as polylines, including points below the horizon (the map clips them). */
     val lines: List<List<Horizontal>>,
     val constellationLabels: List<SkyLabel>,
+    /** The Milky Way's brightness levels, faintest first, including points below the horizon. */
+    val milkyWay: List<MilkyWayLevel<Horizontal>>,
     val planets: List<SkyObject.PlanetObject>,
     val moon: SkyObject.MoonObject,
     val sun: SkyObject.SunObject,
@@ -93,6 +97,9 @@ object SkyView {
         }
         val lines = data.lines.map { line -> line.points.map { SkyMath.see(it, latitude, longitude, jd) } }
         val labels = data.constellations.map { SkyLabel(it, SkyMath.see(it.label, latitude, longitude, jd)) }
+        val milkyWay = data.milkyWay.map { level ->
+            MilkyWayLevel(level.points.map { SkyMath.see(it, latitude, longitude, jd) }, level.quads)
+        }
         val planets = Planet.entries.map { p ->
             val pos = Planets.position(p, jd)
             SkyObject.PlanetObject(pos, SkyMath.see(pos.j2000, latitude, longitude, jd))
@@ -102,7 +109,7 @@ object SkyView {
         val sun = Astro.sun(latitude, longitude, zoned)
         val nextMoon = MoonTimes.compute().on(zoned).at(latitude, longitude).limit(Duration.ofDays(1)).execute()
         return SkySnapshot(
-            instant, stars, lines, labels, planets,
+            instant, stars, lines, labels, milkyWay, planets,
             SkyObject.MoonObject(Horizontal(moon.azimuth, moon.altitude), moon.illumination, moon.waxing),
             SkyObject.SunObject(Horizontal(sun.azimuth, sun.altitude)),
             Astro.darkness(latitude, longitude, zoned),

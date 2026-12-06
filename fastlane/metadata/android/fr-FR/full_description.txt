@@ -43,7 +43,7 @@ LUNE
 • Dates de la prochaine pleine lune et de la prochaine nouvelle lune
 
 CIEL NOCTURNE
-• Un mode nuit avec la carte du ciel au-dessus de vous : étoiles, constellations, planètes et lune, qui tourne avec la boussole
+• Un mode nuit avec la carte du ciel au-dessus de vous : étoiles, constellations, Voie lactée, planètes et lune, qui tourne avec la boussole
 • Touchez une étoile ou une planète pour la nommer, ou levez le téléphone pour viser le ciel
 • Cette nuit : heures de nuit noire, lever et coucher de la lune, planètes visibles
 • Affichage rouge tamisé pour préserver la vision nocturne, ou couleurs naturelles

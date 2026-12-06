@@ -19,6 +19,7 @@ import app.montjoie.nav.SavedSpotRepository
 import app.montjoie.nav.SeenPeak
 import app.montjoie.nav.Summits
 import app.montjoie.settings.AppSettings
+import app.montjoie.sky.MilkyWay
 import app.montjoie.sky.SkyCatalog
 import app.montjoie.sky.SkyData
 import app.montjoie.sky.SkySnapshot
@@ -108,7 +109,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val skyData by lazy {
         viewModelScope.async(Dispatchers.IO) {
             fun lines(name: String) = app.assets.open("sky/$name").bufferedReader().readLines().asSequence()
-            SkyData(SkyCatalog.stars(lines("stars.tsv")), SkyCatalog.constellations(lines("constellations.tsv")), SkyCatalog.lines(lines("lines.tsv")))
+            SkyData(
+                SkyCatalog.stars(lines("stars.tsv")), SkyCatalog.constellations(lines("constellations.tsv")),
+                SkyCatalog.lines(lines("lines.tsv")), MilkyWay.levels(),
+            )
         }
     }
 

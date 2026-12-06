@@ -109,6 +109,22 @@ downloads its sources into a temporary folder, or reuses one with `--input DIR`:
   windows and the status bar belongs to Android, so neither is filtered.
 - In demo mode, night mode uses its own clock starting at 22:30 today (`AppClock.skyInstant`).
 
+**The Milky Way** (`MilkyWay.kt`) is a drawn model, not survey data. The outline in d3-celestial
+(`mw.json`) comes from J. R. Vieira's *Milky Way Outline Catalog*, shared on skymap.com without
+any terms, so it isn't used.
+- `MilkyWay.brightness(l, b)`, in galactic coordinates: a Gaussian band whose height and width
+  grow towards the centre, bumps for the Scutum, Cygnus and Carina clouds, the bulge just south
+  of the plane in Sagittarius, and dust taken away along the Great Rift (Cygnus to Ophiuchus,
+  bending north) and in the Coalsack. Tune it by eye on the phone; the tests only check its
+  broad shape.
+- `MilkyWay.levels()` samples it every 2° of longitude and 0.25° of latitude, and for each
+  brightness level joins the latitude ranges above it in neighbouring columns into quads (about
+  2,400 points in all, built once with the catalogue). Galactic to J2000 uses the Hipparcos
+  rotation matrix.
+- Each level is filled as one path, so its overlapping quads merge without seams, in a faint
+  colour (`MilkyWayGlow`); the nine levels add up where the band is bright. Pieces wholly below
+  the horizon are skipped, and the dome clips the rest at its edge.
+
 **The pointing view** (`Pointing.kt`, `compass/Orientation.kt`, `ui/SkyPointing.kt`):
 - The rotation vector sensor gives a device-to-east-north-up matrix (magnetic north), remapped
   for the screen's rotation and low-pass filtered (factor 0.15 per event at SENSOR_DELAY_GAME).
