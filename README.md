@@ -6,7 +6,7 @@ Montjoie puts the outdoor data you check most on one clean screen: where you are
 which way you're facing, how fast you're going, and what the sun and moon are doing.
 No ads, no account, no tracking, and it works fully offline, in the mountains or at sea.
 
-<p><img src="docs/demo.gif" width="300" alt="Animated demo: position and altitude, the compass with the sun, moon and nearby summits, the saved spot, speed, sun and moon, then switching the language to French"></p>
+<p><img src="docs/demo.gif" width="300" alt="Animated demo: position and altitude, the compass with the sun, moon and nearby summits, the saved spot, speed, sun and moon, then night mode: the sky map, the pointing view and red light"></p>
 
 ## Features
 
