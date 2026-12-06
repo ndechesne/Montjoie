@@ -142,6 +142,92 @@ backup of it and its password.
 4. `./gradlew testDebugUnitTest bundleRelease` and upload
    `app/build/outputs/bundle/release/app-release.aab` to the Play Console.
 
+## Plans to port to iOS
+
+Not started. This is the plan if we do it, based on the code as of 0.3.0 (about 5,100 lines of
+Kotlin): roughly 1,600 lines of logic (maths, astronomy, summits, coordinates), 2,600 lines of
+Compose UI (screens and custom drawing) and 1,000 lines of Android platform code (location,
+sensors, storage).
+
+### Three options
+
+| | Shared UI (Compose Multiplatform) | Shared logic, native SwiftUI | Fully native |
+|---|---|---|---|
+| Logic | shared | shared | rewritten in Swift |
+| Screens and drawing | shared | rewritten in SwiftUI | rewritten in SwiftUI |
+| Look on iPhone | Android style, except what's custom-drawn | fully iOS | fully iOS |
+| New Swift code | platform layer, ~1,000 lines | ~3,500 lines | ~5,000 lines |
+| Keeping both in step | one codebase | logic once, screens twice | everything twice |
+
+1. **Shared UI, with Kotlin Multiplatform (KMP) and Compose Multiplatform.** The whole app,
+   screens included, is shared; each platform only adds location, sensors and storage.
+   Compose Multiplatform draws every pixel itself rather than using Apple's controls, so the app
+   looks on iOS as it does on Android. For the custom-drawn parts (compass rose, sky map, pointing
+   view, Milky Way, cards) that changes nothing, but the standard controls look Android: the
+   chips, the Settings radio lists, the dialogs, the tap ripple. It does handle iOS scrolling,
+   swipe-back, text selection, VoiceOver and safe areas (stable on iOS since 1.8, May 2025). It
+   adds roughly 10–20 MB to the app for its drawing engine.
+2. **Shared logic, native SwiftUI screens.** The logic moves to a shared KMP module, compiled into
+   an Apple framework that the SwiftUI app imports like any library, so the formulas exist and are
+   tested once. The screens, the custom drawing and the strings are written again in SwiftUI. Swift
+   sees Kotlin through an Objective-C layer, so some types look odd (`Int32`, Objective-C arrays),
+   and coroutines and flows need a small wrapper (e.g. SKIE). The framework adds a few MB.
+3. **Fully native.** Everything rewritten in Swift, the maths included (the current tests give the
+   reference values). Simplest tooling, but every fix and improvement afterwards has to be made
+   twice and kept in step, including the astronomy.
+
+**Current recommendation: option 2**, shared logic with native SwiftUI screens. The iPhone app
+then looks and feels fully at home, while what's hardest to get right is written and tested once:
+the astronomy, the summits and the coordinate systems. To keep the native rewrite small, move the
+logic still in the UI files into the shared module first: label placement when labels overlap,
+which object a tap picks, zoom levels and projections, so SwiftUI only has to draw shapes where
+the shared code says. Option 1 stays worth a prototype if the Android look turns out acceptable,
+as it would save rewriting the screens.
+
+### What changes on iOS
+
+| Part | Option 2 on iOS |
+|---|---|
+| Logic: UTM and MGRS, distances, formatting, summit selection, star and planet positions, Milky Way, pointing maths (~1,300 lines) | Shared, once `java.time` becomes kotlinx-datetime and `String.format`/`Locale` get small replacements |
+| Sun and moon times: commons-suncalc, a Java library (~160 lines use it) | Doesn't run on iOS: port it to common Kotlin (Apache 2.0, so allowed with credit), with the current almanac tests as the reference. Needed by every option except a full Swift rewrite |
+| Summit tiles (`PeakTiles`, ~130 lines): `java.nio` and `java.util.zip` | Plain byte reading in common code; inflating through zlib, which iOS has (`platform.zlib`) |
+| Screens and drawing (~2,600 lines) | SwiftUI, with `Canvas` for the compass rose, sky map, pointing view and Milky Way; the red night filter needs another technique (e.g. a Metal shader with `colorEffect`) |
+| Strings, English and French (155) | Apple's string catalogue |
+| Location, accuracy, speed, course | `CLLocationManager`, "When In Use" permission. Altitude is already above sea level, so no NMEA parsing |
+| Satellites used and in view | **Not available**: iOS doesn't expose them, so that row goes |
+| Compass and pointing view (rotation vector sensor) | `CMMotionManager` device motion in the `xTrueNorthZVertical` frame gives the same device-to-world rotation, already to true north; iOS shows its own calibration prompt |
+| Settings and saved spot (DataStore) | `UserDefaults`, or DataStore through KMP. Mark the saved spot as excluded from iCloud backups, as it is on Android |
+| Bundled data (`assets/`: stars, summits) | App bundle resources; the summit file read with file handles and seeks, as now |
+| Latin spelling of summit names (Android ICU) | `NSString.applyingTransform(.toLatin)` |
+| In-app language switch (AppCompat) | iOS has a per-app language in Settings → Montjoie; the app links to it |
+| Keep screen on, copy, share, map, device information | `isIdleTimerDisabled`, `UIPasteboard`, the share sheet, an Apple Maps link, `UIDevice` |
+| Demo mode for screenshots | A launch argument instead of the intent extra; screenshots with Xcode UI tests or fastlane `snapshot` |
+
+### Steps
+
+The first two can be done on Linux, with the Android app and its tests checking that nothing
+changes:
+1. Move the logic still in the UI files (label placement, tap picking, projections) into plain
+   Kotlin classes, tested like the rest.
+2. Create a `shared` KMP module and move the logic into it, with kotlinx-datetime, the suncalc port
+   and the zlib split. The unit tests move with it and run on the JVM.
+3. On a Mac: build the shared module as an Apple framework (Kotlin/Native only builds iOS code on
+   macOS), then write the SwiftUI app and its platform layer.
+4. Test on a real iPhone (the Simulator has no GPS or compass), then with friends via TestFlight.
+5. Publish: App Store listing with a 1024 px icon, screenshots at the required iPhone sizes,
+   privacy labels ("Data Not Collected"), the same privacy policy page, then review.
+
+### What it takes
+
+- A Mac with Xcode, or at least for builds a macOS runner on GitHub Actions (free for public
+  repos), which can also upload to TestFlight. Writing SwiftUI without a Mac at hand isn't
+  realistic: the previews and the Simulator only run there.
+- An iPhone for testing.
+- The Apple Developer Program, $99 a year, for TestFlight and the App Store. A free account can
+  only install on your own iPhone, for 7 days at a time.
+- No equivalent of Google Play's 12 testers for 14 days; App Store review usually takes a day or
+  two.
+
 ## Feature ideas
 
 Candidates for future versions, roughly in order of interest. They should all keep the app
