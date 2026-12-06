@@ -26,7 +26,7 @@ app/src/main/java/app/montjoie/
 app/src/main/res/values*/        strings (English, French)
 app/src/test/                    JVM unit tests
 fastlane/metadata/android/       store listing texts, graphics, screenshots
-docs/                            GitHub Pages site (privacy policy, demo GIF)
+docs/                            GitHub Pages site (home page, privacy policy, demo GIFs)
 tools/                           data builders, store graphics, screenshot and GIF scripts
 ```
 
@@ -136,7 +136,9 @@ backup of it and its password.
 1. Bump `versionCode` (and `versionName` if needed) in `app/build.gradle.kts`.
 2. Add release notes as `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` for
    each language (500 characters max).
-3. Regenerate screenshots and the demo GIF if the UI changed.
+3. Regenerate screenshots and the demo GIFs if the UI changed, and check that the README, the
+   store descriptions and the GitHub Pages home page (`docs/index.html`) describe the new
+   features and show the current GIFs.
 4. `./gradlew testDebugUnitTest bundleRelease` and upload
    `app/build/outputs/bundle/release/app-release.aab` to the Play Console.
 

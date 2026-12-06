@@ -23,8 +23,8 @@ No ads, no account, no tracking, and it works fully offline, in the mountains or
   magnetic declination. Shows where the sun and moon are, and where they rise and set today.
   Works with the phone flat or upright, and tells you when it needs calibrating.
 - **Summits**: the summits around you appear on the compass, anywhere in the world. Point the
-  phone at a mountain to see its name, elevation and distance. Pinch the compass to show more or fewer,
-  or hide them.
+  phone at a mountain to see its name, elevation and distance. Pinch the compass to show more or
+  fewer, or hide them.
 - **Find your way back**: save a spot (your car, tent or mooring) with one tap, then follow the
   arrow: distance, direction and height difference back to it. The spot is also marked on the
   compass, and you can open it in your map app.
@@ -34,10 +34,10 @@ No ads, no account, no tracking, and it works fully offline, in the mountains or
 - **Moon**: the current phase, drawn as you see it (mirrored in the southern hemisphere),
   illumination, age, moonrise, moonset, where it is in the sky, and the next full and new moon.
 - **Night sky**: a night mode with a map of the sky above you (stars, constellations, the Milky
-  Way, planets and the moon) that turns with the compass. Tap a star or planet to name it, pinch to zoom in on
-  fainter stars. Raise the phone towards the sky and it shows the sky behind it, full screen, and
-  names what you aim at. A *Tonight* card says when the sky is fully dark, when the moon rises and sets,
-  and which planets are up. Dim red by default to keep your night vision, or in natural colours.
+  Way, planets and the moon) that turns with the compass. Tap a star or planet to name it, pinch
+  to zoom in on fainter stars. Raise the phone towards the sky and it shows the sky behind it,
+  full screen, and names what you aim at. A *Tonight* card says when the sky is fully dark, when
+  the moon rises and sets, and which planets are up. Dim red by default to keep your night vision, or in natural colours.
 - **Settings**: metric (default) or imperial units, speed unit, coordinate format, language, and
   keeping the screen on while the app is open.
 - **Easy bug reports**: *Settings → About → Device information* opens a GitHub issue pre-filled

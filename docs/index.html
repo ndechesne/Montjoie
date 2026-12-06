@@ -12,15 +12,23 @@
   h1 { color: var(--accent); }
   .muted { color: var(--muted); }
   a { color: var(--accent); }
+  .demo { display: flex; flex-wrap: wrap; gap: 16px; }
+  .demo img { width: 300px; max-width: 100%; height: auto; }
 </style>
 </head>
 <body>
 <main>
   <h1>Montjoie</h1>
-  <p>Ad-free GPS, altitude, compass, speed, sun &amp; moon times. Offline, no tracking.</p>
-  <p lang="fr" class="muted">GPS, altitude, boussole, vitesse, soleil et lune. Sans pub, hors ligne, privé.</p>
-  <p><img src="demo.gif" width="300" alt="Animated demo of Montjoie"></p>
+  <p>Ad-free GPS, altitude, compass with the summits around you, speed, sun &amp; moon times and a
+    night sky map. Offline, no tracking.</p>
+  <p lang="fr" class="muted">GPS, altitude, boussole avec les sommets alentour, vitesse, soleil et
+    lune, carte du ciel. Sans pub, hors ligne, privé.</p>
+  <div class="demo">
+    <img src="demo-day.gif" width="300" alt="Day mode: position and altitude, the compass with the sun, moon and nearby summits, the saved spot, speed, sun and moon">
+    <img src="demo-night.gif" width="300" alt="Night mode: the sky map with the Milky Way, the pointing view naming a star, then red light">
+  </div>
   <ul>
+    <li><a href="https://github.com/ndechesne/Montjoie/releases/latest">Download the latest version / Télécharger la dernière version</a></li>
     <li><a href="privacy.html">Privacy policy / Politique de confidentialité</a></li>
     <li><a href="https://github.com/ndechesne/Montjoie">Source code</a></li>
   </ul>

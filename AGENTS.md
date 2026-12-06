@@ -18,6 +18,11 @@ adds the rules that are easy to miss.
   spot and clock (`location/DemoMode.kt`, `AppClock.kt`).
 
 ## Translations and store texts
+- The app is described in four places that must stay in step: the README, the store
+  descriptions (`fastlane/metadata/android/<locale>/`), the GitHub Pages home page
+  (`docs/index.html`, short English and French tagline, the demo GIFs and a download link) and,
+  for anything stored or shared, the privacy policy. When a feature is added or a file in `docs/`
+  is renamed (such as the demo GIFs), update all of them in the same change.
 - Every user-facing string exists in `res/values/` and `res/values-fr/`. Check both files have
   the same keys before building.
 - French typography uses a no-break space (U+00A0) before `:` `;` `?` `!` in store texts and
