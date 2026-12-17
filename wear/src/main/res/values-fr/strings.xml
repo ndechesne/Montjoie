@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Montjoie</string>
+    <string name="permission_body">Montjoie a besoin de votre position pour afficher les sommets autour de vous. Rien ne quitte votre montre.</string>
+    <string name="permission_grant">Autoriser</string>
+    <string name="compass_unavailable">Cette montre n\'a pas de capteur de boussole.</string>
+    <string name="compass_starting">Démarrage de la boussole…</string>
+    <string name="waiting_for_fix">Attente du GPS…</string>
+    <string name="no_summits">Aucun sommet à portée</string>
+    <string name="summit_details">%1$s · à %2$s</string>
+    <string name="credit">© OpenStreetMap</string>
+</resources>
