@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 rootProject.name = "Montjoie"
 include(":app")
 include(":shared")
+include(":wear")

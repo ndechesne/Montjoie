@@ -6,6 +6,7 @@
 /build/
 /app/build/
 /shared/build/
+/wear/build/
 /captures/
 .externalNativeBuild/
 .cxx/

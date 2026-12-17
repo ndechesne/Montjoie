@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Montjoie</string>
+    <string name="permission_body">Montjoie needs your location to show the summits around you. Nothing leaves your watch.</string>
+    <string name="permission_grant">Allow</string>
+    <string name="compass_unavailable">This watch has no compass sensor.</string>
+    <string name="compass_starting">Starting the compass…</string>
+    <string name="waiting_for_fix">Waiting for GPS…</string>
+    <string name="no_summits">No summit in range</string>
+    <string name="summit_details">%1$s · %2$s away</string>
+    <string name="credit">© OpenStreetMap</string>
+</resources>

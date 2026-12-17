@@ -25,6 +25,7 @@ shared/                          the logic, in common Kotlin (Kotlin Multiplatfo
     sky/                         stars, planets, Milky Way, sky map and pointing view layout
   src/jvmMain/                   JVM/Android parts: number symbols, zlib
   src/jvmTest/                   unit tests of the logic
+wear/src/main/java/app/montjoie/wear/  the Wear OS app (compass with the summits around)
 app/src/main/java/app/montjoie/  the Android app
   MainActivity.kt, MainViewModel.kt
   compass/                       rotation-vector sensor
@@ -49,6 +50,21 @@ and the Android SDK (set `sdk.dir` in `local.properties` or `ANDROID_HOME`):
 ```sh
 ./gradlew testDebugUnitTest assembleDebug   # -> app/build/outputs/apk/debug/app-debug.apk
 ./gradlew installDebug                      # install on a connected phone
+```
+
+The watch app is the `wear` module (`./gradlew :wear:assembleDebug`, minSdk 30). It is standalone,
+reads the phone app's `peaks.bin` from `app/src/main/assets/` and uses the shared module for the
+summits and the heading, with Wear Compose for the screen. A tap on it shows more or fewer
+summits. Wear Compose 1.5.x is the last line that builds with AGP 8.13 and compileSdk 36. It has
+the same application ID as the phone app, with a version code 1000 higher.
+
+To try it on a Wear OS watch, turn on *Developer options → ADB debugging* and *Debug over Wi-Fi*
+on the watch, then:
+
+```sh
+adb pair <ip>:<pairing port>            # with the code the watch shows
+adb connect <ip>:<port>
+adb -s <ip>:<port> install wear/build/outputs/apk/debug/wear-debug.apk
 ```
 
 Debug builds use the application ID `app.montjoie.debug` and the launcher label "Montjoie Dev",
@@ -278,7 +294,8 @@ offline, private and free of Google Play Services (see [CONTRIBUTING.md](CONTRIB
 - **Home screen widget**: sunrise, sunset and moon phase at a glance.
 - **Light/dark theme choice** instead of always following the phone.
 - **Trip computer**: distance, elevation gain and maximum speed since Start, maybe GPX export.
-- **Wear OS app**: compass, saved-spot arrow and sun times on the wrist.
+- **More on the Wear OS app**: it shows the compass and summits; still to add are the saved-spot
+  arrow, sun times, and a tile or complication.
 
 **Distribution**
 - **F-Droid**: the app has no proprietary dependencies, so it qualifies.
